@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import cards
+from paired import compare
 from memory import Conflict, Notebook, encode, fingerprint
 from project import discover, status, toggle
 
@@ -25,6 +26,14 @@ def parser():
     sub.add_parser("fingerprint").add_argument("files", nargs="+")
     sub.add_parser("schema").add_argument("module", choices=cards.TITLES)
     sub.add_parser("report").add_argument("key")
+    pairing = sub.add_parser("compare", help="Describe paired outcomes in two CSV files")
+    pairing.add_argument("baseline")
+    pairing.add_argument("candidate")
+    pairing.add_argument("--id", dest="unit", required=True)
+    pairing.add_argument("--metric", required=True)
+    pairing.add_argument("--direction", choices=("higher", "lower"), required=True)
+    pairing.add_argument("--scale", choices=("raw", "fraction"), required=True)
+    pairing.add_argument("--match", nargs="+", default=[])
     card = sub.add_parser("card", help="Read one complete study card as JSON from stdin")
     card.add_argument("module", choices=cards.TITLES)
     card.add_argument("key")
@@ -65,7 +74,10 @@ def execute(args):
         raise ValueError("ResearchMentor is off")
     if cmd == "report":
         return cards.report(book.resume(args.key), book.history_at)
-    if cmd == "card":
+    if cmd == "compare":
+        result.update(compare(root, args.baseline, args.candidate, args.unit, args.metric,
+                              args.direction, args.scale, args.match))
+    elif cmd == "card":
         payload = json.load(sys.stdin)
         required = {"question", "finding", "next_step", "data"}
         allowed = required | {"location", "reason", "kind", "state", "depends", "files"}

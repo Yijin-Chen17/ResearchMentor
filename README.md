@@ -24,9 +24,31 @@ $research-mentor 开启
 | [找 Idea](research-mentor/references/ideation.md) | 「只有一周和已有日志，从这组失败样本找两个解释，选最值得先排查的一个。」 |
 | [创新与重合](research-mentor/references/overlap.md) | 「先去掉我的方法名，比较实际操作。帮我划清哪句话需要撤回，哪条还值得做。」 |
 
-实质进展可保存为[四类研究卡](research-mentor/references/cards.md)。直接说「把上次的贡献对照整理成 Markdown，标出要重新核查的地方」。也可以执行 `python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py report N1`，把 N1 替换成实际 ID。原始文件或所依赖的结论变动后，旧卡会显示待复核。文献检索由 Codex 结合实际可访问的工具完成，脚本负责记录、格式和依赖检查。
+实质进展可保存为[研究卡](research-mentor/references/cards.md)。直接说「把上次的贡献对照整理成 Markdown，标出要重新核查的地方」。也可以执行 `python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py report N1`，把 N1 替换成实际 ID。原始文件或所依赖的结论变动后，旧卡会显示待复核。文献检索由 Codex 结合实际可访问的工具完成，脚本负责记录、格式和依赖检查。
 
 [带读案例、方法来源和验收记录](docs/literature-mentoring.md)
+
+## 从想法到下一轮实验
+
+直接带上一个初步想法、一段报错或一份旧结果即可。已有科研项目沿用原开关，无需重建记录。想先体验，可以在空白教学项目里说「开启导师，用自带的离线重排例子带我跑一次。先定判据，再让我手算一条，最后用反例检查我的改进」。
+
+| 模块 | 可以直接这样说 |
+|---|---|
+| [实验设计](research-mentor/references/experiment-design.md) | 「我觉得多加一个打分器会更好，但只够再跑一组。先带我选最能说明问题的对照。」 |
+| [实验实施](research-mentor/references/experiment-run.md) | 「从一条输入走到指标，帮我验证开关真的起作用，再试跑最小规模。」 |
+| [结果分析](research-mentor/references/experiment-analysis.md) | 「这两份 CSV 能直接比吗？帮我复算提升，找一条变好和一条变差的样本。」 |
+| [失败诊断](research-mentor/references/failure-diagnosis.md) | 「平均分没变。先帮我查是没跑到新逻辑，还是改了分数也没有改变排名。」 |
+| [下一轮改进](research-mentor/references/improvement.md) | 「根据反例判断要补数据、改一个机制，还是停掉这条路线，写清怎么改判。」 |
+
+导师可按需保存方案、每次运行、分析、诊断和改进决策。换窗口能从中断点复核文件和结论。也可只读比较两个逐样本 CSV。以下示例要求项目已开启，文件路径相对项目根目录，指标是取值 0 到 1 的命中值。
+
+```sh
+python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py compare toy/baseline.csv toy/rerank.csv --id qid --metric hit --direction higher --scale fraction --match split depth candidates truth
+```
+
+工具计算等权配对差值和胜负样例。它只核对指定字段，统计推断和因果判断仍要结合设计。[离线示例、方法来源及验收记录](docs/experiment-mentoring.md)
+
+## 项目内的记录
 
 首次开启会在项目根目录的 `AGENTS.md` 或生效的 `AGENTS.override.md` 中写入带边界的简短指令。关闭时移除原样保留的指令块。项目指令属于可提交文件，团队共享前请检查差异。数据库保存在 `.research-mentor/memory.sqlite3`，目录内的忽略规则让 Git 默认跳过本地记录。不会将论文库或聊天全文自动复制到记录中。
 

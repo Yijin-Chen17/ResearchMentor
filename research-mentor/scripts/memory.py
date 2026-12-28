@@ -192,7 +192,7 @@ class Notebook:
                     raise ValueError("Update substantive card content with the same card type")
             if "card" in patch:
                 cards.validate(note["card"], note["depends"],
-                               lambda source, rev: self._read(db, source, rev))
+                               lambda source, rev: self._read(db, source, rev), note["files"])
             note["basis"] = current + 1 if changed else old["basis"]
             db.execute("INSERT INTO notes(id, rev, body) VALUES (?, ?, ?)",
                        (key, current + 1, encode(note)))

@@ -1,0 +1,97 @@
+"""Read-only descriptive comparison of two aligned per-unit CSV files."""
+import csv
+import math
+from decimal import Decimal, InvalidOperation
+from statistics import mean, median, stdev
+
+from memory import Conflict, fingerprint
+
+
+def _read(path, unit, metric, controls, scale):
+    records = {}
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        rows = csv.DictReader(stream, strict=True)
+        header = rows.fieldnames or []
+        if not header or len(set(header)) != len(header):
+            raise ValueError(f"{path.name}: missing or duplicate header")
+        required = {unit, metric, *controls}
+        missing = required.difference(header)
+        if missing:
+            raise ValueError(f"{path.name}: missing columns {sorted(missing)}")
+        for row in rows:
+            if None in row or any(value is None for value in row.values()):
+                raise ValueError(f"{path.name} line {rows.line_num}: malformed row")
+            key = row[unit].strip()
+            if any(not row[k].strip() for k in required):
+                raise ValueError(f"{path.name} line {rows.line_num}: empty required value")
+            if key in records:
+                raise ValueError(f"{path.name}: duplicate {unit} {key}")
+            try:
+                value = Decimal(row[metric])
+            except InvalidOperation as e:
+                raise ValueError(f"{path.name}: nonnumeric {metric} at {key}") from e
+            if not value.is_finite() or not math.isfinite(float(value)):
+                raise ValueError(f"{path.name}: nonfinite {metric} at {key}")
+            if value and not float(value):
+                raise ValueError(f"{path.name}: metric too close to zero at {key}")
+            if scale == "fraction" and not 0 <= value <= 1:
+                raise ValueError(f"{path.name}: expected fraction in [0, 1] at {key}")
+            records[key] = (value if value else Decimal(0), {c: row[c].strip() for c in controls})
+    if not records:
+        raise ValueError(f"{path.name}: no data")
+    return records, sorted(set(header) - required)
+
+
+def compare(root, baseline, candidate, unit, metric, direction, scale, controls):
+    if len({unit, metric, *controls}) != 2 + len(controls):
+        raise ValueError("Use distinct ID, metric and matching columns")
+    paths = [baseline, candidate]
+    files = {p: fingerprint(root, p) for p in paths}
+    if (root / baseline).samefile(root / candidate):
+        raise ValueError("Expected two distinct files")
+    try:
+        (a, extra_a), (b, extra_b) = [
+            _read(root / p, unit, metric, controls, scale) for p in paths
+        ]
+    except csv.Error as e:
+        raise ValueError(f"Invalid CSV: {e}") from e
+    if any(fingerprint(root, p) != files[p] for p in paths):
+        raise Conflict("File changed during comparison")
+    if a.keys() != b.keys():
+        raise ValueError(f"Unpaired IDs. Baseline only: {sorted(a.keys()-b.keys())[:5]}, "
+                         f"candidate only: {sorted(b.keys()-a.keys())[:5]}")
+    for key in a:
+        for column in controls:
+            if a[key][1][column] != b[key][1][column]:
+                raise ValueError(f"Control mismatch at {unit}={key}, column {column}")
+    factor = 100 if scale == "fraction" else 1
+    changes = {k: (b[k][0] - a[k][0]) * factor for k in a}
+    sign = 1 if direction == "higher" else -1
+    gains = {k: v * sign for k, v in changes.items()}
+    values = list(changes.values())
+    wins = sum(g > 0 for g in gains.values())
+    losses = sum(g < 0 for g in gains.values())
+
+    def number(value):
+        result = float(value)
+        if not math.isfinite(result):
+            raise ValueError("Metric magnitude out of range")
+        return result
+
+    def cases(reverse):
+        keys = sorted(gains, key=lambda k: (-gains[k] if reverse else gains[k], k))
+        return [dict(id=k, change=number(changes[k])) for k in keys[:3]
+                if (gains[k] > 0 if reverse else gains[k] < 0)]
+
+    return dict(baseline=baseline, candidate=candidate, files=files, unit=unit, count=len(a),
+                metric=metric, direction=direction, scale=scale, matched=controls,
+                unchecked={baseline: extra_a, candidate: extra_b},
+                baseline_mean=number(mean(v for v, _ in a.values())),
+                candidate_mean=number(mean(v for v, _ in b.values())),
+                change_unit="percentage points" if factor == 100 else "input units",
+                mean_change=number(mean(values)), median_change=number(median(values)),
+                paired_sample_sd=number(stdev(values)) if len(a) > 1 else None,
+                wins=wins, losses=losses, ties=len(a)-wins-losses,
+                improved_examples=cases(True), regressed_examples=cases(False),
+                scope="Unweighted candidate minus baseline. Descriptive only. "
+                      "Verify independence, controls, coverage and uncertainty separately.")

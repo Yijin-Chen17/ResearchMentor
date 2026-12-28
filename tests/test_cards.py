@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 CLI = Path(__file__).resolve().parents[1] / "research-mentor/scripts/mentor.py"
 
 
-class CardTests(unittest.TestCase):
+class CardFixture(unittest.TestCase):
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -32,6 +32,8 @@ class CardTests(unittest.TestCase):
         payload.update(extra)
         return self.cli("card", module, key, "--rev", str(rev), payload=payload, code=code)
 
+
+class CardTests(CardFixture):
     def reading(self, access="full", level="body", at="Table 1"):
         return dict(title="教学样例", source="alpha.md", version="v1", access=access,
                     method="分班观察", evidence=[dict(at=at, level=level, claim="提高表现",

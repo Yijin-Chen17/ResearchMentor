@@ -2,7 +2,9 @@
 from datetime import date
 import re
 
-TITLES = {"survey": "文献调研", "reading": "精读", "idea": "候选想法", "overlap": "贡献对照"}
+TITLES = {"survey": "文献调研", "reading": "精读", "idea": "候选想法", "overlap": "贡献对照",
+          "plan": "实验设计", "run": "实验实施", "analysis": "结果分析",
+          "diagnosis": "失败诊断", "improvement": "改进决策"}
 # One field map drives validation, the input guide, and Markdown rendering.
 FIELDS = {
     "survey": {"scope": "检索范围和筛选条件", "gaps": "漏查风险"},
@@ -12,6 +14,17 @@ FIELDS = {
              "rival": "竞争解释", "prediction": "可区分的预测", "test": "最小验证与对照",
              "falsifier": "推翻或收缩条件", "budget": "资源与停止条件"},
     "overlap": {"scope": "查新范围与日期", "position": "可辩护的表述"},
+    "plan": {"hypothesis": "可检验主张", "rival": "替代解释", "unit": "分析单位与配对",
+             "split": "数据与划分", "controls": "固定条件", "metric": "主指标、方向与单位",
+             "uncertainty": "重复与不确定性", "criterion": "判读与停止条件", "budget": "预算上限"},
+    "run": {"plan": "方案 ID", "arm": "组别", "execution": "执行状态", "command": "实际操作与工作目录",
+            "environment": "代码与环境", "inputs": "输入、划分与随机性", "artifact": "原始产物或日志",
+            "checks": "核验与偏差"},
+    "analysis": {"metric": "指标与单位", "contrast": "比较与差值", "uncertainty": "变异来源与范围",
+                 "quality": "可比性", "conclusion": "主张判断", "limit": "不能推出什么"},
+    "diagnosis": {"symptom": "现象与首次偏离位置", "impact": "影响范围", "resolution": "定位结果与待验证项"},
+    "improvement": {"bottleneck": "当前瓶颈", "choice": "本轮取舍及理由", "guardrail": "不能牺牲的指标",
+                    "stop": "停止或回退条件"},
 }
 TABLES = {
     "survey": {
@@ -24,17 +37,30 @@ TABLES = {
     "overlap": {"comparisons": {"claim": "我方具体贡献", "paper": "精读卡 ID", "at": "原文位置",
                                 "shared": "共有内容", "delta": "差异或缺口", "verdict": "对照判断",
                                 "action": "改写或验证"}},
+    "plan": {"arms": {"arm": "组别", "change": "实际变化", "purpose": "所检验的问题"}},
+    "run": {},
+    "analysis": {"runs": {"run": "运行 ID", "role": "用途", "observed": "观察值及位置"}},
+    "diagnosis": {"checks": {"cause": "可能原因", "prediction": "预期征象",
+                             "probe": "最小检查", "result": "检查结果或待查"}},
+    "improvement": {"options": {"change": "候选改动", "prediction": "可观察预测",
+                               "test": "区分性验证", "cost": "增量成本"}},
 }
 CODES = {
     "access": ("metadata", "abstract", "excerpt", "full"),
     "level": ("metadata", "abstract", "body"),
     "decision": ("keep", "exclude", "pending"),
     "verdict": ("same", "partial", "different", "unknown"),
+    "execution": ("running", "completed", "failed", "interrupted"),
+    "quality": ("comparable", "confounded", "incomplete"),
+    "conclusion": ("supports", "mixed", "against", "undetermined"),
 }
 LABELS = {
     "metadata": "题录", "abstract": "摘要", "excerpt": "节选", "full": "全文", "body": "正文",
     "keep": "纳入", "exclude": "排除", "pending": "待核",
     "same": "已覆盖", "partial": "部分重合", "different": "存在差异", "unknown": "证据不足",
+    "running": "运行中", "completed": "已完成", "failed": "失败", "interrupted": "中断",
+    "comparable": "条件可比", "confounded": "存在混杂", "incomplete": "证据不全",
+    "supports": "范围内支持", "mixed": "结果不一致", "against": "与预测相反", "undetermined": "暂不能判断",
 }
 
 
@@ -66,7 +92,7 @@ def _identity(source):
     return "arxiv:" + arxiv[1] if arxiv else source
 
 
-def validate(card, depends, read):
+def validate(card, depends, read, files):
     module, data = card["type"], card["data"]
     tables = TABLES[module]
     if not isinstance(data, dict):
@@ -78,6 +104,8 @@ def validate(card, depends, read):
             raise ValueError(f"Invalid or missing {table}")
         for row in rows:
             _fields(row, fields)
+    if module in {"plan", "run", "analysis", "diagnosis", "improvement"}:
+        _validate_experiment(module, data, depends, read, files)
     if module == "survey":
         for query in data["queries"]:
             date.fromisoformat(query["date"])
@@ -107,6 +135,41 @@ def validate(card, depends, read):
                 raise ValueError(f"Unrecorded evidence location in {key}: {row['at']}")
             if row["verdict"] != "unknown" and not any(e["level"] == "body" for e in matches):
                 raise ValueError("Only unknown is allowed without located body evidence")
+
+
+def _validate_experiment(module, data, depends, read, files):
+    def linked(key, expected):
+        if key not in depends:
+            raise ValueError(f"Bind {expected} {key} in depends")
+        record = read(key, depends[key])
+        if record.get("card", {}).get("type") != expected:
+            raise ValueError(f"{key} must be a {expected} card")
+        return record
+
+    if module == "plan":
+        arms = [r["arm"].strip() for r in data["arms"]]
+        if len(set(arms)) != len(arms):
+            raise ValueError("Duplicate plan arm")
+    if module == "run":
+        if data["plan"] != "?":
+            plan = linked(data["plan"], "plan")["card"]["data"]
+            if data["arm"] not in {r["arm"] for r in plan["arms"]}:
+                raise ValueError("Arm missing from bound plan")
+        if data["execution"] == "completed" and data["artifact"] not in files:
+            raise ValueError("Bind the completed run's result file in files")
+    if module == "analysis":
+        ids = [row["run"] for row in data["runs"]]
+        if len(set(ids)) != len(ids):
+            raise ValueError("Do not count the same run twice")
+        runs = [linked(key, "run")["card"]["data"] for key in ids]
+        if data["quality"] != "comparable" and data["conclusion"] != "undetermined":
+            raise ValueError("A confounded or incomplete comparison must be undetermined")
+        if data["quality"] == "comparable" and any(r["execution"] != "completed" for r in runs):
+            raise ValueError("Only completed runs can support a comparable analysis")
+    if module == "improvement":
+        sources = {read(key, rev).get("card", {}).get("type") for key, rev in depends.items()}
+        if not sources.intersection({"analysis", "diagnosis"}):
+            raise ValueError("Bind the analysis or diagnosis motivating the change")
 
 
 def report(note, read_version):
