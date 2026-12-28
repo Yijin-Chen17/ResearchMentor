@@ -6,8 +6,10 @@ import os
 import sqlite3
 import sys
 from pathlib import Path
+from datetime import date
 
 import cards
+import guidance
 from paired import compare
 from memory import Conflict, Notebook, encode, fingerprint
 from project import discover, status, toggle
@@ -29,6 +31,14 @@ def parser():
     sub.add_parser("fingerprint").add_argument("files", nargs="+")
     sub.add_parser("schema").add_argument("module", choices=cards.TITLES)
     sub.add_parser("report").add_argument("key")
+    sub.add_parser("brief", help="Audience-facing meeting outline").add_argument("key")
+    sub.add_parser("coach", help="Evidence for adjusting instruction").add_argument("topic", nargs="?")
+    sub.add_parser("board", help="Work since the previous retrospective").add_argument(
+        "--since", type=date.fromisoformat, metavar="YYYY-MM-DD")
+    settings = sub.add_parser("settings", help="Project-specific coaching and retrospective interval")
+    settings.add_argument("--rev", type=int)
+    settings.add_argument("--learning", choices=("on", "off"))
+    settings.add_argument("--review-days", type=int)
     pairing = argparse.ArgumentParser(add_help=False)
     pairing.add_argument("baseline")
     pairing.add_argument("candidate")
@@ -82,7 +92,15 @@ def execute(args):
         raise ValueError("ResearchMentor is off")
     if cmd == "report":
         return cards.report(book.resume(args.key), book.history_at)
-    if cmd in ("compare", "plot"):
+    if cmd == "brief":
+        return guidance.brief(book.resume(args.key))
+    if cmd == "coach":
+        result.update(book.coach(args.topic))
+    elif cmd == "settings":
+        result["settings"] = book.configure(args.rev, args.learning, args.review_days)
+    elif cmd == "board":
+        result.update(book.board(args.since))
+    elif cmd in ("compare", "plot"):
         result.update(compare(root, args.baseline, args.candidate, args.unit, args.metric,
                               args.direction, args.scale, args.match, series=cmd == "plot"))
         if cmd == "plot":

@@ -2,6 +2,8 @@
 from datetime import date
 import re
 
+import guidance
+
 TITLES = {"survey": "文献调研", "reading": "精读", "idea": "候选想法", "overlap": "贡献对照",
           "plan": "实验设计", "run": "实验实施", "analysis": "结果分析",
           "diagnosis": "失败诊断", "improvement": "改进决策",
@@ -88,6 +90,14 @@ LABELS = {
     "blocking": "阻断主张", "major": "主要问题", "minor": "次要问题",
     "open": "待处理", "in_progress": "部分完成", "verified": "原句已核", "defended": "有据保留",
 }
+
+
+RESEARCH_TYPES = frozenset(TITLES)
+TITLES.update(guidance.TITLES)
+FIELDS.update(guidance.FIELDS)
+TABLES.update(guidance.TABLES)
+CODES.update(guidance.CODES)
+LABELS.update(guidance.LABELS)
 
 
 def template(module):

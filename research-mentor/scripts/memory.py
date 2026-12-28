@@ -8,6 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import cards
+import guidance
 from connections import Connections, summary
 from navigation import LIVE, Navigation, stack_ids
 
@@ -155,6 +156,8 @@ class Notebook:
             if current != expected:
                 raise Conflict(f"{key}: expected v{expected}, found v{current}")
             old = self._read(db, key) if current else {}
+            if not current and "card" in patch and patch["card"]["type"] in guidance.KINDS:
+                patch.setdefault("kind", guidance.KINDS[patch["card"]["type"]])
             note = dict(question="", finding="", next_step="", state="open",
                         depends={}, related=[], files={}, reason="", location="", kind="task", card={})
             if not patch or patch.keys() - note.keys():
@@ -194,6 +197,12 @@ class Notebook:
             if "card" in patch:
                 cards.validate(note["card"], note["depends"],
                                lambda source, rev: self._read(db, source, rev), note["files"], self.root)
+            if guidance.module(note) == "learning" and guidance.settings(db)["learning"] == "off" and changed:
+                raise ValueError("Learning observations are disabled for this project")
+            if guidance.module(note) in guidance.KINDS:
+                guidance.validate(note, lambda key, rev: self._read(db, key, rev))
+                if guidance.module(note) == "milestone" and note["state"] == "closed" and flags:
+                    raise ValueError("Review changed evidence before closing this milestone")
             if note["card"].get("type") == "revision" and note["state"] == "closed":
                 if flags or any(item["response_state"] in {"open", "in_progress"}
                                 for item in note["card"]["data"]["responses"]):
@@ -221,6 +230,32 @@ class Notebook:
         with self.transaction() as db:
             return self._index(db).trace(key)
 
+    def configure(self, expected, learning, days):
+        change = learning is not None or days is not None
+        with self.transaction(write=change) as db:
+            current = guidance.settings(db)
+            if not change:
+                return current
+            if expected != current["rev"]:
+                raise Conflict("Re-read settings and provide the current --rev")
+            if days is not None and not 0 <= days <= 3650:
+                raise ValueError("Review days must be 0 (disabled) to 3650")
+            db.execute("""CREATE TABLE IF NOT EXISTS guidance (
+                singleton INTEGER PRIMARY KEY CHECK(singleton=1), rev INTEGER, learning TEXT, days INTEGER)""")
+            db.execute("INSERT OR REPLACE INTO guidance VALUES(1,?,?,?)",
+                       (expected+1, learning or current["learning"],
+                        current["review_days"] if days is None else days))
+            return guidance.settings(db)
+
+    def board(self, since=None):
+        with self.transaction() as db:
+            return guidance.Progress(db, self._index(db)).board(db, since)
+
+    def coach(self, topic=None):
+        with self.transaction() as db:
+            progress = guidance.Progress(db, self._index(db))
+            return dict(settings=progress.prefs, **progress.coach(topic))
+
     def resume(self, key=None):
         """All reads in this view observe a single SQLite snapshot."""
         with self.transaction() as db:
@@ -228,6 +263,7 @@ class Notebook:
                 note = self._read(db, key)
                 return dict(note, review=self._check(db, note, {}))
             graph = self._index(db)
+            progress = guidance.Progress(db, graph)
             nav = self._navigation(db)
             stack = nav.current()
             live = nav.live(stack)
@@ -235,6 +271,8 @@ class Notebook:
             for note in graph.notes.values():
                 flags = graph.check(note)
                 card = note.get("card", {})
+                if card.get("type") == "learning":
+                    continue
                 if card.get("type") == "run" and card["data"]["execution"] == "running":
                     data = card["data"]
                     running.append(dict(summary(note, flags), plan=data["plan"], arm=data["arm"],
@@ -257,7 +295,11 @@ class Notebook:
                 nearby = graph.nearby(selected)
                 if not live:
                     nearby["return_choices"] = nav.choices(note)
+            coaching = progress.coach()
+            signals = [{field: skill[field] for field in ("topic", "mode", "repeated")}
+                       for skill in coaching["skills"][:6]]
             return dict(stack=stack_ids(stack), active=active, options=options, profiles=profiles,
+                        management=progress.overview(), coaching=signals,
                         return_point=point, recorded_running=running, **nearby)
 
     def search(self, query):

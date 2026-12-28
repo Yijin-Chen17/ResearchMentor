@@ -213,7 +213,7 @@ class IntegrationTests(ExperimentFixture):
         (self.root / "v2.md").write_text("重排变化。摘要：同池命中 4/6")
         self.save("revision", "X", revision(), depends={"V": 1},
                   files=self.cli("fingerprint", "v2.md")["files"])
-        self.assertEqual({m["module"] for m in self.cli("search")["matches"]}, set(memory.cards.TITLES))
+        self.assertEqual({m["module"] for m in self.cli("search")["matches"]}, memory.cards.RESEARCH_TYPES)
         self.assertFalse(self.cli("resume", "X")["note"]["review"])
         route = self.cli("trails", "W", window="B")["routes"][0]
         self.assertEqual(self.cli("restore", route["token"], window="B")["note"]["id"], "X")

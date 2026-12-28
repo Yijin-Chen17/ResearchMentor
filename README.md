@@ -73,6 +73,22 @@ python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py compare toy/baseli
 
 [绘图命令、案例讲解、设计来源与实测记录](docs/writing-mentoring.md)
 
+## 个性化导师与长期科研管理
+
+已开启的课题可以直接接着用。导师按具体技能看你在不同材料上的尝试，区分本人自述、实际习惯、提示后完成、独立完成和可定位的错误。你可以纠正记录、临时要求不记录，或直接要求交付成果。
+
+| 想解决的问题 | 可以直接这样说 |
+|---|---|
+| [调整指导深度](research-mentor/references/coaching.md) | 「哪些判断我已经能独立做？拿我反复出错的地方换一道题，只给一个提示。」 |
+| [排进度](research-mentor/references/progress.md) | 「这周只有两个晚上，数据还没到。先排一个能验收的目标，再安排等数据时能做的事。」 |
+| [阶段复盘](research-mentor/references/progress.md) | 「对照上次约定，把没做完的事和推翻原假设的结果分开。下周怎么验收？」 |
+| [组会](research-mentor/references/meeting.md) | 「把这周结果整理成三分钟讲稿，留一个要请组里决定的问题，再模拟两轮追问。」 |
+| [方向取舍](research-mentor/references/direction.md) | 「再投一周值得吗？比较继续、缩题和暂停，给我最强反例和改判条件。」 |
+
+默认开启本课题学习记录，每隔 7 天在下一次相关会话中提示复盘。可以说「改成每两周复盘」「关掉复盘提醒」或「暂停学习记录，保留科研进度」。暂停后旧记录仍可显式查询。没有后台定时推送。组会讲稿单独生成，核对后自行分享。
+
+[两次独立会话的例子、方法来源与限制](docs/long-term-mentoring.md)
+
 ## 项目内的记录
 
 首次开启会在项目根目录的 `AGENTS.md` 或生效的 `AGENTS.override.md` 中写入带边界的简短指令。关闭时移除原样保留的指令块。项目指令属于可提交文件，团队共享前请检查差异。数据库保存在 `.research-mentor/memory.sqlite3`，目录内的忽略规则让 Git 默认跳过本地记录。不会将论文库或聊天全文自动复制到记录中。

@@ -23,7 +23,7 @@ class CardFixture(unittest.TestCase):
                            cwd=self.root, text=True, capture_output=True, timeout=60 if args[0] == "plot" else 10,
                            input=json.dumps(payload) if payload is not None else "")
         self.assertEqual(p.returncode, code, p.stderr + p.stdout)
-        if args[0] == "report" and not code:
+        if args[0] in ("report", "brief") and not code:
             return p.stdout
         return json.loads(p.stderr if code else p.stdout)
 

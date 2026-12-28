@@ -52,3 +52,28 @@ JSON
 | revision | review_id 必须绑定对应 review 版本。responses 覆盖全部编号各一次，未处理也要列。response_state 取 open、in_progress、verified 或 defended。verified 要求 target 在 files 中且 excerpt 原样存在于修订后 UTF-8 源稿。PDF 或图片修订可绑定附有具体改动的核对记录并标明，另行人工回看原件。未解决时写明缺口，不能关闭，可暂放 parked。defended 仅用于有依据保留原文，不能替代未完成修改。 |
 
 示例路径为 review V1 绑定 draft-v1.md，revision B1 的 depends 含 V1 的实际版本，files 绑定 draft-v2.md。以后改稿时先读取 B1 的 review 提醒再逐项重核。引用校验只能验证文字存在，语义、图表和是否解决审稿意见须另外核实。不要让原审稿卡依赖回复信或让原稿快照跟着修订变化。
+
+## 个性化与长期管理
+
+每次先查已有记录，使用 `M schema 类型` 取字段。按本轮情况从下列类型中选，不要求全部建立。沿用 question、finding、next_step 和完整 data。新建默认自动选非任务类型，无需显式传 kind。不会改变当前工作线。长文本按最小必要范围保存。用户明确要追踪时主动记录，不要求本人填表。
+
+| 类型 | 使用规则 |
+|---|---|
+| learning | 每次有依据的尝试用一个稳定 ID。同一练习只记一次。topic 是稳定能力名，material 写材料与问题。performance 为 independent 独立、guided 提示后、miss 本次确有错误、self_report 本人自述、habit 可观察的习惯。miss 的 slip 写可复用的具体错因，其他情况填 -。practice 写下次验证。以 related 连接练习任务，判断确实依赖资料时绑定版本。不要把导师操作记录为学生表现。 |
+| milestone | 一项可验收成果。due 为 YYYY-MM-DD 或 -，无阻碍时 blocker 填 -。相关工作可用 related。closed 需绑定经核实的实际证据或文件。暂缓用 parked。 |
+| reflection | 完整项目复盘后用新 ID，cursor 原样取自复盘开始时的 board，如 W1@3。局部或临时复盘填 -。以当时版本、承诺和之后的行动为准。需更正时更新同一 ID，不把更正算成新周期。 |
+| meeting | 汇报卡只写适合展示的内容。minutes 和每段 seconds 均为正整数字符串，段落合计不超过总时长。至少准备一个追问。绑定已核对的项目来源，不能绑定私人学习或复盘卡。内部查看用 report，对外草案用 brief。 |
+| direction | 至少两条不同路线。verdict_next 选 continue、pilot、narrow、pivot、pause、stop，authority 选 advice、researcher 或 delegated。checkpoint 为 YYYY-MM-DD 或 -。正式建议继续、停止、转向须用 files 或 depends 绑定项目依据。证据缺口大时先给限额验证或暂停建议。 |
+
+示例只在学生确实做过此练习时使用，按实际场景换内容。
+
+```sh
+M card learning L1 --rev 0 <<'JSON'
+{"question":"怎样表述变化幅度","finding":"混用了相对变化和百分点","next_step":"换一份表验证","data":{"topic":"指标单位","material":"表2的命中变化","performance":"miss","observed":"学生把50%到60%写成增长10%","slip":"相对变化与百分点混用","practice":"换起点，分别写两种变化"}}
+JSON
+M coach '指标单位'
+```
+
+若需把任务 W 与已有方向 D1、目标 G1 关联，先读 W，保留原有关联并使用 JSON 数组，例如 `M save W --rev 1 --related '["D1","G1"]'`。复盘或汇报期间更新其他任务时加 `--background`。
+
+`M settings` 查询项目设置。用户要求改变学习记录或复盘频率时，取当前设置 rev 后用 `M settings --rev N --learning off` 或 `M settings --rev N --review-days 14`。0 天关闭复盘提示。learning 设为 off 时停止新增学习观察与自适应建议，旧历史保留，不自动清除，显式查询旧记录仍可读取。重新启用用 on。不要以普通笔记绕过关闭要求。只要求本轮不记时无需改长期配置。
