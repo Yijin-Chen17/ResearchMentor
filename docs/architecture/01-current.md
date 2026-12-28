@@ -1,6 +1,6 @@
 # 01　当前架构如何工作
 
-[讨论目录](README.md) · 下一篇 [目标架构](02-target.md)
+[设计目录](README.md) · 下一篇 [目标架构](02-target.md)
 
 本文描述 [7cf3cdd](https://github.com/Yijin-Chen17/ResearchMentor/commit/7cf3cdd93135b9d60556cf65702f5281ac1d76d3) 的行为。旧版 [v0.2 规划](../research-mentor-plan.md)解释设计初衷，当前行为以入口指令、脚本和测试为准。
 

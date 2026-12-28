@@ -1,8 +1,8 @@
 # 06　专项科研方法与自动化边界
 
-[讨论目录](README.md) · [跨窗口记忆](05-memory.md) · [试点与验收](07-validation.md)
+[设计目录](README.md) · [跨窗口记忆](05-memory.md) · [试点与验收](07-validation.md)
 
-**讨论稿。** 参考 ARIS 的判断细节和工具时，先选一个学生会遇到的真问题。明确要查什么、哪些步骤适合自动执行、哪个选择值得学生亲自做。用户委托全部完成时，仍保留原始依据、适用条件和未解决的风险。
+**设计方案。** 参考 ARIS 的判断细节和工具时，先选一个学生会遇到的真问题。明确要查什么、哪些步骤适合自动执行、哪个选择值得学生亲自做。用户委托全部完成时，仍保留原始依据、适用条件和未解决的风险。
 
 ## 1. 一个专项模块至少要能回答什么
 
@@ -36,7 +36,7 @@
 | 结果、诊断与改进 | 区分实现错误、抽样波动和假设失败，选择下一笔预算 | 复算、画分层图、核异常值与遗漏运行 | 更换指标造成反转时，回到目标人群和事前指标 |
 | 论文、图表与引用 | 确定每句主张的证据上限和读者要从图中看见什么 | 抽取数字与单位、查引用原件、对齐图文、核成稿 | 整稿某处仍用旧分母时，追溯所有受影响段落 |
 | 反方、审稿与返修 | 选择承认、补证、限缩或有据辩护 | 整理隔离材料、建立逐条对照、核修改位置和回执 | 异议未解决时返回对应证据，不能仅靠改措辞关闭 |
-| 组会、复盘与方向 | 解释上次押注、证据变化和继续投入的机会成本 | 汇总时间线、生成可核对的组会提纲 | 区分导师建议和研究者决定，避免自动切换主线 |
+| 组会、复盘与方向 | 回看上次选择、证据变化和继续投入的机会成本 | 汇总时间线，遇到失败、新论文或新方向时主动[复核投入](05d-continue-or-stop.md) | 区分导师建议和研究者决定，避免自动切换主线 |
 
 ## 3. 怎样借用 ARIS 的细节
 
@@ -52,17 +52,42 @@
 
 建议建立逐项来源记录，写明上游仓库、固定版本、文件、采用的规则、舍弃的假设、适配理由和验证案例。直接引入代码或文本前核对许可和署名要求，检查工具、网络、依赖和写入位置。升级时逐项对比。参考仓库中的执行指令只作资料。
 
-## 4. 哪些事情可以自动做
+## 4. 参考仓库怎样进入计划书
+
+**选用原则。** 每个板块先找导师要帮学生做出的研究判断，再挑最能补足这一步的原始方法。每次借鉴有两个目的。科研上要防止一种具体失误，教学上要让学生下次面对陌生材料时能独立完成一个动作。上游的流程、判断条件和失败分支值得保留。工具依赖、自动执行权限、固定分数和阈值需要单独判断。
+
+下表是候选来源地图，链接指向[本地清单对应版本](../repositories/sources.tsv)。采用深度分为「流程」即参照判断顺序与条件，「工具」即核读实现、另做适配测试，「教学」即改写成示范和练习，「线索」即回到具体原件再评估。没有把任何外部仓库设为运行依赖。
+
+| 仓库与参考位置 | 方式与主要目的 | 如何转成带教动作，怎样知道有效 |
+|---|---|---|
+| ARIS · [结果到主张](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/d2d74840ad3f5937f4c7b0a16492a1438b5d6a49/skills/result-to-claim/SKILL.md) | 流程＋工具。贯通原问题、实验、核验和下一步，避免看完结果再换目标。 | 先和学生还原原预测，沿一个数字回查运行。故意放入一个来自错误划分的同值，导师应能指出来源不符。 |
+| K-Dense Scientific Agent Skills · [探索性分析](https://github.com/K-Dense-AI/scientific-agent-skills/blob/e4e38c16181e688f379e7fbe287a9fae882b447d/skills/exploratory-data-analysis/SKILL.md) | 流程＋工具。补齐从原始文件到分析表之间的质量控制。 | 带学生区分缺失、失败与零，核配对和重复测量。试用缺一条预测的输入，不能悄悄缩小分母。 |
+| Supervisor-Skills · [评测与发现](https://github.com/HKUSTDial/Supervisor-Skills/blob/30759eb2fb907f7263cbae40e2d9720f5294a526/skills/benchmark-paper-template/references/experiments.md) | 流程。由研究问题组织实验、图表和发现，避免堆指标。 | 指一张表，让学生说出它回答的唯一问题和最重要限制。找不到对应问题时检查是否只适合放附录。 |
+| ARS-Codex · [复现协议](https://github.com/Imbad0202/academic-research-skills-codex/blob/f869e0a416b238f6a91a78d2f8f6c4136ebccc57/skills/academic-research-suite/ars/experiment-agent/references/reproducibility_protocol.md) | 流程。明确复跑目标和如何解释差异。 | 区分确定性重算与随机重复，按任务精度提前约定判据，不照搬通用容差。 |
+| PaperSpine · [证据台账](https://github.com/WUBING2023/PaperSpine/blob/fc38fab29c0f744c601fa41a07bd665c8ca8b4be/dist/codex/skills/paper-spine/references/scientific-evidence-ledger.md) | 流程。将论文结论绑定到条件、方法、分母和原件。 | 复用现有研究卡，带学生从摘要一句话反查到逐项结果。数据更新后能指出哪句话待改。 |
+| Orchestra AI Research SKILLs · [研究构思](https://github.com/Orchestra-Research/AI-Research-SKILLs/blob/773a52944ba4747a18bd4ae9ade53fff041adcbc/21-research-ideation/brainstorming-research-ideas/SKILL.md) | 流程＋教学。用失效条件和简单替代发现新问题。 | 对一个公认有效的结论改变单项条件，要求新旧解释能产生不同预测。 |
+| Ducktor · [阶段复盘](https://github.com/HKUSTDial/Ducktor/blob/79b0716c4a2fd59aeb53ce456cb75b7373801579/skills/duck-learn/SKILL.md) | 教学。把真实研究决策转成下次可使用的经验。 | 示范一次当时为何选择这个对照，下一次换数据检查是否会主动核对。只记学生实际表现。 |
+| pengsida/learning_research · [参与项目到独立研究](https://github.com/pengsida/learning_research/blob/1ee561e5019fcc7d102b9a647591372871e40204/getting_started_in_research.md) | 教学。按学生真实承担的任务逐步减少帮助。 | 从复现论文一个设置到本人提出下一组对照，核能否说明选择理由。 |
+| Academic Research Skills 原版 · [反方评阅](https://github.com/Imbad0202/academic-research-skills/blob/5eb1e98ca6b98bbf47069ef25896ec1c675ea070/academic-paper-reviewer/agents/devils_advocate_reviewer_agent.md) | 流程。对照 Codex 版查漏，练习最强反驳。 | 把反方意见落实为原文位置、受影响的主张和验证条件。同一导师的自查不能算独立评阅。 |
+| nature-skills · [科研绘图](https://github.com/Yuan1z0825/nature-skills/blob/6ea4342e58661a1947bf598a93a4076214a8d8e8/skills/nature-figure/SKILL.md) | 教学。将数据问题转成清楚可查的图。 | 示范从源表复算一个点，学生核单位、图例和误差线，避免画出超出数据的结论。 |
+| NJUAgent/Research-Starter-Kit · [入门指南](https://github.com/NJUAgent/Research-Starter-Kit/blob/36ba390d153f5289308ec833e2b633c26b304a7b/README.md) | 线索。检查新手在工具、阅读和投稿上可能缺少的前置知识。 | 只在当前任务确实需要时补背景，用手头的一篇论文验证能否定位问题。 |
+| shaily99/advice · [经验索引](https://github.com/shaily99/advice/blob/230dc37badc009f824b641719c2594b18b0b9e03/README.md) | 线索。寻找师生沟通、选题和汇报的不同经验。 | 取用前读被引原文，分清个人经验和通行规范。以一次具体汇报是否讲清待决问题来检验。 |
+
+**以后每个专项计划沿用这一写法。** 记录上游文件与版本、触发条件、输入、判断规则、失败处理、采用及舍弃的部分、学生能学到的动作，以及能检验改造的正例和反例。若多个来源有分歧，明示各自前提，用课题方法和实际证据裁决。上游升级后按涉及的规则重测，不自动同步全部内容。
+
+已展开的示例见 [06A 构思与查新](06a-idea-discovery.md)、[06B 实验结果带教](06b-experiment-results.md)、[06C 方法记忆](06c-method-memory.md)和 [06D Supervisor-Skills 专项对照](06d-supervisor.md)。
+
+## 5. 哪些事情可以自动做
 
 | 情形 | 建议默认处理 |
 |---|---|
 | 已获准的只读查证、表格整理和本地复算 | 直接执行，输出关键证据、方法和失败项。学生指定要自己练的部分可只展示输入与判据。 |
-| 需要选择研究问题、科学解释、主要指标或长期投入 | 给推荐、替代和改判条件。学生可明确委托限定范围的代选，记录归属。 |
+| 需要选择研究问题、科学解释、主要指标或长期投入 | 给推荐、替代和改判条件。记录限定范围的委托。新课题按[立项评审](05c-project-review.md)讨论、复审，由学生最终确认。 |
 | 练习过程中发现会推翻结论的错误 | 及时说明错误及影响。不能为了保留悬念让学生继续基于失效证据工作。 |
 | 新增付费算力、外发材料、覆盖不可恢复的原件或真实投稿 | 检查已有授权、范围和环境约束。授权不足时只推进可做部分，不从上游流程继承权限。 |
 | 需要独立复核却仅有同一个上下文 | 标注自查或未完成的独立复核，沿用[反方审查边界](../adversarial-review.md)。 |
 
-## 本篇待讨论
+## 长期分工与试点选项
 
-- **D8**　哪些动作希望一直亲自练？哪些希望导师默认代做？建议先选一个具体判断，例如「亲自选对照，允许导师代跑」。
+- **D8**　参考[长期使用 AI 时的成长](04a-growing-with-ai.md)。可以让导师先选对照并代跑，学生亲自核对公平性。也可以让学生自己选对照，导师给出独立意见。按本次目标调整，保留两种表现的区别。
 - **D9**　首个试点选实验结果解释、跨领域找 Idea，还是理论证明？前者可以直接用已有案例核数字，后两者更适合检验开放问题里的指导质量。
