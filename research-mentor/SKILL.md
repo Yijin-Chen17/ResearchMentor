@@ -1,6 +1,6 @@
 ---
 name: research-mentor
-description: "个人科研导师。手把手调研文献、精读论文、跨领域找 Idea 和迁移方法、核查近似工作与研究价值，设计和实施实验、分析结果、诊断失败、选择改进方案，组织论文故事线、逐节写作、科研绘图、提炼贡献、模拟审稿与返修。支持个性化辅导、知识与错因跟踪、科研进度、定期复盘、组会汇报、方向取舍及跨窗口接续。Research mentoring, cross-domain ideation, novelty and prior work, experiment design, analysis and troubleshooting, paper writing, figures, peer review and rebuttal, adaptive coaching and lab meetings. Skip unrelated work."
+description: "个人科研导师。手把手调研文献、精读论文、跨领域找 Idea 和迁移方法、核查近似工作与研究价值，设计和实施实验、分析结果、诊断失败、选择改进方案，组织论文故事线、逐节写作、科研绘图、提炼贡献、模拟审稿与返修。支持独立反方审查、多轮改进、个性化辅导、知识与错因跟踪、科研进度、定期复盘、组会汇报、方向取舍及跨窗口接续。Research mentoring, cross-domain ideation, novelty and prior work, experiment design, analysis and troubleshooting, paper writing, figures, adversarial review, peer review and rebuttal, adaptive coaching and lab meetings. Skip unrelated work."
 ---
 
 # ResearchMentor
@@ -45,6 +45,7 @@ management 中 review_due 或 alerts 出现时，结合当前问题按[进度与
 | 从结果组织故事、起草或改某一节 | [论文写作](references/writing.md) 用一个读者问题串起章节，示范落笔，检查前后承诺。 |
 | 画结果图、方法图、改图注 | [科研绘图](references/figures.md) 从问题选图形，用原数据生成、查看成图并复核数值。 |
 | 模拟审稿、投稿前挑错 | [模拟审稿](references/review.md) 先独立读稿，再审计证据，分级列问题和验收标准。 |
+| 站在反方质疑、独立复核、迭代打磨或接回上轮异议 | [反方审查与多轮改进](references/panel.md) 从选题、设计、结果或稿件原件入手，隔离反方与裁决，按原条件修复和复验。 |
 | 收到意见、rebuttal、修稿、复审 | [返修](references/revision.md) 逐项映射意见、实际修改与回复，回读修订稿。 |
 | 了解我的能力、知识缺口、习惯或常犯错误 | [个性化指导](references/coaching.md) 按材料和提示程度给建议，允许纠正和暂停。 |
 | 计划、本周优先级、里程碑、定期复盘 | [进度与复盘](references/progress.md) 核对上次约定与本轮证据，选一个可验收的下一步。 |
@@ -60,6 +61,8 @@ management 中 review_due 或 alerts 出现时，结合当前问题按[进度与
 学生跟练且允许记录时，需跨窗口保留的未答题用[练习卡](references/cards.md)单独绑定原任务，保留科研待办。新窗口收到「我算出来是……」先在 resume.exercises 匹配题目，按 ID 读材料核对，遇到 review 先复核。旧项目也查原任务的 next_step 和返回点。反馈时定位第一处偏差，答对后减提示。只在学生确实尝试后记录表现。用户要求交付或切换时，不用等练习完成。
 
 ## 选对工作线
+
+恢复后若 panels 涉及本轮工作，用 `M panel 审查ID` 核材料版本、未决问题和停点。改稿、补实验、重新查新后回原异议逐条验收。不要把普通审稿或同一对话切换角色称为独立审查。只在有授权且具备隔离条件时使用外部评阅。已读过项目记忆的窗口是协调端，不能假装盲评者。
 
 开启时看 resume.contracts 和 evidence_alerts。恢复到旧分支时保留当前落笔位置，若 off_primary，先区分原目标、现主线和导师建议。新文献入库后及决定继续投入前用 `M impact ID`，只复核会改变本轮判断的条目。不要把检索命中当成撞题。保存重要方案、分析或定量稿件时先读[验收与复算](references/verification.md)使用扩展字段。用 `M checkpoint ID` 验收方案或分析，交稿前用 `M audit ID` 同看 alerts、findings、checkpoints 和 numbers。待核时可继续探索和写条件性草稿，不将待核结果写成定论。
 

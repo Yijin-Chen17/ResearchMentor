@@ -13,6 +13,7 @@ import checkpoint
 import discovery
 import guidance
 import impact
+import panel
 import portfolio
 from connections import Connections, summary
 from navigation import LIVE, Navigation, stack_ids
@@ -250,6 +251,10 @@ class Notebook:
             cache, digests = {}, {}
             return view(target, read, lambda current: self._check(db, current, cache, digests))
 
+    def panel(self, key, action, expected, data):
+        with self.transaction(write=action not in {"show", "packet"}) as db:
+            return panel.run(self, db, key, action, expected, data)
+
     def research_view(self, command, key):
         """One read transaction for evidence, candidate alerts and the exact versions cited."""
         with self.transaction() as db:
@@ -263,6 +268,11 @@ class Notebook:
                 view = impact.select(changes, key) if key is not None else changes
                 return dict(view, searches=impact.search_history(graph, key))
             alerts = impact.holds(changes, key)
+            reviews = panel.summaries(db, graph, graph.notes.keys())
+
+            def related_reviews(ids):
+                return [p for p in reviews if p["target"] in ids]
+
             if command == "portfolio":
                 result = portfolio.portfolio(read(key), read, graph.check)
                 for candidate in result["candidates"]:
@@ -271,7 +281,9 @@ class Notebook:
                         n = graph.notes[child]
                         if guidance.module(n) != "value" or n["card"]["data"]["idea"] != candidate["idea"]:
                             continue
-                        needs_review = bool(graph.check(n) or impact.holds(changes, child) or candidate["review"])
+                        sources = {child} | {edge["parent"] for edge in graph.trace(child)["upstream"]}
+                        needs_review = bool(graph.check(n) or impact.holds(changes, child) or candidate["review"]
+                                            or any(p["blocking"] for p in related_reviews(sources)))
                         values.append(dict(id=child, rev=n["rev"], review=needs_review, state=n["state"],
                                            advice=None if needs_review else n["card"]["data"]["verdict_next"]))
                     candidate["assessments"] = values
@@ -285,7 +297,15 @@ class Notebook:
                 result = audit.audit(key, read, graph.check, evaluate, self.root)
             else:
                 raise ValueError("Unknown view")
-            return dict(result, alerts=alerts)
+            targets = {key}
+            if command == "audit":
+                targets.update(r["id"] for r in result["records"] if not r.get("private"))
+            else:
+                targets.update(edge["parent"] for edge in graph.trace(key)["upstream"])
+            panels = related_reviews(targets)
+            if command == "assess" and any(p["blocking"] for p in panels):
+                result.update(decision=None, review=[*result["review"], "复核尚未解决的主要异议"])
+            return dict(result, alerts=alerts, panels=panels)
 
     def configure(self, expected, learning, days):
         change = learning is not None or days is not None
@@ -377,6 +397,7 @@ class Notebook:
             reminders = [{k: a[k] for k in ("source", "target", "reason")} for a in alerts[:8]]
             return dict(stack=stack_ids(stack), active=active, options=options, profiles=profiles,
                         contracts=contracts, evidence_alerts=reminders, evidence_alert_count=len(alerts),
+                        panels=panel.summaries(db, graph),
                         management=progress.overview(), coaching=signals, exercises=exercises,
                         return_point=point, recorded_running=running, **nearby)
 

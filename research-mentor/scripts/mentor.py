@@ -33,6 +33,12 @@ def parser():
     sub.add_parser("portfolio", help="Review an idea pool and its decision history").add_argument("key")
     sub.add_parser("impact", help="Review evidence changes and affected work").add_argument("key", nargs="?")
     sub.add_parser("checkpoint", help="Check plan coverage and primary prediction").add_argument("key")
+    panel = sub.add_parser("panel", help="Open, resume or adjudicate a bounded adversarial review")
+    panel.add_argument("key")
+    panel.add_argument("action", nargs="?", default="show",
+                       choices=("show", "open", "packet", "attack", "judge", "revise", "recheck", "reopen",
+                                "pause", "continue", "stop"))
+    panel.add_argument("--rev", type=int, help="Required current panel revision, or historical version for show")
     sub.add_parser("resume").add_argument("key", nargs="?")
     sub.add_parser("focus").add_argument("key")
     sub.add_parser("search").add_argument("query", nargs="?", default="")
@@ -109,6 +115,10 @@ def execute(args):
         return cards.report(book.resume(args.key), book.history_at)
     if cmd == "brief":
         return guidance.brief(book.resume(args.key))
+    if cmd == "panel":
+        data = None if args.action in {"show", "packet", "continue", "recheck"} else json.load(sys.stdin)
+        # Deliberately omit project path, window metadata and unrelated notebook state.
+        return book.panel(args.key, args.action, args.rev, data)
     if cmd == "scout":
         result.update(book.scout(json.load(sys.stdin)))
     elif cmd in {"impact", "assess", "audit", "checkpoint", "portfolio"}:

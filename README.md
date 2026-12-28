@@ -75,6 +75,14 @@ python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py compare toy/baseli
 
 工具计算等权配对差值和胜负样例。它只核对指定字段，统计推断和因果判断仍要结合设计。[离线示例、方法来源及验收记录](docs/experiment-mentoring.md)
 
+## 让导师站在反方检查
+
+可以直接说「先找一个足以推翻这个 Idea 的理由。最多两轮，第一轮后我会切去做实验，回来再按原标准复核。」选题、实验设计、结果和论文都能单独进入。导师保留每轮原件版本、反方意见、逐点裁决和实际改动，遇到退化、没有进展或预算用尽时说明下一步。
+
+反方包只含选定的当前原件和评阅要求。裁决包再带本轮异议和历次固定标准。工具不会自动联系其他人或调用外部模型。已读过作者分析的会话只能自查，独立评阅需要另有隔离的评阅者和真实回执。身份与上下文来自声明，程序无法认证。
+
+[多轮操作和示例](research-mentor/references/panel.md) · [设计依据和验证范围](docs/adversarial-review.md)
+
 ## 从实验结果到论文返修
 
 带着结果文件、半篇草稿或一封审稿信，都可以直接开始。想跟练时说「示范第一段，第二段让我写，你按证据逐句纠错」。想先看完整例子，可以对照[问题原稿](docs/examples/writing/original.md)、[英文修订稿与图](docs/examples/writing/revised.md)和[逐条回复](docs/examples/writing/response.md)。
