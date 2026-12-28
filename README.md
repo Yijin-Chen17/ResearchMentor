@@ -48,13 +48,29 @@ python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py compare toy/baseli
 
 工具计算等权配对差值和胜负样例。它只核对指定字段，统计推断和因果判断仍要结合设计。[离线示例、方法来源及验收记录](docs/experiment-mentoring.md)
 
+## 从实验结果到论文返修
+
+带着结果文件、半篇草稿或一封审稿信，都可以直接开始。想跟练时说「示范第一段，第二段让我写，你按证据逐句纠错」。想先看完整例子，可以对照[问题原稿](docs/examples/writing/original.md)、[英文修订稿与图](docs/examples/writing/revised.md)和[逐条回复](docs/examples/writing/response.md)。
+
+| 模块 | 可以直接这样说 |
+|---|---|
+| [贡献表述](research-mentor/references/claims.md) | 「把摘要里最强的三句话追到原始证据，告诉我哪些词必须删，怎样写仍有价值。」 |
+| [论文写作](research-mentor/references/writing.md) | 「均值上升但部分样本退步。根据结果选主线，先带我写一个结果段，再倒推引言。」 |
+| [科研绘图](research-mentor/references/figures.md) | 「用两份预测画一张能看出误伤的配对图，核一条记录，检查版面并给出英文图注。」 |
+| [模拟审稿](research-mentor/references/review.md) | 「先只读稿件，再用日志查数字。列出最影响可信度的问题、位置和改到什么程度才算解决。」 |
+| [返修与复审](research-mentor/references/revision.md) | 「把每条意见拆开，给我修订稿和逐项回复。再只读新稿，查有哪些问题其实没改。」 |
+
+实验、查新与写作可以穿插。已绑定的原始材料变化时，下游记录会提示复核。返修记录会检查回复编号是否完整，标成原句已核的内容必须能在绑定的文本文件中找到。语义是否正确仍需对照原稿与证据。
+
+[绘图命令、案例讲解、设计来源与实测记录](docs/writing-mentoring.md)
+
 ## 项目内的记录
 
 首次开启会在项目根目录的 `AGENTS.md` 或生效的 `AGENTS.override.md` 中写入带边界的简短指令。关闭时移除原样保留的指令块。项目指令属于可提交文件，团队共享前请检查差异。数据库保存在 `.research-mentor/memory.sqlite3`，目录内的忽略规则让 Git 默认跳过本地记录。不会将论文库或聊天全文自动复制到记录中。
 
 ## 安装与范围
 
-需要 Python 3.11+，核心脚本仅用标准库。开发机已配置个人 Skill 链接。在新机器安装时从本仓库根目录运行一次，目标路径已有同名 Skill 时先核对来源。
+需要 Python 3.11+，核心脚本仅用标准库。内置 `plot` 出图另需 Matplotlib 3.6+，中文标签还需本地中文字体。开发机已配置个人 Skill 链接。在新机器安装时从本仓库根目录运行一次，目标路径已有同名 Skill 时先核对来源。
 
 ```sh
 mkdir -p "$HOME/.agents/skills"
@@ -78,7 +94,7 @@ python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py resume
 python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py trails
 ```
 
-在开发仓库根目录运行 `python3 -B -m unittest discover -s tests -v`。测试使用临时目录，包含独立进程、并发写入和本地 Codex 指令发现，不需要向模型发请求。需要 Git，未找到 Codex CLI 时跳过指令发现测试。原型保存在 `prototype/` 作为设计阶段的独立快照，运行时只使用 `research-mentor/`。
+在开发仓库根目录运行 `python3 -B -m unittest discover -s tests -v`。测试使用临时目录，包含独立进程、并发写入和本地 Codex 指令发现，不需要向模型发请求。需要 Git，未找到 Codex CLI 时跳过指令发现测试。未安装 Matplotlib 时跳过实际渲染测试。原型保存在 `prototype/` 作为设计阶段的独立快照，运行时只使用 `research-mentor/`。
 
 [Skill 入口](research-mentor/SKILL.md) · [记忆命令](research-mentor/references/memory.md) · [指导方法](research-mentor/references/mentoring.md) · [跨窗口设计与验证](docs/memory-and-resumption.md) · [整体规划](docs/research-mentor-plan.md)
 

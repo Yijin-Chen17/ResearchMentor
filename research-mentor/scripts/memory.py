@@ -192,7 +192,11 @@ class Notebook:
                     raise ValueError("Update substantive card content with the same card type")
             if "card" in patch:
                 cards.validate(note["card"], note["depends"],
-                               lambda source, rev: self._read(db, source, rev), note["files"])
+                               lambda source, rev: self._read(db, source, rev), note["files"], self.root)
+            if note["card"].get("type") == "revision" and note["state"] == "closed":
+                if flags or any(item["response_state"] in {"open", "in_progress"}
+                                for item in note["card"]["data"]["responses"]):
+                    raise ValueError("Resolve outstanding review items before closing, or park the task")
             note["basis"] = current + 1 if changed else old["basis"]
             db.execute("INSERT INTO notes(id, rev, body) VALUES (?, ?, ?)",
                        (key, current + 1, encode(note)))

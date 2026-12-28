@@ -42,7 +42,7 @@ def _read(path, unit, metric, controls, scale):
     return records, sorted(set(header) - required)
 
 
-def compare(root, baseline, candidate, unit, metric, direction, scale, controls):
+def compare(root, baseline, candidate, unit, metric, direction, scale, controls, *, series=False):
     if len({unit, metric, *controls}) != 2 + len(controls):
         raise ValueError("Use distinct ID, metric and matching columns")
     paths = [baseline, candidate]
@@ -83,7 +83,7 @@ def compare(root, baseline, candidate, unit, metric, direction, scale, controls)
         return [dict(id=k, change=number(changes[k])) for k in keys[:3]
                 if (gains[k] > 0 if reverse else gains[k] < 0)]
 
-    return dict(baseline=baseline, candidate=candidate, files=files, unit=unit, count=len(a),
+    result = dict(baseline=baseline, candidate=candidate, files=files, unit=unit, count=len(a),
                 metric=metric, direction=direction, scale=scale, matched=controls,
                 unchecked={baseline: extra_a, candidate: extra_b},
                 baseline_mean=number(mean(v for v, _ in a.values())),
@@ -95,3 +95,6 @@ def compare(root, baseline, candidate, unit, metric, direction, scale, controls)
                 improved_examples=cases(True), regressed_examples=cases(False),
                 scope="Unweighted candidate minus baseline. Descriptive only. "
                       "Verify independence, controls, coverage and uncertainty separately.")
+    if series:
+        result["series"] = [(k, number(a[k][0]), number(b[k][0]), number(changes[k])) for k in a]
+    return result

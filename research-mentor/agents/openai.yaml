@@ -1,4 +1,4 @@
 interface:
   display_name: "ResearchMentor 科研导师"
-  short_description: "从精读与查新到实验设计、实施、分析、失败诊断和下一轮改进，跨窗口带教"
+  short_description: "从查新与实验到论文写作、科研绘图、模拟审稿和返修，跨窗口带教"
   default_prompt: "请用 $research-mentor 开启当前项目的科研导师，结合现有材料带我确定下一步。"

@@ -1,0 +1,7 @@
+qid,split,depth,candidates,truth,pred,hit
+q1,toy-dev,2,ab,b,b,1
+q2,toy-dev,2,ab,a,a,1
+q3,toy-dev,2,ab,b,b,1
+q4,toy-dev,2,ab,a,a,1
+q5,toy-dev,2,ab,c,a,0
+q6,toy-dev,2,ab,a,a,1

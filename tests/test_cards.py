@@ -20,7 +20,7 @@ class CardFixture(unittest.TestCase):
 
     def cli(self, *args, payload=None, window="A", code=0):
         p = subprocess.run([sys.executable, "-B", CLI, "--window", window, *args],
-                           cwd=self.root, text=True, capture_output=True, timeout=10,
+                           cwd=self.root, text=True, capture_output=True, timeout=60 if args[0] == "plot" else 10,
                            input=json.dumps(payload) if payload is not None else "")
         self.assertEqual(p.returncode, code, p.stderr + p.stdout)
         if args[0] == "report" and not code:

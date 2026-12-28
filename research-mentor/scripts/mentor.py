@@ -26,7 +26,7 @@ def parser():
     sub.add_parser("fingerprint").add_argument("files", nargs="+")
     sub.add_parser("schema").add_argument("module", choices=cards.TITLES)
     sub.add_parser("report").add_argument("key")
-    pairing = sub.add_parser("compare", help="Describe paired outcomes in two CSV files")
+    pairing = argparse.ArgumentParser(add_help=False)
     pairing.add_argument("baseline")
     pairing.add_argument("candidate")
     pairing.add_argument("--id", dest="unit", required=True)
@@ -34,6 +34,12 @@ def parser():
     pairing.add_argument("--direction", choices=("higher", "lower"), required=True)
     pairing.add_argument("--scale", choices=("raw", "fraction"), required=True)
     pairing.add_argument("--match", nargs="+", default=[])
+    sub.add_parser("compare", parents=[pairing], help="Describe paired outcomes in two CSV files")
+    plot = sub.add_parser("plot", parents=[pairing], help="Export a paired change plot with Matplotlib")
+    plot.add_argument("--out", required=True, help="New directory relative to the project")
+    plot.add_argument("--labels", nargs=2, metavar=("BASELINE", "CANDIDATE"), required=True)
+    plot.add_argument("--lang", choices=("en", "zh"), default="en", help="Figure label language")
+    plot.add_argument("--measure", required=True, help="Metric display name, include units for raw data")
     card = sub.add_parser("card", help="Read one complete study card as JSON from stdin")
     card.add_argument("module", choices=cards.TITLES)
     card.add_argument("key")
@@ -74,9 +80,12 @@ def execute(args):
         raise ValueError("ResearchMentor is off")
     if cmd == "report":
         return cards.report(book.resume(args.key), book.history_at)
-    if cmd == "compare":
+    if cmd in ("compare", "plot"):
         result.update(compare(root, args.baseline, args.candidate, args.unit, args.metric,
-                              args.direction, args.scale, args.match))
+                              args.direction, args.scale, args.match, series=cmd == "plot"))
+        if cmd == "plot":
+            from figures import export
+            result.update(export(root, args, result.pop("series"), result))
     elif cmd == "card":
         payload = json.load(sys.stdin)
         required = {"question", "finding", "next_step", "data"}

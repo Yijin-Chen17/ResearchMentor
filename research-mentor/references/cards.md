@@ -38,3 +38,17 @@ JSON
 | improvement | depends 至少绑定一项 analysis 或 diagnosis。options 留下选项、预测、验证和成本。choice 区分导师建议和已决定，记录保护指标与回退条件。 |
 
 尽量只保留一个当前任务。例如 P1 是方案兼主任务，R1/R2 和 A1 用 kind=evidence，D1 记录排错，选择 I1 用 kind=decision。每次补证据后用 `M save P1 --rev N --next '先看 A1 的 q2，再查…' --location '…'` 留返回点。插入独立排错可开 task 后 back。新窗口按该位置读具体卡。不要让 P1 反向依赖 A1。新干预建 P2 关联 I1，保留 P1。不要用新结果覆盖旧运行。输出有 review 时先回查源文件及版本，不能只换指纹。若只收到口头汇总且无可核实产物，允许给条件性分析并记普通进度，不能建已完成的运行冒充复核。
+
+## 从论文主张到回复信
+
+沿用 `M schema 类型`、`M card 类型 ID --rev N` 和 `M report ID`。能直接从现成稿件、图片或意见进入。保留原审稿版本的独立快照以便复查。用项目相对路径、稳定快照和实际读取的版本，尽量让当前写作或返修问题做 task，其余资料用 evidence。
+
+| 类型 | 绑定与边界 |
+|---|---|
+| claim | 一条贡献一张。support 取 observation（有 files 或依赖的观察）、effect（直接绑定可比且支持该主张的 analysis）、pending（待核）。解释冲突先收缩或保留待核。不要挑掉不利的研究。查新与结果分别给依据。 |
+| paper | sections 一行一节或一段，at 写稳定位置，draft 给可用句。可绑定 claim、figure 和稿件快照。若还没写成文件，留提纲和下次落笔位置。 |
+| figure | artifact 写 files 里的成图路径，同时绑定源文件或依赖。plot 返回的 files 可用于核实后写卡。未成图先记普通进度。 |
+| review | review_type 取 simulated 或 received，issues 每个 issue 编号唯一，severity 取 blocking、major、minor。无实质问题允许空列表。绑定原稿快照与可用意见来源，收到的意见不要混入模拟项。 |
+| revision | review_id 必须绑定对应 review 版本。responses 覆盖全部编号各一次，未处理也要列。response_state 取 open、in_progress、verified 或 defended。verified 要求 target 在 files 中且 excerpt 原样存在于修订后 UTF-8 源稿。PDF 或图片修订可绑定附有具体改动的核对记录并标明，另行人工回看原件。未解决时写明缺口，不能关闭，可暂放 parked。defended 仅用于有依据保留原文，不能替代未完成修改。 |
+
+示例路径为 review V1 绑定 draft-v1.md，revision B1 的 depends 含 V1 的实际版本，files 绑定 draft-v2.md。以后改稿时先读取 B1 的 review 提醒再逐项重核。引用校验只能验证文字存在，语义、图表和是否解决审稿意见须另外核实。不要让原审稿卡依赖回复信或让原稿快照跟着修订变化。

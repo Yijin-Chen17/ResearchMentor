@@ -4,7 +4,9 @@ import re
 
 TITLES = {"survey": "文献调研", "reading": "精读", "idea": "候选想法", "overlap": "贡献对照",
           "plan": "实验设计", "run": "实验实施", "analysis": "结果分析",
-          "diagnosis": "失败诊断", "improvement": "改进决策"}
+          "diagnosis": "失败诊断", "improvement": "改进决策",
+          "claim": "贡献表述", "paper": "论文结构与段落", "figure": "科研图表",
+          "review": "审稿意见", "revision": "返修与回复"}
 # One field map drives validation, the input guide, and Markdown rendering.
 FIELDS = {
     "survey": {"scope": "检索范围和筛选条件", "gaps": "漏查风险"},
@@ -25,6 +27,15 @@ FIELDS = {
     "diagnosis": {"symptom": "现象与首次偏离位置", "impact": "影响范围", "resolution": "定位结果与待验证项"},
     "improvement": {"bottleneck": "当前瓶颈", "choice": "本轮取舍及理由", "guardrail": "不能牺牲的指标",
                     "stop": "停止或回退条件"},
+    "claim": {"statement": "主张原句", "prior": "已有工作和差异", "support": "主张层级",
+              "basis": "直接证据及定位", "limit": "反例和边界", "rewrite": "建议用句"},
+    "paper": {"reader": "目标读者与格式", "problem": "问题和缺口", "story": "论证主线",
+              "boundary": "最强反例与适用范围"},
+    "figure": {"purpose": "读者要回答的问题", "source": "数据与复现方法",
+               "encoding": "图形、单位与不确定性", "artifact": "成图路径",
+               "caption": "图注", "inspection": "渲染与数值核对"},
+    "review": {"review_type": "意见来源", "scope": "稿件版本和已读范围", "summary": "核心贡献与强项"},
+    "revision": {"review_id": "意见卡 ID", "round": "轮次和约束", "remaining": "未决问题与影响"},
 }
 TABLES = {
     "survey": {
@@ -44,6 +55,14 @@ TABLES = {
                              "probe": "最小检查", "result": "检查结果或待查"}},
     "improvement": {"options": {"change": "候选改动", "prediction": "可观察预测",
                                "test": "区分性验证", "cost": "增量成本"}},
+    "claim": {},
+    "paper": {"sections": {"at": "章节或段落", "question": "读者问题", "evidence": "依据和缺口",
+                           "draft": "段落示范或中心句"}},
+    "figure": {},
+    "review": {"issues": {"issue": "编号", "severity": "优先级", "at": "定位", "concern": "具体疑问",
+                          "impact": "影响", "criterion": "怎样算解决"}},
+    "revision": {"responses": {"issue": "编号", "response_state": "处理进度", "evidence": "依据",
+                               "target": "改稿文件", "at": "定位", "excerpt": "修订原句", "reply": "回复"}},
 }
 CODES = {
     "access": ("metadata", "abstract", "excerpt", "full"),
@@ -53,6 +72,10 @@ CODES = {
     "execution": ("running", "completed", "failed", "interrupted"),
     "quality": ("comparable", "confounded", "incomplete"),
     "conclusion": ("supports", "mixed", "against", "undetermined"),
+    "support": ("effect", "observation", "pending"),
+    "review_type": ("simulated", "received"),
+    "severity": ("blocking", "major", "minor"),
+    "response_state": ("open", "in_progress", "verified", "defended"),
 }
 LABELS = {
     "metadata": "题录", "abstract": "摘要", "excerpt": "节选", "full": "全文", "body": "正文",
@@ -61,6 +84,9 @@ LABELS = {
     "running": "运行中", "completed": "已完成", "failed": "失败", "interrupted": "中断",
     "comparable": "条件可比", "confounded": "存在混杂", "incomplete": "证据不全",
     "supports": "范围内支持", "mixed": "结果不一致", "against": "与预测相反", "undetermined": "暂不能判断",
+    "effect": "范围内效应", "observation": "观察描述", "simulated": "模拟审稿", "received": "收到的意见",
+    "blocking": "阻断主张", "major": "主要问题", "minor": "次要问题",
+    "open": "待处理", "in_progress": "部分完成", "verified": "原句已核", "defended": "有据保留",
 }
 
 
@@ -92,7 +118,7 @@ def _identity(source):
     return "arxiv:" + arxiv[1] if arxiv else source
 
 
-def validate(card, depends, read, files):
+def validate(card, depends, read, files, root):
     module, data = card["type"], card["data"]
     tables = TABLES[module]
     if not isinstance(data, dict):
@@ -100,12 +126,14 @@ def validate(card, depends, read, files):
     _fields({k: v for k, v in data.items() if k not in tables}, FIELDS[module])
     for table, fields in tables.items():
         rows = data.get(table)
-        if not isinstance(rows, list) or (not rows and table != "papers"):
+        if not isinstance(rows, list) or (not rows and table not in {"papers", "issues"}):
             raise ValueError(f"Invalid or missing {table}")
         for row in rows:
             _fields(row, fields)
     if module in {"plan", "run", "analysis", "diagnosis", "improvement"}:
         _validate_experiment(module, data, depends, read, files)
+    if module in {"claim", "paper", "figure", "review", "revision"}:
+        _validate_writing(module, data, depends, read, files, root)
     if module == "survey":
         for query in data["queries"]:
             date.fromisoformat(query["date"])
@@ -172,6 +200,54 @@ def _validate_experiment(module, data, depends, read, files):
             raise ValueError("Bind the analysis or diagnosis motivating the change")
 
 
+def _validate_writing(module, data, depends, read, files, root):
+    def issue_ids(rows):
+        ids = {r["issue"].strip() for r in rows}
+        if len(ids) != len(rows) or any(r["issue"] != r["issue"].strip() for r in rows):
+            raise ValueError("Use unique issue IDs without surrounding spaces")
+        return ids
+
+    if module == "claim":
+        sources = [read(k, v).get("card", {}) for k, v in depends.items()]
+        if data["support"] == "effect":
+            analyses = [c["data"] for c in sources if c.get("type") == "analysis"]
+            if not analyses or any(a["quality"] != "comparable" or a["conclusion"] != "supports"
+                                   for a in analyses):
+                raise ValueError("Effect needs supporting comparable analysis. Otherwise describe observations.")
+        if data["support"] == "observation" and not (files or sources):
+            raise ValueError("Bind a source for this observation or mark pending")
+    if module == "figure":
+        if data["artifact"] not in files:
+            raise ValueError("Bind the rendered figure in files")
+        if len(files) < 2 and not depends:
+            raise ValueError("Also bind source materials for the figure")
+    if module == "review":
+        issue_ids(data["issues"])
+    if module == "revision":
+        key = data["review_id"]
+        if key not in depends:
+            raise ValueError("Bind the review in depends")
+        review = read(key, depends[key]).get("card", {})
+        if review.get("type") != "review":
+            raise ValueError("Expected a review card")
+        expected = issue_ids(review["data"]["issues"])
+        actual = issue_ids(data["responses"])
+        if expected != actual:
+            raise ValueError(f"Check review coverage. Missing {sorted(expected-actual)}, "
+                             f"unexpected {sorted(actual-expected)}")
+        drafts = {}
+        for row in data["responses"]:
+            if row["response_state"] != "verified":
+                continue
+            path = row["target"]
+            if path not in files:
+                raise ValueError("Bind the revised text file for verified changes")
+            if path not in drafts:
+                drafts[path] = (root / path).read_text(encoding="utf-8")
+            if row["excerpt"].strip() not in drafts[path]:
+                raise ValueError(f"Revised excerpt for {row['issue']} missing in {path}")
+
+
 def report(note, read_version):
     card = note.get("card")
     if not card:
@@ -186,7 +262,7 @@ def report(note, read_version):
         lines.append(f"- **{label}** {value}")
     for name, columns in TABLES[module].items():
         if not data[name]:
-            lines.extend(["", "本轮未登记候选文献。"])
+            lines.extend(["", "本轮未登记候选文献。" if name == "papers" else "本轮未发现可定位问题。"])
             continue
         lines += ["", "| " + " | ".join(columns.values()) + " |", "|" + "---|" * len(columns)]
         for row in data[name]:
