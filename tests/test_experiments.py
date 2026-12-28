@@ -80,7 +80,7 @@ class ComparisonTests(PilotFixture):
         self.assertIn("off", self.cli("compare", "a", "b", *args, code=1)["detail"])
 
 
-class ExperimentTests(PilotFixture):
+class ExperimentFixture(PilotFixture):
     def plan(self):
         return dict(hypothesis="重排提高首位命中", rival="增加候选数", unit="逐查询配对",
                     split="toy-dev", controls="同候选、真值和查询", metric="首位命中率，越大越好",
@@ -106,6 +106,8 @@ class ExperimentTests(PilotFixture):
         return dict(bottleneck="高分差回退", choice="先试门控", guardrail="保持救回数", stop="退化则回退",
                     options=[dict(change="大分差跳过", prediction="少翻错", test="同候选回放", cost="一次")])
 
+
+class ExperimentTests(ExperimentFixture):
     def test_from_plan_to_iteration_across_windows_and_changed_file(self):
         self.save("plan", "P", self.plan())
         self.save("run", "B", self.attempt(status="running"), kind="evidence", depends={"P": 1})

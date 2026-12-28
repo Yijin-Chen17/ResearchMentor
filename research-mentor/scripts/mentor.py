@@ -18,8 +18,11 @@ def parser():
     cli.add_argument("--root", type=Path, help="explicit project root instead of discovery")
     cli.add_argument("--window", default=os.getenv("CODEX_THREAD_ID") or os.getenv("CODEX_SESSION_ID"))
     sub = cli.add_subparsers(dest="command", required=True)
-    for name in ("on", "off", "status", "back", "trails"):
+    for name in ("on", "off", "status", "back"):
         sub.add_parser(name)
+    sub.add_parser("trails", help="Find resumable paths, optionally containing a task").add_argument("key", nargs="?")
+    sub.add_parser("restore", help="Copy a path from trails into this window").add_argument("token")
+    sub.add_parser("trace", help="Show sources, affected records and informal links").add_argument("key")
     sub.add_parser("resume").add_argument("key", nargs="?")
     sub.add_parser("focus").add_argument("key")
     sub.add_parser("search").add_argument("query", nargs="?", default="")
@@ -55,6 +58,7 @@ def parser():
         save.add_argument("--" + name)
     save.add_argument("--next", dest="next_step")
     save.add_argument("--files", type=json.loads, help="JSON object of file:sha256")
+    save.add_argument("--related", type=json.loads, help="JSON list of navigational links, not evidence")
     save.add_argument("--depends", type=json.loads, help="JSON object of id:revision")
     save.add_argument("--background", action="store_true")
     return cli
@@ -68,9 +72,7 @@ def execute(args):
     if cmd == "on":
         return dict(root=str(root), **toggle(root, True))
     book = Notebook(root, window=args.window)
-    info = status(book)
-    if cmd == "off" and book.path.exists():
-        info = toggle(root, False)
+    info = toggle(root, False) if cmd == "off" and book.path.exists() else status(book)
     result = dict(root=str(root), window_bound=bool(args.window), **info)
     if cmd in ("status", "off"):
         return result
@@ -89,7 +91,7 @@ def execute(args):
     elif cmd == "card":
         payload = json.load(sys.stdin)
         required = {"question", "finding", "next_step", "data"}
-        allowed = required | {"location", "reason", "kind", "state", "depends", "files"}
+        allowed = required | {"location", "reason", "kind", "state", "depends", "files", "related"}
         if not isinstance(payload, dict) or not required <= payload.keys() <= allowed:
             raise ValueError("Check JSON keys with schema " + args.module)
         payload["card"] = {"type": args.module, "data": payload.pop("data")}
@@ -97,7 +99,7 @@ def execute(args):
         result.update(id=args.key, rev=rev, module=args.module)
     elif cmd == "save":
         fields = ("question", "finding", "reason", "next_step", "location", "state",
-                  "kind", "files", "depends")
+                  "kind", "files", "depends", "related")
         patch = {field: getattr(args, field) for field in fields if getattr(args, field) is not None}
         rev = book.save(args.key, args.rev, background=args.background, **patch)
         result.update(id=args.key, rev=rev)
@@ -106,15 +108,17 @@ def execute(args):
             result["note"] = book.resume(args.key)
         else:
             result.update(book.resume())
-    elif cmd in ("focus", "back"):
-        stack = book.focus(args.key if cmd == "focus" else None)
-        result.update(stack=stack, note=book.resume(stack[-1]))
+    elif cmd in ("focus", "back", "restore"):
+        target = args.key if cmd == "focus" else args.token if cmd == "restore" else None
+        result.update(book.navigate(cmd, target))
+    elif cmd == "trace":
+        result.update(book.trace(args.key))
     elif cmd == "history":
         result["historical"] = book.history_at(args.key, args.rev)
     elif cmd == "search":
         result["matches"] = book.search(args.query)
     elif cmd == "trails":
-        result["trails"] = book.trails()
+        result.update(book.trails(args.key))
     elif cmd == "fingerprint":
         result["files"] = {p: fingerprint(root, p) for p in args.files}
     return result

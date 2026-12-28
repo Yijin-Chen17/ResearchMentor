@@ -4,9 +4,12 @@ import json
 import re
 import sqlite3
 from contextlib import closing, contextmanager
+from functools import lru_cache
 from pathlib import Path
 
 import cards
+from connections import Connections, summary
+from navigation import LIVE, Navigation, stack_ids
 
 
 class Conflict(Exception):
@@ -89,7 +92,7 @@ class Notebook:
             raise KeyError((key, rev))
         return dict(id=key, rev=row[0], saved=row[1], **json.loads(row[2]))
 
-    def _check(self, db, note, cache):
+    def _check(self, db, note, cache, digests=None):
         """A progress-only edit does not invalidate a scientific result."""
         key = note["id"]
         if key in cache:
@@ -98,57 +101,49 @@ class Notebook:
             return cache[key]
         cache[key] = None
         flags = []
+        if digests is None:
+            digests = {}
         for relative, expected in note["files"].items():
-            try:
-                if fingerprint(self.root, relative) != expected:
-                    flags.append(f"{relative}: changed")
-            except (OSError, ValueError):
+            if relative not in digests:
+                try:
+                    digests[relative] = fingerprint(self.root, relative)
+                except (OSError, ValueError, RuntimeError):
+                    digests[relative] = None
+            if digests[relative] is None:
                 flags.append(f"{relative}: unavailable")
+            elif digests[relative] != expected:
+                flags.append(f"{relative}: changed")
         for dependency, expected in note["depends"].items():
             parent = self._read(db, dependency)
             previous = self._read(db, dependency, expected)
             if parent["basis"] != previous["basis"]:
                 flags.append(f"{dependency}: v{expected} -> v{parent['rev']}")
-            elif self._check(db, parent, cache):
+            elif self._check(db, parent, cache, digests):
                 flags.append(f"{dependency}: needs review")
         cache[key] = flags
         return flags
 
-    def _stack(self, db):
-        row = db.execute("SELECT stack FROM focus WHERE window=?", (self.window,)).fetchone()
-        return json.loads(row[0]) if row else []
+    def _navigation(self, db):
+        read = lru_cache(maxsize=None)(lambda key, rev=None: self._read(db, key, rev))
+        return Navigation(db, self.window, read)
 
-    def _focus(self, db, key):
-        if not self.window:
-            raise ValueError("Provide a conversation-specific --window for focus/back")
-        stack = self._stack(db)
-        if key is None:
-            if len(stack) < 2:
-                raise ValueError("No previous task in this window")
-            stack.pop()
-        else:
-            if self._read(db, key)["kind"] != "task":
-                raise ValueError("Only tasks may become the focus. Use resume ID to inspect evidence.")
-            stack = [item for item in stack if item != key] + [key]
-        db.execute("INSERT OR REPLACE INTO focus VALUES(?,?)",
-                   (self.window, encode(stack)))
-        return stack
-
-    def focus(self, key=None):
+    def navigate(self, action, target=None):
+        """Move and read the destination in one transaction, including on back."""
         with self.transaction(write=True) as db:
-            return self._focus(db, key)
+            nav = self._navigation(db)
+            if action == "back":
+                frames = nav.back()
+            elif action == "restore":
+                frames = nav.restore(target)
+            else:
+                frames = nav.enter(target)
+            note = nav.read(frames[-1][0])
+            return dict(stack=stack_ids(frames), note=dict(note, review=self._check(db, note, {})),
+                        return_point=nav.point(frames[-1], note))
 
-    def trails(self):
-        """Offer prior switch paths without leaking window IDs or picking a winner."""
+    def trails(self, task=None):
         with self.transaction() as db:
-            paths = []
-            for (value,) in db.execute("SELECT stack FROM focus ORDER BY rowid DESC"):
-                stack = json.loads(value)
-                if len(stack) > 1 and stack not in paths:
-                    paths.append(stack)
-                if len(paths) == 10:
-                    break
-            return paths
+            return self._navigation(db).describe(task)
 
     def save(self, key, expected, *, background=False, **patch):
         """Merge a patch with a full snapshot. Preserve unmentioned evidence links."""
@@ -161,7 +156,7 @@ class Notebook:
                 raise Conflict(f"{key}: expected v{expected}, found v{current}")
             old = self._read(db, key) if current else {}
             note = dict(question="", finding="", next_step="", state="open",
-                        depends={}, files={}, reason="", location="", kind="task", card={})
+                        depends={}, related=[], files={}, reason="", location="", kind="task", card={})
             if not patch or patch.keys() - note.keys():
                 raise ValueError("Provide valid fields to save")
             for field, default in note.items():
@@ -181,6 +176,12 @@ class Notebook:
                 raise ValueError("Dependencies require positive revisions")
             if key in note["depends"]:
                 raise ValueError("A task cannot depend on itself")
+            links = note["related"]
+            if (not all(isinstance(item, str) for item in links)
+                    or key in links or len(set(links)) != len(links)):
+                raise ValueError("Related IDs must be distinct existing records other than this one")
+            for item in links:
+                self._read(db, item)
             flags = self._check(db, dict(id=key, **note), {})
             material = ("question", "finding", "depends", "files", "reason", "kind")
             changed = (any(note[k] != old.get(k) for k in material)
@@ -200,51 +201,67 @@ class Notebook:
             note["basis"] = current + 1 if changed else old["basis"]
             db.execute("INSERT INTO notes(id, rev, body) VALUES (?, ?, ?)",
                        (key, current + 1, encode(note)))
-            if self.window and not background and note["kind"] == "task":
-                self._focus(db, key)
+            if self.window and not background and note["kind"] == "task" and note["state"] in LIVE:
+                self._navigation(db).enter(key, current + 1)
             return current + 1
 
     def history_at(self, key, rev):
         with self.transaction() as db:
             return self._read(db, key, rev)
 
+    def _index(self, db):
+        rows = db.execute("""SELECT n.id,n.rev,n.saved,n.body FROM notes AS n
+            JOIN (SELECT id, MAX(rev) AS rev FROM notes GROUP BY id) AS latest
+            USING (id,rev) ORDER BY n.id""")
+        notes = {k: dict(id=k, rev=v, saved=t, **json.loads(body)) for k, v, t, body in rows}
+        cache, digests = {}, {}
+        return Connections(notes, lambda note: self._check(db, note, cache, digests))
+
+    def trace(self, key):
+        with self.transaction() as db:
+            return self._index(db).trace(key)
+
     def resume(self, key=None):
         """All reads in this view observe a single SQLite snapshot."""
         with self.transaction() as db:
-            cache = {}
-            stack = self._stack(db)
             if key:
                 note = self._read(db, key)
-                return dict(note, review=self._check(db, note, cache))
-            options, profiles = [], []
-            for (name,) in db.execute("SELECT DISTINCT id FROM notes ORDER BY id"):
-                note = self._read(db, name)
-                flags = self._check(db, note, cache)
+                return dict(note, review=self._check(db, note, {}))
+            graph = self._index(db)
+            nav = self._navigation(db)
+            stack = nav.current()
+            live = nav.live(stack)
+            options, profiles, running = [], [], []
+            for note in graph.notes.values():
+                flags = graph.check(note)
+                card = note.get("card", {})
+                if card.get("type") == "run" and card["data"]["execution"] == "running":
+                    data = card["data"]
+                    running.append(dict(summary(note, flags), plan=data["plan"], arm=data["arm"],
+                                        artifact=data["artifact"], recorded=note["saved"]))
                 if note["state"] == "closed" and not flags:
                     continue
                 if note["kind"] == "profile":
                     profiles.append(dict(note, review=flags))
                 elif note["kind"] == "task" or flags:
-                    options.append(dict(id=name, rev=note["rev"], state=note["state"],
-                                        question=note["question"], next_step=note["next_step"],
-                                        review=flags, kind=note["kind"],
-                                        module=note.get("card", {}).get("type")))
-            ids = [n["id"] for n in options if n["kind"] == "task"]
-            selected = stack[-1] if stack and stack[-1] in ids else None
-            if not selected and len(ids) == 1:
-                selected = ids[0]
-            active = self._read(db, selected) if selected else None
-            if active:
-                active["review"] = cache[selected]
-                # Keep automatic session restore small even for a long bibliography.
+                    options.append(summary(note, flags))
+            ids = [n["id"] for n in options if n["kind"] == "task" and n["state"] in LIVE]
+            selected = live[-1][0] if live else ids[0] if len(ids) == 1 else None
+            active, point, nearby = None, None, {}
+            if selected:
+                note = graph.notes[selected]
+                active = dict(note, review=graph.check(note))
                 active["module"] = active.pop("card", {}).get("type")
-            return dict(stack=stack, active=active, options=options, profiles=profiles)
+                if live:
+                    point = nav.point(live[-1], note)
+                nearby = graph.nearby(selected)
+                if not live:
+                    nearby["return_choices"] = nav.choices(note)
+            return dict(stack=stack_ids(stack), active=active, options=options, profiles=profiles,
+                        return_point=point, recorded_running=running, **nearby)
 
     def search(self, query):
         with self.transaction() as db:
-            hits = []
-            for (key,) in db.execute("SELECT DISTINCT id FROM notes ORDER BY id"):
-                note = self._read(db, key)
-                if query.casefold() in encode(note).casefold():
-                    hits.append({k: note[k] for k in ("id", "rev", "question", "state", "kind")})
-            return hits
+            graph = self._index(db)
+            return [graph.item(key) for key, note in graph.notes.items()
+                    if query.casefold() in encode(note).casefold()]

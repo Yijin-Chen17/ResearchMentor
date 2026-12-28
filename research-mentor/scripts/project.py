@@ -62,15 +62,27 @@ def replace(path, original, content):
         tmp.unlink(missing_ok=True)
 
 
+def _remove_block(target, created):
+    before = read(target)
+    after = before.replace(BLOCK, b"", 1)
+    if START.encode() in after or END.encode() in after:
+        raise ValueError("Edited or duplicated instruction block left in place")
+    if before != after:
+        if created and not after and read(target) == before:
+            target.unlink()
+        else:
+            replace(target, before, after)
+
+
 def toggle(root, enabled):
     book = Notebook(root, create=enabled)
     with book.transaction(write=True, control=True) as db:
         entry, created = db.execute("SELECT entry,created FROM project").fetchone()
         if entry and entry not in ("AGENTS.md", "AGENTS.override.md"):
             raise ValueError("Unknown entry point")
-        target = root / entry if entry else effective(root)
-        before = read(target)
         if enabled:
+            target = root / entry if entry else effective(root)
+            before = read(target)
             if target != effective(root):
                 raise ValueError("Instruction priority changed. Turn off before re-enabling.")
             rest = before.replace(BLOCK, b"", 1)
@@ -85,14 +97,12 @@ def toggle(root, enabled):
                        (target.name, int(bool(created))))
         else:
             db.execute("UPDATE project SET enabled=0")
-            if BLOCK in before:
-                after = before.replace(BLOCK, b"", 1)
-                if created and not after and read(target) == before:
-                    target.unlink()
-                else:
-                    replace(target, before, after)
-            if START.encode() in before.replace(BLOCK, b"", 1) or END.encode() in before.replace(BLOCK, b"", 1):
-                return {"enabled": False, "warning": "Edited instruction block left in place"}
+            # Disabling access must still commit if the entry was replaced or is unreadable.
+            if entry:
+                try:
+                    _remove_block(root / entry, created)
+                except (OSError, ValueError, Conflict) as exc:
+                    return {"enabled": False, "entry": entry, "warning": f"Check {entry}: {exc}"}
             db.execute("UPDATE project SET entry=NULL,created=0")
     return status(book)
 

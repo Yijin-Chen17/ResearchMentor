@@ -6,15 +6,19 @@
 
 - `M on` 从当前路径向上寻找最近的 Git 根或已初始化的课题目录。无 Git 时首次请在项目根运行。独立课题可显式 `M --root "/绝对路径" on`。首次开启在有效的项目指令中加入受管块。只读、指令覆盖或状态异常时说明影响，不擅改其他配置。
 - `M resume` 给出窗口返回栈 stack、当前问题 active、工作线概览 options 和偏好 profiles。窗口取自 CODEX_THREAD_ID 或 CODEX_SESSION_ID。若 window_bound 为 false，在本对话生成一次随机值（例如用 Python uuid4），本窗口后续统一用 `M --window <该值> …`。新窗口不要复用。各窗口读取同一组问题。
-- `M focus ID` 进入已有问题，`M back` 恢复前一个。新窗口要回到别的窗口中断的任务，用任务的 location 和 next_step 识别，再 focus。若插入的任务完成，可用 `M save ID --rev N --state closed --next '重启条件…'` 后 back。仅查阅别的记录用 `M resume ID`，不会改变焦点。
-- 新窗口问「刚才插去查新之前在做什么」时，`M trails` 查看各窗口尚保留的切换路径，最多十条，末尾是该窗口焦点。它们是线索，可能已过时。回查目标状态后再 focus。多个路径都匹配时请用户选择。已经 back 弹出的记录仍可通过 search 找回。
+- recorded_running 列出最近一次被记为运行中的尝试，含方案、组别、产物和记录时间。它不是实时监控。询问实验进展时先查原任务与日志，核实后再更新 run。其他工作期间不要仅因它存在就切换任务或重启进程。
+- `M focus ID` 进入 open 或 waiting 任务。`M back` 回上一层，跳过已关闭或搁置的任务。保存当前任务只刷新当前层。A → B → A 保留两处 A 的版本。结束临时任务用 `M save ID --rev N --state closed --next '重启条件…'`，再 resume 确认已露出的上一项。stack 是保存路径，active 排除 closed 和 parked，待复核不等于重启。恢复停放的任务先核对后按最新版本改为 open。
+- `M resume ID` 查看完整共享记录，不会移动焦点。默认 resume、focus、back、restore 若给出 return_point，先结合它的 location 和 next_step 找回原处。basis_changed 为 true 时先比较旧版和最新版的依据。为 false 也要核对 review 和文件。不要把旧位置、旧状态或旧结论整体写回。跨窗口同一任务的共享进度只有一份，独立分支另建任务。
+- `M trails` 给出最近十条不同的有效 routes，`M trails ID` 限定包含某任务的路径。每条列出历史位置 points 和 token，不暴露窗口标识。按用户指定的文件、练习或中断顺序选择；同样合理时简短询问。新窗口用 `M restore TOKEN` 将路径接到本窗口已有路径之后，不改来源窗口。若 token 已失效重新查 trails，不凭序号猜。只想接某个任务当前进度可直接 focus。单任务也要留意 resume 的 return_choices。
+- `M trace ID` 显示 records、证据来源 upstream、下游 downstream 和导航关系 related。边上 bound_rev 是当时引用的版本，current_rev 是现版本，basis_changed 区分依据变化与进度变化。文件变化见 records 中的 review。resume 的 context 只列最多八项直接相邻记录，完整范围用 trace。不要把关联当作事实支持。
 - `M search` 列所有 ID，包含 closed。加关键词检索当前记录。按版本查看当时的决定用 `M history ID 1`。当用户问为什么改变判断，比较变更前后版本与理由。
 
 ## 写入约定
 
 稳定 ID 用短字母、数字、汉字、点、下划线或短横线。每次写入产生新 rev，未传字段沿用原值。创建必须同时提供 question、finding 和 next。用 location 记录文件、章节、页码、URL、运行目录等返回点，reason 记录谁决定、比较依据、放弃原因与重启条件。状态取 open、waiting、parked、closed。工作线多次暂停、恢复时沿用同一个 ID。分支假设另建 ID。
 
-- 默认 kind 为 task，保存会聚焦该任务。后台进展用 `--background` 保持当前焦点。其他 kind 不改变焦点。
+- 默认 kind 为 task，保存开放或等待任务会聚焦该任务。后台进展用 `--background` 保持当前焦点。其他 kind 不改变焦点。
+- 用 `--related '["ID1","ID2"]'` 标记要回看的资料或工作线。卡片顶层可传 related 数组。ID 须已存在，字段提供时替换整组，修改前先读旧值。trace 双向显示，一端记录即可。允许相互启发，不能替代 depends。
 - 用 `--kind profile` 保存已确认的长期目标、限制或教学偏好。用 `--kind decision` 记录关键取舍和提出者。用 `--kind evidence` 记录独立实测、文献与版本。事实、假设、建议与已决定事项在文字中标明。只在相关时创建。
 - `M fingerprint 'results/table.csv'` 获取项目相对路径和当前内容摘要。核查原件时取指纹，确认分析前后未变，将返回的 files 对象传给 `--files`。文件变化仅提示复核。外部论文用可定位的链接和版本，不能假定脚本已核查线上更新。
 - `--depends` 只绑定结论真正依赖的 ID 和读取版本。禁止循环论证。传入新的 files 或 depends 会替换整组关系，保留仍适用的项。清空用 `'{}'` 且记录原因。只改待办、位置、状态不会令引用者失效。

@@ -71,7 +71,7 @@
 
 ## 5. 基础版实现与验收边界
 
-[Skill 入口](../research-mentor/SKILL.md)通过[项目脚本](../research-mentor/scripts/project.py)启停。每个工作目录有一份[本地 SQLite 记忆库](../research-mentor/scripts/memory.py)。按任务保存快照，重点判断和进度分别跟踪。窗口标识优先使用 CODEX_THREAD_ID，其次使用 CODEX_SESSION_ID。两者都没有时，可为当前对话指定独立标识。新对话可用 trails 找到其他窗口保留的切换路径，不会继承某个全局焦点。
+[Skill 入口](../research-mentor/SKILL.md)通过[项目脚本](../research-mentor/scripts/project.py)启停。每个工作目录有一份[本地 SQLite 记忆库](../research-mentor/scripts/memory.py)。按任务保存快照，重点判断和进度分别跟踪。窗口标识优先使用 CODEX_THREAD_ID，其次使用 CODEX_SESSION_ID。两者都没有时，可为当前对话指定独立标识。新对话可用 trails 找到其他窗口保留的切换路径，用 restore 复制所选路径。返回时分开显示旧停点和最新判断。详见[跨模块和跨窗口审查](workflow-audit.md)。
 
 [集成测试](../tests/test_mentor.py)在临时目录验证启停、根目录发现、旧窗口停写、跨进程接续、任务切换、状态重开、查询、并发冲突、文件变化和依赖复核。Codex CLI 的 debug prompt-input 测试检查开启后项目指令能从子目录加载，关闭后不再注入。运行方法见[使用说明](../README.md)。
 

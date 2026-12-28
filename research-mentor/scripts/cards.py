@@ -283,4 +283,6 @@ def report(note, read_version):
             lines += ["", f"**{label}** {note[field]}"]
     if note["depends"]:
         lines += ["", "关联版本 " + "、".join(f"{k} v{v}" for k, v in note["depends"].items())]
+    if note.get("related"):
+        lines += ["", "相关记录（导航用） " + "、".join(note["related"])]
     return "\n".join(lines)
