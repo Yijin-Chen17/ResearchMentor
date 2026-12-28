@@ -1,0 +1,109 @@
+"""Project decisions are versioned separately from conversation focus."""
+from guidance import module
+
+KINDS = {"contract": "decision", "signal": "evidence"}
+TITLES = {"contract": "研究契约与候选池", "signal": "证据影响复核"}
+FIELDS = {
+    "contract": {"problem": "当前主问题", "primary": "所选或拟选 idea ID", "authority": "选择来源",
+                 "comparator": "最强的简单替代", "criterion": "主要成功判据和停止条件",
+                 "seen": "截至决策时已看过的数据及结果", "resource": "预算单位",
+                 "cap": "总预算（整数）", "spent": "累计已用（整数）", "change": "选择或变更理由与依据"},
+    "signal": {"source_id": "精读或分析 ID", "at": "精读原文位置或分析中的运行 ID",
+               "target_id": "需要复核的记录 ID", "relation": "证据关系", "why": "具体条件和影响范围"},
+}
+TABLES = {
+    "contract": {"candidates": {"idea": "想法 ID", "cost": "下一次验证成本（整数）",
+                                "rationale": "取舍及已有尝试", "restart": "切换或重启条件"}},
+    "signal": {},
+}
+CODES = {"relation": ("investigate", "supports", "contradicts", "supersedes", "unrelated")}
+LABELS = {"investigate": "待调查", "contradicts": "反驳", "supersedes": "取代", "unrelated": "核后无关"}
+
+
+def validate(note, old, read):
+    name = module(note)
+    data = note["card"]["data"]
+    if note["kind"] != KINDS[name]:
+        raise ValueError(f"Use kind={KINDS[name]} for {name}")
+
+    def linked(key, types):
+        if key in note["depends"]:
+            parent = read(key, note["depends"][key])
+            if module(parent) in types and parent["kind"] != "profile":
+                return parent
+        raise ValueError(f"Bind a matching version of {key}")
+
+    if name == "signal":
+        source = linked(data["source_id"], {"reading", "analysis"})
+        linked(data["target_id"], {"idea", "overlap", "value", "claim", "plan", "contract", "reading", "transfer"})
+        if data["source_id"] == data["target_id"]:
+            raise ValueError("Choose two distinct records")
+        if module(old) == "signal" and any(data[k] != old["card"]["data"][k] for k in ("source_id", "target_id")):
+            raise ValueError("Use a new ID for a different evidence relationship")
+        origin = source["card"]["data"]
+        if module(source) == "reading":
+            if not any(row["at"] == data["at"] and (row["level"] == "body" or data["relation"] == "investigate")
+                       for row in origin["evidence"]):
+                raise ValueError("Locate the evidence in the paper body or mark investigate")
+        elif (data["at"] not in {r["run"] for r in origin["runs"]} or
+              (data["relation"] in {"supports", "contradicts"} and origin["quality"] != "comparable")):
+            raise ValueError("Locate a run and check comparability")
+        return
+
+    choices = {r["idea"] for r in data["candidates"]}
+    if len(choices) != len(data["candidates"]) or data["primary"] not in choices:
+        raise ValueError("Include the primary idea and list each candidate once")
+    for key in choices:
+        linked(key, {"idea"})
+    for amount in [data["cap"], data["spent"], *(r["cost"] for r in data["candidates"])]:
+        if not amount.isascii() or not amount.isdigit() or len(amount) > 16:
+            raise ValueError("Express costs in nonnegative whole units")
+    if module(old) == "contract":
+        prior = old["card"]["data"]
+        if prior["resource"] != data["resource"] or int(data["spent"]) < int(prior["spent"]):
+            raise ValueError("Keep the resource unit and carry forward cumulative spending")
+        if prior["authority"] != "advice" and data["authority"] == "advice":
+            raise ValueError("Keep the confirmed choice. Record proposed changes as a separate decision.")
+        primary = data["primary"]
+        changed_idea = (primary in old["depends"] and
+                        read(primary, old["depends"][primary])["basis"] != linked(primary, {"idea"})["basis"])
+        if changed_idea or any(data[f] != prior[f] for f in ("primary", "problem", "comparator", "criterion", "cap", "seen")):
+            if prior["change"].strip() == data["change"].strip():
+                raise ValueError("Record why the target, exposure or budget changed")
+
+
+def overview(note, read):
+    data = note["card"]["data"]
+    key = data["primary"]
+    idea = read(key, note["depends"][key])["card"]["data"]
+    left = int(data["cap"]) - int(data["spent"])
+    cost = next(int(r["cost"]) for r in data["candidates"] if r["idea"] == key)
+    return dict(id=note["id"], rev=note["rev"], state=note["state"], problem=data["problem"],
+                primary=key, authority=data["authority"], prediction=idea["prediction"],
+                criterion=data["criterion"], remaining=left, resource=data["resource"], fits=cost <= left)
+
+
+def portfolio(note, read, check):
+    if module(note) != "contract":
+        raise ValueError("Use a contract ID")
+    result = overview(note, read)
+    data = note["card"]["data"]
+    options = []
+    for row in data["candidates"]:
+        key = row["idea"]
+        idea = read(key, note["depends"][key])
+        options.append(dict(row, rev=idea["rev"], fits=int(row["cost"]) <= result["remaining"],
+                            review=check(read(key)) if read(key)["basis"] == idea["basis"] else ["idea changed"],
+                            proposal=idea["card"]["data"]))
+    timeline = []
+    for rev in range(1, note["rev"] + 1):
+        past = read(note["id"], rev)
+        if module(past) != "contract" or past["basis"] != rev:
+            continue
+        fields = past["card"]["data"]
+        timeline.append(dict(overview(past, read), saved=past["saved"], seen=fields["seen"],
+                             reason=fields["change"], comparator=fields["comparator"],
+                             candidates=[r["idea"] for r in fields["candidates"]]))
+    return dict(result, review=check(note), timeline=timeline, candidates=options, next_step=note["next_step"],
+                seen=data["seen"], comparator=data["comparator"], change=data["change"],
+                scope="按决策时的版本展示。预算为同一笔余额，每个选项单独估算。建议不改变任务或实际投入。")

@@ -4,6 +4,8 @@ import re
 
 import discovery
 import guidance
+import portfolio
+import verification
 
 TITLES = {"survey": "文献调研", "reading": "精读", "idea": "候选想法", "overlap": "贡献对照",
           "plan": "实验设计", "run": "实验实施", "analysis": "结果分析",
@@ -94,8 +96,8 @@ LABELS = {
 
 
 RESEARCH_TYPES = frozenset(TITLES)
-DEFAULT_KINDS = {**guidance.KINDS, **discovery.KINDS}
-for extension in (guidance, discovery):
+DEFAULT_KINDS = {**guidance.KINDS, **discovery.KINDS, **portfolio.KINDS}
+for extension in (guidance, discovery, portfolio, verification):
     TITLES.update(extension.TITLES)
     FIELDS.update(extension.FIELDS)
     TABLES.update(extension.TABLES)
@@ -103,11 +105,17 @@ for extension in (guidance, discovery):
     LABELS.update(extension.LABELS)
 
 
-def template(module):
+TABLES["survey"]["queries"]["search_state"] = "检索执行状态"
+
+
+def template(module, extended=False):
     def example(fields):
         return {k: " | ".join(CODES[k]) if k in CODES else label for k, label in fields.items()}
     data = example(FIELDS[module])
     data.update({k: [example(v)] for k, v in TABLES[module].items()})
+    if extended:
+        data.update(example(verification.EXTRA.get(module, {})))
+        data.update({k: [example(v)] for k, v in verification.ROWS.get(module, {}).items()})
     return dict(question="要解决的问题", finding="当前判断及边界", next_step="下一步", data=data)
 
 
@@ -133,16 +141,19 @@ def source_identity(source):
 
 def validate(card, depends, read, files, root):
     module, data = card["type"], card["data"]
-    tables = TABLES[module]
     if not isinstance(data, dict):
         raise ValueError("data must be an object")
-    _fields({k: v for k, v in data.items() if k not in tables}, FIELDS[module])
+    fields, tables = layout(module, data)
+    _fields({k: v for k, v in data.items() if k not in tables}, fields)
     for table, fields in tables.items():
         rows = data.get(table)
         if not isinstance(rows, list) or (not rows and table not in {"papers", "issues"}):
             raise ValueError(f"Invalid or missing {table}")
         for row in rows:
+            if table == "queries" and isinstance(row, dict) and "search_state" not in row:
+                row = dict(row, search_state="unknown")
             _fields(row, fields)
+    verification.validate(module, data, depends, read, files, root)
     if module in {"plan", "run", "analysis", "diagnosis", "improvement"}:
         _validate_experiment(module, data, depends, read, files)
     if module in {"claim", "paper", "figure", "review", "revision"}:
@@ -261,6 +272,13 @@ def _validate_writing(module, data, depends, read, files, root):
                 raise ValueError(f"Revised excerpt for {row['issue']} missing in {path}")
 
 
+def layout(module, data):
+    fields = verification.EXTRA.get(module, {})
+    extra = fields if data.keys() & fields.keys() else {}
+    rows = {k: v for k, v in verification.ROWS.get(module, {}).items() if k in data}
+    return {**FIELDS[module], **extra}, {**TABLES[module], **rows}
+
+
 def report(note, read_version):
     card = note.get("card")
     if not card:
@@ -270,15 +288,18 @@ def report(note, read_version):
     if note["review"]:
         lines += ["> **待复核，以下是先前判断。** " + "、".join(note["review"]), ""]
     lines += [f"**{note['question']}**", "", note["finding"], ""]
-    for field, label in FIELDS[module].items():
+    fields, tables = layout(module, data)
+    for field, label in fields.items():
         value = LABELS[data[field]] if field in CODES else data[field]
         lines.append(f"- **{label}** {value}")
-    for name, columns in TABLES[module].items():
+    for name, columns in tables.items():
         if not data[name]:
             lines.extend(["", "本轮未登记候选文献。" if name == "papers" else "本轮未发现可定位问题。"])
             continue
         lines += ["", "| " + " | ".join(columns.values()) + " |", "|" + "---|" * len(columns)]
         for row in data[name]:
+            if name == "queries" and "search_state" not in row:
+                row = dict(row, search_state="unknown")
             cells = [LABELS[row[k]] if k in CODES else row[k].replace("|", r"\|").replace("\n", " ")
                      for k in columns]
             lines.append("| " + " | ".join(cells) + " |")

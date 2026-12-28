@@ -86,7 +86,7 @@ def _panel(rows, changes, sign, subject, condition, expected):
 
 
 def compare(root, baseline, candidate, unit, metric, direction, scale, controls, *,
-            series=False, group=None, expected=None, panel=None, conditions=None):
+            series=False, group=None, expected=None, panel=None, conditions=None, hits=False, minimum=None):
     if conditions is not None and (not panel or conditions < 2):
         raise ValueError("Use --conditions >= 2 with --panel")
     if panel:
@@ -149,6 +149,14 @@ def compare(root, baseline, candidate, unit, metric, direction, scale, controls,
                       "Verify independence, controls, coverage and uncertainty separately.")
     if expected is not None:
         result["change_check"] = _printed_change(a, b, factor, expected)
+    if minimum is not None:
+        gain = sum(Fraction(b[k][0]) - Fraction(a[k][0]) for k in a) * factor * sign / len(a)
+        result["criterion_met"] = gain >= Fraction(minimum)
+    if hits:
+        for field, rows in (("baseline_hits", a), ("candidate_hits", b)):
+            if any(v not in (0, 1) for v, _ in rows.values()):
+                raise ValueError("Hit counts require binary observations")
+            result[field] = f"{sum(int(v) for v, _ in rows.values())}/{len(rows)}"
     if panel:
         result["panel"] = _panel(a, changes, sign, *panel, conditions)
     if group is not None:

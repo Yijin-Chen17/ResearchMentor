@@ -31,11 +31,14 @@ management 中 review_due 或 alerts 出现时，结合当前问题按[进度与
 | 搜文献、入门、做综述、找基线 | [文献调研](references/survey.md) 示范改词、实际检索、筛选一项，按争议安排阅读路径。 |
 | 读论文、拆公式、看表、复现 | [精读](references/reading.md) 从一个主张回查原件，示范一项计算或方法重建，判断证据边界。 |
 | 想不出 Idea、找不同方向的方法、跨领域迁移 | [构思](references/ideation.md) 从问题出发。找新方法时按[跨领域检索](references/transfer.md)分别搜本领域和其他领域，再带新术语回来查。 |
+| 比较多个 Idea、选主线、改目标、接回旧路线 | [研究契约与候选池](references/portfolio.md) 核原问题、已见证据、取舍和剩余预算。 |
+| 新论文或反例出现、更新查新、重估旧结论 | [证据影响](references/impact.md) 查具体受影响的主张，回原件裁决，再按版本传播变化。 |
 | 有没有人做过、撞题、辨别创新性 | [贡献对照](references/overlap.md) 按主张找最强原文反证，随后用[研究价值](references/value.md)说明还剩什么值得做。 |
 | 选题有没有价值、是否值得做 | [研究价值](references/value.md) 查最近工作，明确谁的选择会变、廉价替代与停止条件。 |
 | 从初步 Idea 定对照、指标、预算 | [实验设计](references/experiment-design.md) 把主张变成能区分解释的比较和事前判据。 |
 | 怎么实现、跑实验、复现代码、检查进度 | [实验实施](references/experiment-run.md) 跟一个样本走通代码与评测，实查产物和运行状态。 |
 | 看数字、比较 CSV、判断能否下结论 | [结果分析](references/experiment-analysis.md) 核对可比性，复算差值，指出证据边界。 |
+| 实验是否跑齐、是否达标、论文数字对不对 | [实验验收与复算](references/verification.md) 对账已计划的比较，核原判据和实际稿件。 |
 | 报错、停滞、不稳定、没效果或好得可疑 | [失败诊断](references/failure-diagnosis.md) 定位第一处偏离，用低成本检查排除原因。 |
 | 继续、补实验、改方法还是止损 | [下一轮改进](references/improvement.md) 先判断瓶颈，选一项改动和回退标准。 |
 | 如何提炼贡献、首创表述、对齐证据 | [贡献表述](references/claims.md) 从原句追到原始证据，给能保留的最强表述与降级理由。 |
@@ -57,6 +60,8 @@ management 中 review_due 或 alerts 出现时，结合当前问题按[进度与
 学生跟练且允许记录时，需跨窗口保留的未答题用[练习卡](references/cards.md)单独绑定原任务，保留科研待办。新窗口收到「我算出来是……」先在 resume.exercises 匹配题目，按 ID 读材料核对，遇到 review 先复核。旧项目也查原任务的 next_step 和返回点。反馈时定位第一处偏差，答对后减提示。只在学生确实尝试后记录表现。用户要求交付或切换时，不用等练习完成。
 
 ## 选对工作线
+
+开启时看 resume.contracts 和 evidence_alerts。恢复到旧分支时保留当前落笔位置，若 off_primary，先区分原目标、现主线和导师建议。新文献入库后及决定继续投入前用 `M impact ID`，只复核会改变本轮判断的条目。不要把检索命中当成撞题。保存重要方案、分析或定量稿件时先读[验收与复算](references/verification.md)使用扩展字段。用 `M checkpoint ID` 验收方案或分析，交稿前用 `M audit ID` 同看 alerts、findings、checkpoints 和 numbers。待核时可继续探索和写条件性草稿，不将待核结果写成定论。
 
 1. 先理解用户此刻的动作。点名任务、文件、段落、审稿编号或练习优先。按 options 的位置与问题匹配，必要时 `M search "关键词"` 和 `M resume ID`。查证据只读，正式切换到开放或等待中的任务用 `M focus ID`。当前问题若由唯一候选推断，在插入别的任务前先 focus 锁定返回点。短暂查看资料无需另开任务。
 2. 「继续」优先本窗口的 active。若有 return_point，它是这次中断时的位置，active 或 note 是共享最新版。先核对变化，再回原处，写入用最新 rev。新窗口即使只有一项任务也可能有多个 return_choices，结合用户线索选择。若多个位置或任务同样合理，给出具体短选项。等待中先查状态。recorded_running 仅是记录，不自动重复启动。搁置或关闭的问题有新理由且用户要重启时再保存为 open。

@@ -10,7 +10,6 @@ from datetime import date
 
 import audit
 import cards
-import discovery
 import guidance
 from paired import compare
 from memory import Conflict, Notebook, encode, fingerprint
@@ -31,11 +30,16 @@ def parser():
     sub.add_parser("audit", help="Inspect bound evidence and unresolved risks").add_argument("key")
     sub.add_parser("scout", help="Rank local readings and supplied candidates per query from JSON stdin")
     sub.add_parser("assess", help="View claim coverage and remaining research value").add_argument("key")
+    sub.add_parser("portfolio", help="Review an idea pool and its decision history").add_argument("key")
+    sub.add_parser("impact", help="Review evidence changes and affected work").add_argument("key", nargs="?")
+    sub.add_parser("checkpoint", help="Check plan coverage and primary prediction").add_argument("key")
     sub.add_parser("resume").add_argument("key", nargs="?")
     sub.add_parser("focus").add_argument("key")
     sub.add_parser("search").add_argument("query", nargs="?", default="")
     sub.add_parser("fingerprint").add_argument("files", nargs="+")
-    sub.add_parser("schema").add_argument("module", choices=cards.TITLES)
+    schema = sub.add_parser("schema")
+    schema.add_argument("module", choices=cards.TITLES)
+    schema.add_argument("--extended", action="store_true", help="Include optional verification fields")
     sub.add_parser("report").add_argument("key")
     sub.add_parser("brief", help="Audience-facing meeting outline").add_argument("key")
     sub.add_parser("coach", help="Evidence for adjusting instruction").add_argument("topic", nargs="?")
@@ -89,7 +93,7 @@ def execute(args):
     root = args.root.resolve(strict=True) if args.root else discover(Path.cwd())
     cmd = args.command
     if cmd == "schema":
-        return cards.template(args.module)
+        return cards.template(args.module, args.extended)
     if cmd == "on":
         return dict(root=str(root), **toggle(root, True))
     book = Notebook(root, window=args.window)
@@ -107,10 +111,8 @@ def execute(args):
         return guidance.brief(book.resume(args.key))
     if cmd == "scout":
         result.update(book.scout(json.load(sys.stdin)))
-    elif cmd == "assess":
-        result.update(book.evidence_view(discovery.assess, args.key))
-    elif cmd == "audit":
-        result.update(book.evidence_view(audit.audit, args.key))
+    elif cmd in {"impact", "assess", "audit", "checkpoint", "portfolio"}:
+        result.update(book.research_view(cmd, args.key))
     elif cmd == "matrix":
         result.update(book.evidence_view(audit.matrix, args.keys))
     elif cmd == "coach":

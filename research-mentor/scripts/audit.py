@@ -2,6 +2,8 @@
 from collections import defaultdict
 
 import cards
+import impact
+import verification
 from guidance import PRACTICE, module
 
 
@@ -35,6 +37,9 @@ def inspect(note, parents, warn):
     sources = {module(n) for n in parents.values()}
     bound = bool(note["files"] or parents)
     if name == "survey":
+        unfinished = impact.pending_queries(data)
+        if unfinished:
+            warn("unfinished_search", "核对实际执行情况及未覆盖渠道。", unfinished)
         pending = [r["title"] for r in data["papers"] if r["decision"] == "pending"]
         if pending:
             warn("screen", "回到待筛原文，区分缺信息与明确不满足。", pending)
@@ -98,9 +103,10 @@ def inspect(note, parents, warn):
         warn("unbound", "未绑定可追溯材料，先核证据再据此决策或汇报。")
 
 
-def audit(key, read, check):
+def audit(key, read, check, evaluate, root):
     """Show exactly what was cited even if a newer version changed its own sources."""
     records, findings, receipts, visited = [], [], [], set()
+    numbers, checkpoints = [], []
 
     def visit(note):
         name, rev = note["id"], note["rev"]
@@ -118,13 +124,33 @@ def audit(key, read, check):
         def warn(code, action, items=None):
             findings.append(dict(id=name, rev=rev, code=code, action=action, items=items or []))
 
+        valid = False
         if current["basis"] != note["basis"]:
             warn("superseded", "引用依据已改，先对照新旧版本。", [current["rev"]])
         else:
             flags = check(current)
             if flags:
                 warn("stale", "先核原件，再更新使用它的记录。", flags)
+            else:
+                valid = True
         inspect(note, parents, warn)
+        if valid and module(note):
+            data = note["card"]["data"]
+            if module(note) == "analysis":
+                result = evaluate(name)
+                checkpoints.append(result)
+                if result["blockers"]:
+                    warn("checkpoint", "按原方案核验，保留探索边界。", result["blockers"])
+                checks = result["numbers"]
+            else:
+                checks = verification.replay(root, note)
+            for row in checks:
+                numbers.append(dict(id=name, rev=rev, **row))
+                if not row["matches"]:
+                    warn("number_mismatch", "核对原句、分母与复算值。", [row])
+            unbound = verification.uncovered(module(note), data)
+            if unbound:
+                warn("unverified_numbers", "未登记复算方式。区分编号与实测数字，回查原件。", unbound)
         if module(note) == "revision":
             data = note["card"]["data"]
             original = parents[data["review_id"]]
@@ -140,5 +166,5 @@ def audit(key, read, check):
                             files=sorted(note["files"]), depends=note["depends"]))
 
     visit(read(key))
-    return dict(records=records, findings=findings, receipts=receipts,
+    return dict(records=records, findings=findings, receipts=receipts, numbers=numbers, checkpoints=checkpoints,
                 scope="按引用时的版本由上游到下游列出。未绑定的材料、数值与语义需另核。无提示不代表通过。")

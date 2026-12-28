@@ -9,7 +9,9 @@
 
 | 类型 | 实际录入 |
 |---|---|
-| survey | 每个查询写实际日期 YYYY-MM-DD、渠道、检索式和 outcome。未执行要明确标计划，不能算查过。papers 可为空，decision 选 keep、exclude 或 pending。合并同 DOI 或 arXiv 版本，在 reason 标差异。 |
+| survey | 每个查询写日期 YYYY-MM-DD、渠道、检索式、search_state 和 outcome。[执行状态](impact.md)区分计划、失败、部分执行、已查和未知。papers 可为空，decision 选 keep、exclude 或 pending。合并同 DOI 或 arXiv 版本，在 reason 标差异。 |
+| contract | [研究契约](portfolio.md)按一个决策问题保存主选、备选、累计预算和改判依据。默认 decision。 |
+| signal | [影响复核](impact.md)绑定来源与目标的具体版本，说明支持、反驳、取代、无关或待核。默认 evidence。 |
 | reading | access 选 metadata、abstract、excerpt、full。evidence 每一项 level 选 metadata、abstract 或 body。body 只用于亲自看过的正文、图表或明确的正文片段。at 写稳定位置。只有摘要就写摘要，不补推测。claim 只写原作者表达的主张或规则，observation 写原件内容，自己复算要标明。跨文献比较和「与我方等价」属于导师分析，放到 finding 或对照卡。 |
 | idea | 一张卡一个可反驳方向。标清触发现象与来源、价值、假设、对手解释、预测、测试、放弃条件与预算。 |
 | overlap | comparisons 每行一个我方主张和一个精读卡 ID。at 原样匹配该卡的位置。same、partial、different 只用于正文中有直接依据的相对判断。仅摘要或缺资料用 unknown。无可比论文时 paper 用 ?，at 说明缺口，verdict 用 unknown。 |
@@ -33,7 +35,7 @@ JSON
 |---|---|
 | plan | 每个 arms 组名唯一，写清变化与判别目的。依赖已选的 idea 或上轮 improvement 版本。看过结果后补的方案标回顾性。 |
 | run | 每次尝试单独 ID。plan 填方案 ID，depends 绑定具体版本，arm 使用原组名。无方案的旧记录填 ? 并标缺口。execution 取 running、interrupted、failed 或 completed。前三种留日志位置、最后有效步和偏差。完成时 artifact 必须是 files 中已核对的项目相对结果路径。别绑定持续增长的日志，使用稳定快照。 |
-| analysis | runs 逐行写 run ID、用途与观察位置，depends 绑定每项。可比 comparable 要求这些运行已完成。混杂 confounded 或资料不全 incomplete 只能选 undetermined。可比仍可能无法判定。其余选 supports、mixed 或 against，写清针对的预测。 |
+| analysis | runs 逐行写 run ID、用途与观察位置，depends 绑定每项。可比 comparable 要求这些运行已完成。混杂 confounded 或资料不全 incomplete 只能选 undetermined。可比仍可能无法判定。其余选 supports、mixed 或 against，写清针对的预测。方案、运行、分析和定量图文可用 `M schema 类型 --extended`，按[验收与复算](verification.md)记录可重放的检查。 |
 | diagnosis | 可从一条报错起步。checks 写竞争原因、预期征象、最小检查和实际结果，未查明确写待查。已有运行或分析时关联版本。 |
 | improvement | depends 至少绑定一项 analysis 或 diagnosis。options 留下选项、预测、验证和成本。choice 区分导师建议和已决定，记录保护指标与回退条件。 |
 

@@ -49,7 +49,8 @@ def run(root):
     resume_window(window)
     card("survey", "S", "已有平移增强吗", "已有直接近邻示例", "核对循环", dict(
         scope="定向检索，详见 prior.md", gaps="非系统综述",
-        queries=[dict(date="2026-12-28", source="网页和教程原文", query="shift_image", outcome="定位单元97")],
+        queries=[dict(date="2026-12-28", source="网页和教程原文", query="shift_image", outcome="定位单元97",
+                      search_state="searched")],
         papers=[dict(title="Hands-On ML 3", source="prior.md", decision="keep", reason="四方向")]),
         files=["prior.md"])
     card("reading", "L", "增强作用在哪里", "训练库扩充", "比较偏移集合", dict(
@@ -66,6 +67,11 @@ def run(root):
     card("idea", "I", "轴向能迁移吗", "待验证", "先定单位", dict(origin="偏移集合不同", value="选择训练库",
         hypothesis="斜移改善", rival="仅见过的偏移改善", prediction="斜移差为正", test="底图配对",
         falsifier="增量不为正", budget="一次切分"), ["O"])
+    card("contract", "K", "能否跨方向迁移", "先复现实验", "核原图保护线", dict(
+        problem="轴向增强对斜移是否有用", primary="I", authority="researcher", comparator="原图训练库",
+        criterion="下界为正，原图至多降一个百分点", seen="按原始实验时点回放", resource="次切分",
+        cap="1", spent="0", change="按事前局部方案",
+        candidates=[dict(idea="I", cost="1", rationale="可在本机验证", restart="取得可重放划分")]), ["I"])
     card("exercise", "E", "450 张底图各有四个斜移，如何重抽？", "待回答", "提示核对重复单位",
          dict(task="I", topic="配对单位", material="protocol.md 主指标", criterion="说明配对保留方法"),
          ["I"], ["protocol.md"])
@@ -75,6 +81,7 @@ def run(root):
     m("save", "I", "--rev", "2", "--next", "开始核对原图")
     card("plan", "P", "斜移能否改善", "协议已记录", "跑两组", dict(
         hypothesis="斜移改善", rival="只在轴向有效", unit="底图", split="分层42", controls="同测试图",
+        dataset="digits-42", exposure="fresh",
         metric="准确率差，百分点", uncertainty="底图重抽", criterion="下界为正且原图下降不超过1个百分点",
         budget="1次", arms=[dict(arm=n, change=n, purpose="对照") for n in ("base","aug")]),
         ["I"], ["protocol.md"])
@@ -93,6 +100,9 @@ def run(root):
     assert predictions("original-base.csv") == predictions("original-aug.csv")
     assert predictions("diagonal-base.csv")["1412:2"] == "9"
     assert predictions("diagonal-aug.csv")["1412:2"] == "2"
+    with (root / "primary/diagonal-base.csv").open() as source:
+        sample = next(row for row in csv.DictReader(source) if row["view"] == "1412:2")
+        assert sample["image"] == "1412" and sample["truth"] == "9"
     files = ["primary/diagonal-base.csv", "primary/diagonal-aug.csv"]
     result = m("compare", *files, "--id", "view", "--metric", "hit", "--direction", "higher",
                "--scale", "fraction", "--panel", "image", "offset", "--conditions", "4",
@@ -101,14 +111,22 @@ def run(root):
     assert result["change_check"]["matches"] and result["count"] == 1800
     assert [result["panel"][k] for k in ("count","wins","losses","ties")] == [450,350,17,83]
     assert [result["wins"],result["losses"]] == [d["flips_up"], d["flips_down"]]
+    assert d["ci"][0] > 0 and primary["original"]["pp"] >= -1
     for arm, path in zip(("base", "aug"), files):
         card("run", arm, "斜移评测", "已完成", "逐图复算", dict(plan="P", arm=arm, execution="completed",
              command="python3 study.py primary", environment="本机 CPU", inputs="load_digits, seed 42",
              artifact=path, checks="首图逐方向核对"), ["P"], [path,"study.py"], kind="evidence")
+    recipe = dict(at="-", excerpt="+35.11 pp", baseline=files[0], candidate=files[1], unit="view",
+                  metric="hit", direction="higher", scale="fraction", match="truth,image,offset",
+                  count="1800", stat="change", expected="+35.11")
     card("analysis", "A", "是否改善", "配对差为正", "核负例", dict(metric="命中率", contrast="+35.11 pp",
+         test_role="primary_test", integrity="checked", precision="adequate", protection="met",
+         judgment="原图预测相同，按底图重抽下界为正。只讨论原切分", numbers=[recipe],
          uncertainty="见 primary/summary.json", quality="comparable", conclusion="supports", limit="仅本切分",
          runs=[dict(run=k,role=k,observed=str(d[k+"_hits"])) for k in ("base","aug")]),
-         ["base","aug"], ["primary/summary.json"], kind="evidence")
+         ["base","aug"], ["primary/summary.json", *files], kind="evidence")
+    assert m("checkpoint", "A")["route"] == "review_support"
+    assert m("portfolio", "K")["primary"] == "I"
     resume_window("writing")
     m("focus", "P")
     card("claim", "C", "如何表述", "局部改善", "限制外推", dict(statement="斜移命中提高", prior="四向已知",
@@ -136,12 +154,21 @@ def run(root):
     phrases = ["固定库容、原图、测试视图和近邻规则", "先对同一底图四个视图的命中差求均值", "索引 1412 的标签是 9"]
     rows = [dict(issue=r["issue"],response_state="verified",evidence=r["criterion"],target="revised.md",
                  at=loc,excerpt=text,reply=reply) for r,loc,text,reply in zip(issues,["§3.1","§2","§4"],phrases,
-                  ["斜向库1768次命中","按底图重抽","报告翻错样本"])]
+                  ["斜向库命中1768/1800","按底图重抽","报告翻错样本"])]
+    extra = ["revision/diagonal-aug.csv", "revision/diagonal-diaglib.csv"]
+    checks = [dict(recipe, at="revised.md", excerpt="从 1330/1800 增至 1768/1800，差 24.33 个百分点",
+                   baseline=extra[0], candidate=extra[1], stat=s, expected=x)
+              for s, x in [("baseline_hits","1330/1800"), ("candidate_hits","1768/1800"), ("change","24.33")]]
+    checks.append(dict(checks[1], at="-", excerpt=rows[0]["reply"]))
     card("revision", "X", "逐条复核", "已回读", "保留限制", dict(review_id="V", round="模拟第一轮",
-         remaining="外部验证未做", responses=rows), ["V","F"], ["revised.md","response.md","revision/diagonal-diaglib.csv"])
+         remaining="外部验证未做", responses=rows, numbers=checks), ["V","F"], ["revised.md","response.md",*extra])
     assert resume_window("referee")["active"] is None
     check = m("audit","X")
-    assert not check["findings"] and len(check["receipts"]) == 3
+    # Index and class label are identifiers, checked against the raw sample, not aggregate statistics.
+    assert [(f["id"], f["code"], f["items"]) for f in check["findings"]] == [
+        ("X", "unverified_numbers", ["1412", "9"])]
+    assert len(check["receipts"]) == 3 and not check["alerts"]
+    assert len(check["numbers"]) == 5 and all(r["matches"] for r in check["numbers"])
     assert m("resume")["stack"] == []
     # Change only a disposable copy and make sure the revision no longer looks current.
     source = root / files[1]
@@ -150,7 +177,7 @@ def run(root):
     flags = {f["id"] for f in m("audit", "X")["findings"] if f["code"] == "stale"}
     assert flags == {"aug", "A", "C", "W", "V", "F", "X"}
     source.write_bytes(original)
-    assert not m("audit", "X")["findings"]
+    assert m("audit", "X") == check
     assert resume_window("writing")["active"]["id"] == "P"
     assert m("back")["note"]["id"] == "V"
     assert m("back")["note"]["location"] == "draft.md 讨论"

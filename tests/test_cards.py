@@ -27,10 +27,10 @@ class CardFixture(unittest.TestCase):
             return p.stdout
         return json.loads(p.stderr if code else p.stdout)
 
-    def save(self, module, key, data, rev=0, code=0, **extra):
+    def save(self, module, key, data, rev=0, code=0, window="A", **extra):
         payload = dict(question="测试问题", finding="初步判断", next_step="复核", data=data)
         payload.update(extra)
-        return self.cli("card", module, key, "--rev", str(rev), payload=payload, code=code)
+        return self.cli("card", module, key, "--rev", str(rev), payload=payload, code=code, window=window)
 
 
 class CardTests(CardFixture):

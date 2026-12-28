@@ -8,8 +8,12 @@ from functools import lru_cache
 from pathlib import Path
 
 import cards
+import audit
+import checkpoint
 import discovery
 import guidance
+import impact
+import portfolio
 from connections import Connections, summary
 from navigation import LIVE, Navigation, stack_ids
 
@@ -202,6 +206,8 @@ class Notebook:
                 raise ValueError("Learning observations are disabled for this project")
             if guidance.module(note) in discovery.KINDS:
                 discovery.validate(note, lambda key, rev: self._read(db, key, rev))
+            if guidance.module(note) in portfolio.KINDS:
+                portfolio.validate(note, old, lambda key, rev: self._read(db, key, rev))
             if guidance.module(note) in guidance.KINDS:
                 guidance.validate(note, lambda key, rev: self._read(db, key, rev))
                 if guidance.module(note) == "milestone" and note["state"] == "closed" and flags:
@@ -243,6 +249,43 @@ class Notebook:
             read = lru_cache(maxsize=None)(lambda key, rev=None: self._read(db, key, rev))
             cache, digests = {}, {}
             return view(target, read, lambda current: self._check(db, current, cache, digests))
+
+    def research_view(self, command, key):
+        """One read transaction for evidence, candidate alerts and the exact versions cited."""
+        with self.transaction() as db:
+            graph = self._index(db)
+            read = lru_cache(maxsize=None)(lambda k, rev=None: self._read(db, k, rev))
+            evaluate = lru_cache(maxsize=None)(lambda k: checkpoint.evaluate(k, graph, read, db, self.root))
+            if key is not None:
+                read(key)
+            changes = impact.scan(graph)
+            if command == "impact":
+                view = impact.select(changes, key) if key is not None else changes
+                return dict(view, searches=impact.search_history(graph, key))
+            alerts = impact.holds(changes, key)
+            if command == "portfolio":
+                result = portfolio.portfolio(read(key), read, graph.check)
+                for candidate in result["candidates"]:
+                    values = []
+                    for child in sorted(graph.children.get(candidate["idea"], {})):
+                        n = graph.notes[child]
+                        if guidance.module(n) != "value" or n["card"]["data"]["idea"] != candidate["idea"]:
+                            continue
+                        needs_review = bool(graph.check(n) or impact.holds(changes, child) or candidate["review"])
+                        values.append(dict(id=child, rev=n["rev"], review=needs_review, state=n["state"],
+                                           advice=None if needs_review else n["card"]["data"]["verdict_next"]))
+                    candidate["assessments"] = values
+            elif command == "checkpoint":
+                result = evaluate(key)
+            elif command == "assess":
+                result = discovery.assess(key, read, graph.check)
+                if alerts:
+                    result.update(decision=None, review=[*result["review"], "复核新增证据或回查范围"])
+            elif command == "audit":
+                result = audit.audit(key, read, graph.check, evaluate, self.root)
+            else:
+                raise ValueError("Unknown view")
+            return dict(result, alerts=alerts)
 
     def configure(self, expected, learning, days):
         change = learning is not None or days is not None
@@ -318,7 +361,22 @@ class Notebook:
             coaching = progress.coach()
             signals = [{field: skill[field] for field in ("topic", "mode", "repeated")}
                        for skill in coaching["skills"][:6]]
+            contracts = []
+            linked = {selected} if selected else set()
+            if selected and any(guidance.module(n) == "contract" for n in graph.notes.values()):
+                linked.update(edge["parent"] for edge in graph.trace(selected)["upstream"])
+            for n in graph.notes.values():
+                if guidance.module(n) == "contract" and n["state"] in LIVE:
+                    anchor = portfolio.overview(n, nav.read)
+                    candidates = {row["idea"] for row in n["card"]["data"]["candidates"]}
+                    branches = sorted(candidates & linked)
+                    contracts.append(dict(anchor, review=graph.check(n), task_ideas=branches,
+                                          off_primary=bool(branches and anchor["primary"] not in branches)))
+            alerts = impact.scan(graph)["alerts"]
+            alerts.sort(key=lambda a: selected not in a["affected"])
+            reminders = [{k: a[k] for k in ("source", "target", "reason")} for a in alerts[:8]]
             return dict(stack=stack_ids(stack), active=active, options=options, profiles=profiles,
+                        contracts=contracts, evidence_alerts=reminders, evidence_alert_count=len(alerts),
                         management=progress.overview(), coaching=signals, exercises=exercises,
                         return_point=point, recorded_running=running, **nearby)
 
