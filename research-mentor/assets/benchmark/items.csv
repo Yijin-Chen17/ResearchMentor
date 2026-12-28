@@ -1,0 +1,6 @@
+id,entity,content,split,stratum,reference,source,a,b,resolution,cluster
+d,u0,dev,dev,easy,Y,x,Y,Y,-,z
+a,u1,text1,test,easy,Y,x,Y,Y,-,x
+b,u2,text2,test,easy,Y,x,Y,N,核对标签后选 Y,x
+c,u3,text3,test,easy,N,x,N,N,-,y
+e,u4,text4,test,hard,Y,x,Y,Y,-,y

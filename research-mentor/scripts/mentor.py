@@ -33,6 +33,10 @@ def parser():
     sub.add_parser("portfolio", help="Review an idea pool and its decision history").add_argument("key")
     sub.add_parser("impact", help="Review evidence changes and affected work").add_argument("key", nargs="?")
     sub.add_parser("checkpoint", help="Check plan coverage and primary prediction").add_argument("key")
+    route = sub.add_parser("route", help="Inspect a proof, benchmark, or systematic review and its handoffs")
+    route.add_argument("key")
+    route.add_argument("--predictions", help="Compare exact-label predictions from a local CSV")
+    route.add_argument("--split", default="test")
     panel = sub.add_parser("panel", help="Open, resume or adjudicate a bounded adversarial review")
     panel.add_argument("key")
     panel.add_argument("action", nargs="?", default="show",
@@ -121,6 +125,8 @@ def execute(args):
         return book.panel(args.key, args.action, args.rev, data)
     if cmd == "scout":
         result.update(book.scout(json.load(sys.stdin)))
+    elif cmd == "route":
+        result.update(book.research_view(cmd, args.key, args.predictions, args.split))
     elif cmd in {"impact", "assess", "audit", "checkpoint", "portfolio"}:
         result.update(book.research_view(cmd, args.key))
     elif cmd == "matrix":

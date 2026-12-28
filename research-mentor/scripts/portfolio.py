@@ -35,7 +35,8 @@ def validate(note, old, read):
 
     if name == "signal":
         source = linked(data["source_id"], {"reading", "analysis"})
-        linked(data["target_id"], {"idea", "overlap", "value", "claim", "plan", "contract", "reading", "transfer"})
+        linked(data["target_id"], {"idea", "overlap", "value", "claim", "plan", "contract", "reading", "transfer",
+                                   "theory", "benchmark", "systematic", "synthesis"})
         if data["source_id"] == data["target_id"]:
             raise ValueError("Choose two distinct records")
         if module(old) == "signal" and any(data[k] != old["card"]["data"][k] for k in ("source_id", "target_id")):

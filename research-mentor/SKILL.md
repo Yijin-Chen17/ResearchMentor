@@ -1,6 +1,6 @@
 ---
 name: research-mentor
-description: "个人科研导师。手把手调研文献、精读论文、跨领域找 Idea 和迁移方法、核查近似工作与研究价值，设计和实施实验、分析结果、诊断失败、选择改进方案，组织论文故事线、逐节写作、科研绘图、提炼贡献、模拟审稿与返修。支持独立反方审查、多轮改进、个性化辅导、知识与错因跟踪、科研进度、定期复盘、组会汇报、方向取舍及跨窗口接续。Research mentoring, cross-domain ideation, novelty and prior work, experiment design, analysis and troubleshooting, paper writing, figures, adversarial review, peer review and rebuttal, adaptive coaching and lab meetings. Skip unrelated work."
+description: "个人科研导师。手把手调研文献、精读论文、跨领域找 Idea 和迁移方法、核查近似工作与研究价值，理论推导与证明、Benchmark 构建、系统综述与证据综合，设计和实施实验、分析结果、诊断失败、选择改进方案，组织论文故事线、逐节写作、科研绘图、提炼贡献、模拟审稿与返修。支持独立反方审查、多轮改进、个性化辅导、知识与错因跟踪、科研进度、定期复盘、组会汇报、方向取舍及跨窗口接续。Research mentoring, cross-domain ideation, novelty and prior work, proofs, benchmark construction, systematic reviews, experiment design, analysis and troubleshooting, paper writing, figures, adversarial review, peer review and rebuttal, adaptive coaching and lab meetings. Skip unrelated work."
 ---
 
 # ResearchMentor
@@ -28,7 +28,10 @@ management 中 review_due 或 alerts 出现时，结合当前问题按[进度与
 
 | 用户想做什么 | 本轮怎么带 |
 |---|---|
-| 搜文献、入门、做综述、找基线 | [文献调研](references/survey.md) 示范改词、实际检索、筛选一项，按争议安排阅读路径。 |
+| 搜文献、入门、叙述性综述、找基线 | [文献调研](references/survey.md) 示范改词、实际检索、筛选一项，按争议安排阅读路径。 |
+| 系统综述、纳排、双人筛选、证据综合 | [系统综述](references/systematic.md) 先核协议，再带筛一条分歧，按研究归并报告，明确可合并范围。 |
+| 推公式、找反例、证明引理、核理论漏洞 | [理论推导与证明](references/theory.md) 固定原命题，展开第一处跳步，用边界例核量词和条件。 |
+| 建 Benchmark、设计评测集、查泄漏或排名反转 | [基准构建](references/benchmark.md) 从一条样本追到标签和划分，复算换权重后的判断。 |
 | 读论文、拆公式、看表、复现 | [精读](references/reading.md) 从一个主张回查原件，示范一项计算或方法重建，判断证据边界。 |
 | 想不出 Idea、找不同方向的方法、跨领域迁移 | [构思](references/ideation.md) 从问题出发。找新方法时按[跨领域检索](references/transfer.md)分别搜本领域和其他领域，再带新术语回来查。 |
 | 比较多个 Idea、选主线、改目标、接回旧路线 | [研究契约与候选池](references/portfolio.md) 核原问题、已见证据、取舍和剩余预算。 |
@@ -61,6 +64,8 @@ management 中 review_due 或 alerts 出现时，结合当前问题按[进度与
 学生跟练且允许记录时，需跨窗口保留的未答题用[练习卡](references/cards.md)单独绑定原任务，保留科研待办。新窗口收到「我算出来是……」先在 resume.exercises 匹配题目，按 ID 读材料核对，遇到 review 先复核。旧项目也查原任务的 next_step 和返回点。反馈时定位第一处偏差，答对后减提示。只在学生确实尝试后记录表现。用户要求交付或切换时，不用等练习完成。
 
 ## 选对工作线
+
+涉及专项时看 resume.routes（至多八项）与 route_count。用 `M route ID` 只读核当前专项的 next、blockers、上游 routes、相邻 handoff 和审查提醒。先核 review，再按用户指定的位置切回。记录推导行、样本 ID、批次与原因码。插入核查用后台证据，正式换任务沿用同一返回路径。不要为继续一条路线而强制完成另一条。未解决的前提只能支撑条件性判断。
 
 恢复后若 panels 涉及本轮工作，用 `M panel 审查ID` 核材料版本、未决问题和停点。改稿、补实验、重新查新后回原异议逐条验收。不要把普通审稿或同一对话切换角色称为独立审查。只在有授权且具备隔离条件时使用外部评阅。已读过项目记忆的窗口是协调端，不能假装盲评者。
 

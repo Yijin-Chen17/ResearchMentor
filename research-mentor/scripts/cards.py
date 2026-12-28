@@ -5,6 +5,7 @@ import re
 import discovery
 import guidance
 import portfolio
+import routes
 import verification
 
 TITLES = {"survey": "文献调研", "reading": "精读", "idea": "候选想法", "overlap": "贡献对照",
@@ -96,8 +97,8 @@ LABELS = {
 
 
 RESEARCH_TYPES = frozenset(TITLES)
-DEFAULT_KINDS = {**guidance.KINDS, **discovery.KINDS, **portfolio.KINDS}
-for extension in (guidance, discovery, portfolio, verification):
+DEFAULT_KINDS = {**guidance.KINDS, **discovery.KINDS, **portfolio.KINDS, **routes.KINDS}
+for extension in (guidance, discovery, portfolio, verification, *routes.EXTENSIONS):
     TITLES.update(extension.TITLES)
     FIELDS.update(extension.FIELDS)
     TABLES.update(extension.TABLES)
@@ -147,7 +148,7 @@ def validate(card, depends, read, files, root):
     _fields({k: v for k, v in data.items() if k not in tables}, fields)
     for table, fields in tables.items():
         rows = data.get(table)
-        if not isinstance(rows, list) or (not rows and table not in {"papers", "issues"}):
+        if not isinstance(rows, list) or (not rows and table not in {"papers", "issues", "assumptions", "entries"}):
             raise ValueError(f"Invalid or missing {table}")
         for row in rows:
             if table == "queries" and isinstance(row, dict) and "search_state" not in row:
@@ -294,7 +295,10 @@ def report(note, read_version):
         lines.append(f"- **{label}** {value}")
     for name, columns in tables.items():
         if not data[name]:
-            lines.extend(["", "本轮未登记候选文献。" if name == "papers" else "本轮未发现可定位问题。"])
+            empty = {"papers": "本轮未登记候选文献。", "issues": "本轮未发现可定位问题。",
+                     "assumptions": "没有单列假设，复查定义域与隐含条件。",
+                     "entries": "登记范围内无可纳入研究，不能推断效应不存在。"}
+            lines.extend(["", empty[name]])
             continue
         lines += ["", "| " + " | ".join(columns.values()) + " |", "|" + "---|" * len(columns)]
         for row in data[name]:

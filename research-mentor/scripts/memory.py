@@ -15,6 +15,7 @@ import guidance
 import impact
 import panel
 import portfolio
+import routes
 from connections import Connections, summary
 from navigation import LIVE, Navigation, stack_ids
 
@@ -203,6 +204,8 @@ class Notebook:
             if "card" in patch:
                 cards.validate(note["card"], note["depends"],
                                lambda source, rev: self._read(db, source, rev), note["files"], self.root)
+                if guidance.module(note) in routes.NAMES:
+                    routes.validate(note, old, key, self._index(db), lambda k, rev: self._read(db, k, rev))
             if guidance.module(note) in guidance.PRACTICE and guidance.settings(db)["learning"] == "off" and changed:
                 raise ValueError("Learning observations are disabled for this project")
             if guidance.module(note) in discovery.KINDS:
@@ -217,6 +220,11 @@ class Notebook:
                 if flags or any(item["response_state"] in {"open", "in_progress"}
                                 for item in note["card"]["data"]["responses"]):
                     raise ValueError("Resolve outstanding review items before closing, or park the task")
+            if guidance.module(note) == "benchmark":
+                if not changed and "benchmark_hint" in old:
+                    note["benchmark_hint"] = old["benchmark_hint"]
+                elif not flags:
+                    note["benchmark_hint"] = routes.benchmark_hint(self.root, note)
             note["basis"] = current + 1 if changed else old["basis"]
             db.execute("INSERT INTO notes(id, rev, body) VALUES (?, ?, ?)",
                        (key, current + 1, encode(note)))
@@ -255,12 +263,29 @@ class Notebook:
         with self.transaction(write=action not in {"show", "packet"}) as db:
             return panel.run(self, db, key, action, expected, data)
 
-    def research_view(self, command, key):
+    def research_view(self, command, key, predictions=None, split="test"):
         """One read transaction for evidence, candidate alerts and the exact versions cited."""
         with self.transaction() as db:
             graph = self._index(db)
             read = lru_cache(maxsize=None)(lambda k, rev=None: self._read(db, k, rev))
-            evaluate = lru_cache(maxsize=None)(lambda k: checkpoint.evaluate(k, graph, read, db, self.root))
+            @lru_cache(maxsize=None)
+            def brief(k):
+                return routes.briefs([k], graph, read, self.root)
+
+            def summaries(ids):
+                return [row for k in sorted(ids) for row in brief(k)]
+
+            @lru_cache(maxsize=None)
+            def evaluate(k):
+                result = checkpoint.evaluate(k, graph, read, db, self.root)
+                result["routes"] = summaries({k} | {e["parent"] for e in graph.trace(k)["upstream"]})
+                for row in result["routes"]:
+                    if row["blockers"]:
+                        result["blockers"].append("route_attention:" + row["id"])
+                        if result["route"] in {"review_support", "review_alternatives"}:
+                            result["route"] = "recheck"
+                return result
+
             if key is not None:
                 read(key)
             changes = impact.scan(graph)
@@ -273,7 +298,10 @@ class Notebook:
             def related_reviews(ids):
                 return [p for p in reviews if p["target"] in ids]
 
-            if command == "portfolio":
+            if command == "route":
+                result = routes.inspect(key, graph, read, self.root, predictions, split)
+                result["handoff"] = graph.nearby(key)
+            elif command == "portfolio":
                 result = portfolio.portfolio(read(key), read, graph.check)
                 for candidate in result["candidates"]:
                     values = []
@@ -303,6 +331,17 @@ class Notebook:
             else:
                 targets.update(edge["parent"] for edge in graph.trace(key)["upstream"])
             panels = related_reviews(targets)
+            if command == "route":
+                result["routes"] = summaries(targets - {key})
+            elif command == "audit":
+                # Never substitute a newer proof or dataset for the version used in a draft.
+                replaced = {r["id"] for r in result["findings"] if r["code"] == "superseded"}
+                result["routes"] = summaries(targets - replaced)
+                routes.reconcile_pending(result)
+                for summary in result["routes"]:
+                    if summary["blockers"]:
+                        result["findings"].append(dict(id=summary["id"], rev=summary["rev"],
+                            code="route_attention", action="回到专项路线核对未决项。", items=[summary["next"]]))
             if command == "assess" and any(p["blocking"] for p in panels):
                 result.update(decision=None, review=[*result["review"], "复核尚未解决的主要异议"])
             return dict(result, alerts=alerts, panels=panels)
@@ -395,7 +434,12 @@ class Notebook:
             alerts = impact.scan(graph)["alerts"]
             alerts.sort(key=lambda a: selected not in a["affected"])
             reminders = [{k: a[k] for k in ("source", "target", "reason")} for a in alerts[:8]]
+            open_routes = [k for k, n in graph.notes.items() if guidance.module(n) in routes.NAMES
+                           and n["state"] in LIVE and guidance.module(n) != "screen"]
+            open_routes.sort(key=lambda k: k != selected)
             return dict(stack=stack_ids(stack), active=active, options=options, profiles=profiles,
+                        routes=routes.briefs(open_routes[:8], graph, nav.read, self.root, resume=True),
+                        route_count=len(open_routes),
                         contracts=contracts, evidence_alerts=reminders, evidence_alert_count=len(alerts),
                         panels=panel.summaries(db, graph),
                         management=progress.overview(), coaching=signals, exercises=exercises,

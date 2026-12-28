@@ -9,6 +9,9 @@
 
 | 类型 | 实际录入 |
 |---|---|
+| [theory](theory.md) | 固定目标、假设、根步骤。引理引用绑定精读版本。用 route 追首个缺口。 |
+| [benchmark](benchmark.md) | 用不同实体数定分层配额。绑定清单指纹。预测试算为只读，引用时另存文件指纹。 |
+| [systematic、screen、synthesis](systematic.md) | 协议绑定调查，后台批次绑定协议及纳入精读，综合绑定协议和所用批次。改目标、假设、抽样、计分或筛选协议，以及按新协议复筛，都在顶层 reason 说明本次改动。 |
 | survey | 每个查询写日期 YYYY-MM-DD、渠道、检索式、search_state 和 outcome。[执行状态](impact.md)区分计划、失败、部分执行、已查和未知。papers 可为空，decision 选 keep、exclude 或 pending。合并同 DOI 或 arXiv 版本，在 reason 标差异。 |
 | contract | [研究契约](portfolio.md)按一个决策问题保存主选、备选、累计预算和改判依据。默认 decision。 |
 | signal | [影响复核](impact.md)绑定来源与目标的具体版本，说明支持、反驳、取代、无关或待核。默认 evidence。 |

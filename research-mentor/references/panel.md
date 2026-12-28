@@ -27,7 +27,7 @@ M 代表入口说明中的 mentor.py。下方写入动作由标准输入接收 J
 
 ### 开审与反方
 
-先用 `M resume W` 确认目标版本、依据及审查范围。文件须已通过 [files 指纹](cards.md)绑定到 W。只列允许评阅的 UTF-8 原件，按输入次序映射为 S1、S2 等。PDF、图表需另备核过的可读转录，标明未审原图的限制。对 idea、plan、claim 可传空 files，仅投递选定的提案字段或主张原句。scope 取 idea、design、result 或 paper。limit 是本案总轮数上限，不代表自动获准花费或外发。
+先用 `M resume W` 确认目标版本、依据及审查范围。文件须已通过 [files 指纹](cards.md)绑定到 W。只列允许评阅的 UTF-8 原件，按输入次序映射为 S1、S2 等。PDF、图表需另备核过的可读转录，标明未审原图的限制。对 idea、plan、claim、theory、benchmark、systematic、synthesis 可传空 files，仅投递选定的提案字段或主张原句。scope 取 idea、design、result、paper、theory、benchmark 或 systematic。综合卡用 systematic。专项卡的字段只能审所给论证、设计或摘要。要核具体漏样、归并或全文排除，另附经脱敏且已绑定的清单和原文位置。limit 是本案总轮数上限，不代表自动获准花费或外发。
 
 例如 `M panel K open --rev 0` 使用下面的输入。示例代号、文件和数字均需按实际替换。
 

@@ -9,6 +9,9 @@ from guidance import module, public_work
 
 
 STAGES = {
+    "theory": "从量词、定义域、引理依赖和边界寻找证据缺口或反例，核对末步与原命题。",
+    "benchmark": "检查构念、抽样、参考来源、切分泄漏与排名对计分权重的依赖。",
+    "systematic": "检查检索范围、纳排一致性、研究归并、偏倚与综合边界。",
     "idea": "判断主问题与已有方法的差异能否成立，优先检查最强替代解释。",
     "design": "判断所列比较能否检验主预测，检查混杂、测量、样本和判退条件。",
     "result": "判断结果是否支持所写范围，检查分母、比较对象和不确定性。",
@@ -16,6 +19,10 @@ STAGES = {
 }
 # Only proposed content, never author findings, summaries, review flags or private records.
 SURFACES = {
+    "theory": ("target", "goal", "object", "notation", "boundary", "assumptions", "steps", "root_step"),
+    "benchmark": ("construct", "blindspot", "unit", "sampling", "gold", "rubric", "baselines", "metric", "quotas"),
+    "systematic": ("scope", "search", "review_mode", "synthesis_plan", "criteria"),
+    "synthesis": ("grouping", "heterogeneity", "inference", "limitations", "entries"),
     "idea": ("origin", "hypothesis", "rival", "prediction", "test", "falsifier"),
     "plan": ("hypothesis", "rival", "unit", "split", "controls", "metric", "uncertainty",
              "criterion", "arms", "cells", "rules"),
@@ -103,7 +110,7 @@ def material(root, note, files):
     if not files:
         name = module(note)
         if name not in SURFACES:
-            raise ValueError("Bind a reviewable UTF-8 source or use an idea, plan or claim")
+            raise ValueError("Bind a reviewable UTF-8 source or use a supported card projection")
         data = note["card"]["data"]
         sources["S1"] = json.dumps({k: data[k] for k in SURFACES[name] if k in data}, ensure_ascii=False)
     for i, path in enumerate(files, 1):
@@ -290,7 +297,7 @@ def start_round(state, action, data, graph, root):
     require(data, IDENTITY | {"version", "files"} | extras, {"limit", "version", "files", "changes"})
     if opening:
         if data["scope"] not in STAGES or type(data["limit"]) is not int or data["limit"] < 1:
-            raise ValueError("Choose idea, design, result or paper and a positive integer round limit")
+            raise ValueError("Choose a valid scope and a positive integer round limit")
         state.update(target=data["target"], scope=data["scope"], limit=data["limit"], round=0,
                      issues={}, verdicts={}, outstanding=[], regressions=[], participants=[], materials=[])
     elif action == "reopen":
