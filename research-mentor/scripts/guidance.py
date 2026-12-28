@@ -2,11 +2,14 @@
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 
-KINDS = {"learning": "evidence", "milestone": "decision", "reflection": "decision",
+PRACTICE = {"learning", "exercise"}
+KINDS = {"learning": "evidence", "exercise": "evidence", "milestone": "decision", "reflection": "decision",
          "meeting": "evidence", "direction": "decision"}
-TITLES = {"learning": "学习观察", "milestone": "里程碑", "reflection": "阶段复盘",
+TITLES = {"learning": "学习观察", "exercise": "待答练习", "milestone": "里程碑", "reflection": "阶段复盘",
           "meeting": "组会汇报", "direction": "方向评估"}
 FIELDS = {
+    "exercise": {"task": "关联任务 ID", "topic": "要练习的技能", "material": "材料及定位",
+                 "criterion": "验收方法，避免提前揭晓答案"},
     "learning": {"topic": "具体技能或知识点", "material": "练习材料或情境", "performance": "证据类型",
                  "observed": "可观察行为或本人自述", "slip": "具体偏差，无则填 -", "practice": "下一次验证"},
     "milestone": {"deliverable": "可交付成果", "acceptance": "验收办法", "owner": "负责人或待定",
@@ -23,7 +26,7 @@ FIELDS = {
                   "stop_rule": "停止或重启条件"},
 }
 TABLES = {
-    "learning": {}, "milestone": {}, "reflection": {},
+    "learning": {}, "exercise": {}, "milestone": {}, "reflection": {},
     "meeting": {"segments": {"seconds": "秒数", "message": "本页主张", "visual": "展示材料与定位",
                              "speech": "口头讲稿"},
                 "questions": {"ask": "可能追问", "answer": "简答及边界"}},
@@ -44,7 +47,7 @@ def module(note):
 
 
 def public_work(note):
-    return note["kind"] != "profile" and module(note) not in {"learning", "reflection", "meeting"}
+    return note["kind"] != "profile" and module(note) not in PRACTICE | {"reflection", "meeting"}
 
 
 def positive(s):
@@ -65,6 +68,10 @@ def validate(note, read):
             raise ValueError("Use YYYY-MM-DD or -")
     sources = [read(key, rev) for key, rev in note["depends"].items()]
     grounded = bool(note["files"] or any(public_work(n) for n in sources))
+    if name == "exercise":
+        task = data["task"]
+        if task not in note["depends"] or read(task, note["depends"][task])["kind"] != "task":
+            raise ValueError("Bind the exercise to a task revision in depends")
     if name == "learning":
         if (data["performance"] == "miss") == (data["slip"].strip() == "-"):
             raise ValueError("Specify a slip only for miss. Otherwise use -")

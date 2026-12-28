@@ -59,11 +59,26 @@ JSON
 
 | 类型 | 使用规则 |
 |---|---|
+| exercise | 待答练习。question 只放题目，finding 记已示范到哪，next_step 放必要提示。data 的 task 填原任务，depends 必须绑定它的版本。topic、material 和 criterion 记录技能、材料位置、检查方法。必要时绑定源文件。 |
 | learning | 每次有依据的尝试用一个稳定 ID。同一练习只记一次。topic 是稳定能力名，material 写材料与问题。performance 为 independent 独立、guided 提示后、miss 本次确有错误、self_report 本人自述、habit 可观察的习惯。miss 的 slip 写可复用的具体错因，其他情况填 -。practice 写下次验证。以 related 连接练习任务，判断确实依赖资料时绑定版本。不要把导师操作记录为学生表现。 |
 | milestone | 一项可验收成果。due 为 YYYY-MM-DD 或 -，无阻碍时 blocker 填 -。相关工作可用 related。closed 需绑定经核实的实际证据或文件。暂缓用 parked。 |
 | reflection | 完整项目复盘后用新 ID，cursor 原样取自复盘开始时的 board，如 W1@3。局部或临时复盘填 -。以当时版本、承诺和之后的行动为准。需更正时更新同一 ID，不把更正算成新周期。 |
 | meeting | 汇报卡只写适合展示的内容。minutes 和每段 seconds 均为正整数字符串，段落合计不超过总时长。至少准备一个追问。绑定已核对的项目来源，不能绑定私人学习或复盘卡。内部查看用 report，对外草案用 brief。 |
 | direction | 至少两条不同路线。verdict_next 选 continue、pilot、narrow、pivot、pause、stop，authority 选 advice、researcher 或 delegated。checkpoint 为 YYYY-MM-DD 或 -。正式建议继续、停止、转向须用 files 或 depends 绑定项目依据。证据缺口大时先给限额验证或暂停建议。 |
+
+### 保存一道待答题
+
+先读原任务及现有 exercises，避免重复出题。同一任务的其他窗口仍可修改 next_step。以下假定 I 是已存在的第 2 版 task。
+
+```sh
+M card exercise E1 --rev 0 <<'JSON'
+{"question":"每张底图生成四个视图，怎样重抽？","finding":"已示范按行对齐，等学生判断","next_step":"提示先看哪几行来自同一张图","depends":{"I":2},"data":{"task":"I","topic":"配对单位","material":"方案第3段","criterion":"说明重抽时保留哪些观测"}}
+JSON
+```
+
+答题时先 `M resume E1`。若有多道可能的题，按任务和材料区分。review 非空时题面在摘要中隐藏，回到原件核对再更新。答复已处理后用实际版本 `M save E1 --rev 1 --state closed`，需要继续同题则保留开放，用户决定搁置用 parked。出题本身不改变技能判断，不进入组会或项目进展。暂停学习时不会自动显示或新建练习。旧项目不会自动从自由文本提取题目。
+
+### 记录已经发生的尝试
 
 示例只在学生确实做过此练习时使用，按实际场景换内容。
 

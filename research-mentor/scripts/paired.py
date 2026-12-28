@@ -60,8 +60,39 @@ def _printed_change(a, b, factor, expected):
                 matches=Fraction(expected) * 10**places == rounded, rounding="half away from zero")
 
 
+def _panel(rows, changes, sign, subject, condition, expected):
+    """Summarize complete repeated measurements without counting rows as subjects."""
+    subjects = defaultdict(dict)
+    levels = set()
+    for key, (_, fields) in rows.items():
+        who, level = fields[subject], fields[condition]
+        if level in subjects[who]:
+            raise ValueError(f"Duplicate {condition}={level} for {subject}={who}")
+        subjects[who][level] = changes[key]
+        levels.add(level)
+    if len(levels) < 2 or (expected is not None and len(levels) != expected):
+        raise ValueError(f"Check expected repeated conditions. Found {len(levels)} distinct {condition} values")
+    deltas = []
+    for who, values in subjects.items():
+        if values.keys() != levels:
+            raise ValueError(f"Incomplete panel for {subject}={who}. Missing {sorted(levels-values.keys())[:5]}")
+        deltas.append(mean(values.values()))
+    return dict(subject=subject, condition=condition, count=len(deltas), levels=sorted(levels),
+                mean_change=float(mean(deltas)), median_change=float(median(deltas)),
+                paired_sample_sd=float(stdev(deltas)) if len(deltas) > 1 else None,
+                wins=sum(x * sign > 0 for x in deltas), losses=sum(x * sign < 0 for x in deltas),
+                ties=sum(x == 0 for x in deltas),
+                scope="Equal weight within subject. Top-level counts refer to rows. Independence not verified.")
+
+
 def compare(root, baseline, candidate, unit, metric, direction, scale, controls, *,
-            series=False, group=None, expected=None):
+            series=False, group=None, expected=None, panel=None, conditions=None):
+    if conditions is not None and (not panel or conditions < 2):
+        raise ValueError("Use --conditions >= 2 with --panel")
+    if panel:
+        if panel[0] == panel[1]:
+            raise ValueError("Choose distinct subject and condition columns")
+        controls = [*controls, *(column for column in panel if column not in controls)]
     if group is not None and group not in controls:
         controls = [*controls, group]
     if len({unit, metric, *controls}) != 2 + len(controls):
@@ -118,6 +149,8 @@ def compare(root, baseline, candidate, unit, metric, direction, scale, controls,
                       "Verify independence, controls, coverage and uncertainty separately.")
     if expected is not None:
         result["change_check"] = _printed_change(a, b, factor, expected)
+    if panel:
+        result["panel"] = _panel(a, changes, sign, *panel, conditions)
     if group is not None:
         groups = defaultdict(list)
         for key in a:

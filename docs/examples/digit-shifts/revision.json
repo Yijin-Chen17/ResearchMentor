@@ -1,0 +1,32 @@
+{
+  "diagonal": {
+    "base_hits": 698,
+    "aug_hits": 1330,
+    "total": 1800,
+    "pp": 35.111111111111114,
+    "ci": [
+      32.333333333333336,
+      37.94444444444444
+    ],
+    "improved": 350,
+    "worse": 17,
+    "tied": 83,
+    "flips_up": 695,
+    "flips_down": 63
+  },
+  "diaglib_minus_aug": {
+    "base_hits": 1330,
+    "aug_hits": 1768,
+    "total": 1800,
+    "pp": 24.333333333333332,
+    "ci": [
+      21.88888888888889,
+      26.833333333333332
+    ],
+    "improved": 262,
+    "worse": 4,
+    "tied": 184,
+    "flips_up": 445,
+    "flips_down": 7
+  }
+}

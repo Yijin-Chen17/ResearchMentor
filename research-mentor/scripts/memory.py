@@ -197,7 +197,7 @@ class Notebook:
             if "card" in patch:
                 cards.validate(note["card"], note["depends"],
                                lambda source, rev: self._read(db, source, rev), note["files"], self.root)
-            if guidance.module(note) == "learning" and guidance.settings(db)["learning"] == "off" and changed:
+            if guidance.module(note) in guidance.PRACTICE and guidance.settings(db)["learning"] == "off" and changed:
                 raise ValueError("Learning observations are disabled for this project")
             if guidance.module(note) in guidance.KINDS:
                 guidance.validate(note, lambda key, rev: self._read(db, key, rev))
@@ -273,11 +273,17 @@ class Notebook:
             nav = self._navigation(db)
             stack = nav.current()
             live = nav.live(stack)
-            options, profiles, running = [], [], []
+            options, profiles, running, exercises = [], [], [], []
             for note in graph.notes.values():
                 flags = graph.check(note)
                 card = note.get("card", {})
-                if card.get("type") == "learning":
+                if card.get("type") in guidance.PRACTICE:
+                    if (card["type"] == "exercise" and note["state"] in LIVE
+                            and progress.prefs["learning"] == "on"):
+                        data = card["data"]
+                        exercises.append(dict(id=note["id"], rev=note["rev"], task=data["task"],
+                                              topic=data["topic"], review=flags,
+                                              question=None if flags else note["question"]))
                     continue
                 if card.get("type") == "run" and card["data"]["execution"] == "running":
                     data = card["data"]
@@ -305,7 +311,7 @@ class Notebook:
             signals = [{field: skill[field] for field in ("topic", "mode", "repeated")}
                        for skill in coaching["skills"][:6]]
             return dict(stack=stack_ids(stack), active=active, options=options, profiles=profiles,
-                        management=progress.overview(), coaching=signals,
+                        management=progress.overview(), coaching=signals, exercises=exercises,
                         return_point=point, recorded_running=running, **nearby)
 
     def search(self, query):

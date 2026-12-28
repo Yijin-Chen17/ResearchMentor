@@ -2,7 +2,7 @@
 from collections import defaultdict
 
 import cards
-from guidance import module
+from guidance import PRACTICE, module
 
 
 def matrix(keys, read, check):
@@ -101,7 +101,7 @@ def audit(key, read, check):
         if (name, rev) in visited:
             return
         visited.add((name, rev))
-        if note["kind"] == "profile" or module(note) in {"learning", "reflection"}:
+        if note["kind"] == "profile" or module(note) in PRACTICE | {"reflection"}:
             records.append(dict(id=name, rev=rev, private=True))
             return
         parents = {k: read(k, v) for k, v in note["depends"].items()}
@@ -127,7 +127,8 @@ def audit(key, read, check):
                 issue = issues[row["issue"]]
                 receipts.append(dict(id=name, rev=rev, review_id=original["id"], review_rev=original["rev"],
                                      issue=row["issue"], severity=issue["severity"], original=issue["at"],
-                                     criterion=issue["criterion"], state=row["response_state"],
+                                     concern=issue["concern"], criterion=issue["criterion"],
+                                     state=row["response_state"], evidence=row["evidence"], reply=row["reply"],
                                      target=row["target"], at=row["at"], excerpt=row["excerpt"]))
         records.append(dict(id=name, rev=rev, current_rev=current["rev"], module=module(note),
                             files=sorted(note["files"]), depends=note["depends"]))

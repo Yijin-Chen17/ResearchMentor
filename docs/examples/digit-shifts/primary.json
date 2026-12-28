@@ -1,0 +1,47 @@
+{
+  "original": {
+    "base_hits": 443,
+    "aug_hits": 443,
+    "total": 450,
+    "pp": 0.0,
+    "ci": [
+      0.0,
+      0.0
+    ],
+    "improved": 0,
+    "worse": 0,
+    "tied": 450,
+    "flips_up": 0,
+    "flips_down": 0
+  },
+  "axis": {
+    "base_hits": 1160,
+    "aug_hits": 1770,
+    "total": 1800,
+    "pp": 33.888888888888886,
+    "ci": [
+      31.609722222222224,
+      36.22222222222222
+    ],
+    "improved": 358,
+    "worse": 4,
+    "tied": 88,
+    "flips_up": 616,
+    "flips_down": 6
+  },
+  "diagonal": {
+    "base_hits": 698,
+    "aug_hits": 1330,
+    "total": 1800,
+    "pp": 35.111111111111114,
+    "ci": [
+      32.333333333333336,
+      37.94444444444444
+    ],
+    "improved": 350,
+    "worse": 17,
+    "tied": 83,
+    "flips_up": 695,
+    "flips_down": 63
+  }
+}

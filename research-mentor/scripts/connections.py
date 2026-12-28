@@ -1,6 +1,8 @@
 """Read-only navigation across evidence dependencies and informal research links."""
 from collections import defaultdict, deque
 
+import guidance
+
 
 def summary(note, review):
     fields = ("id", "rev", "question", "state", "kind", "location", "next_step")
@@ -28,7 +30,7 @@ class Connections:
     def nearby(self, key):
         # Keep the automatic handoff compact. Full directions and versions are in trace.
         neighbors = set(self.notes[key]["depends"]) | set(self.children[key]) | self.related[key]
-        neighbors = {k for k in neighbors if self.notes[k].get("card", {}).get("type") != "learning"}
+        neighbors = {k for k in neighbors if guidance.module(self.notes[k]) not in guidance.PRACTICE}
         ordered = sorted(neighbors, key=lambda k: (not self.check(self.notes[k]),
                                                    self.notes[k]["state"] == "closed", k))
         return dict(context=[self.item(k) for k in ordered[:8]], context_count=len(ordered))

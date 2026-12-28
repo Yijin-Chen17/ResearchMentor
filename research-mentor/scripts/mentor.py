@@ -52,6 +52,9 @@ def parser():
     pairing.add_argument("--match", nargs="+", default=[])
     contrast = sub.add_parser("compare", parents=[pairing], help="Describe paired outcomes in two CSV files")
     contrast.add_argument("--group", help="Show results by a shared, pre-existing column")
+    contrast.add_argument("--panel", nargs=2, metavar=("SUBJECT", "CONDITION"),
+                          help="Also summarize equal-weight repeated observations within each subject")
+    contrast.add_argument("--conditions", type=int, help="Expected number of conditions per subject")
     contrast.add_argument("--expect-change", help="Check printed mean change at the supplied decimal precision")
     plot = sub.add_parser("plot", parents=[pairing], help="Export a paired change plot with Matplotlib")
     plot.add_argument("--out", required=True, help="New directory relative to the project")
@@ -112,7 +115,8 @@ def execute(args):
     elif cmd in ("compare", "plot"):
         result.update(compare(root, args.baseline, args.candidate, args.unit, args.metric,
                               args.direction, args.scale, args.match, series=cmd == "plot",
-                              group=getattr(args, "group", None), expected=getattr(args, "expect_change", None)))
+                              group=getattr(args, "group", None), expected=getattr(args, "expect_change", None),
+                              panel=getattr(args, "panel", None), conditions=getattr(args, "conditions", None)))
         if cmd == "plot":
             from figures import export
             result.update(export(root, args, result.pop("series"), result))
