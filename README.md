@@ -108,7 +108,7 @@ python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py compare toy/baseli
 | 旧稿引用已经改变的结果 | [历史证据核查](research-mentor/references/handoffs.md)分别还原当时引用的版本和目前受影响的记录。 |
 | 返修后还有疑问 | [复审](research-mentor/references/revision.md)按原始验收条件对照修改位置和状态，重核保留理由。 |
 
-[分板块对标、改动与实际验证](docs/reference-depth-audit.md)
+[分板块对标、改动与实际验证](docs/reference-depth-audit.md) · [对照 ARIS 的流程缺口与优先级](docs/aris-coverage.md)
 
 ## 项目内的记录
 
