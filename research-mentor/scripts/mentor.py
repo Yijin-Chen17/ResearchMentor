@@ -10,6 +10,7 @@ from datetime import date
 
 import audit
 import cards
+import discovery
 import guidance
 from paired import compare
 from memory import Conflict, Notebook, encode, fingerprint
@@ -28,6 +29,8 @@ def parser():
     sub.add_parser("trace", help="Show sources, affected records and informal links").add_argument("key")
     sub.add_parser("matrix", help="Compare evidence from reading cards").add_argument("keys", nargs="+")
     sub.add_parser("audit", help="Inspect bound evidence and unresolved risks").add_argument("key")
+    sub.add_parser("scout", help="Rank local readings and supplied candidates per query from JSON stdin")
+    sub.add_parser("assess", help="View claim coverage and remaining research value").add_argument("key")
     sub.add_parser("resume").add_argument("key", nargs="?")
     sub.add_parser("focus").add_argument("key")
     sub.add_parser("search").add_argument("query", nargs="?", default="")
@@ -102,7 +105,11 @@ def execute(args):
         return cards.report(book.resume(args.key), book.history_at)
     if cmd == "brief":
         return guidance.brief(book.resume(args.key))
-    if cmd == "audit":
+    if cmd == "scout":
+        result.update(book.scout(json.load(sys.stdin)))
+    elif cmd == "assess":
+        result.update(book.evidence_view(discovery.assess, args.key))
+    elif cmd == "audit":
         result.update(book.evidence_view(audit.audit, args.key))
     elif cmd == "matrix":
         result.update(book.evidence_view(audit.matrix, args.keys))

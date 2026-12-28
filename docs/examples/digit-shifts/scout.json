@@ -1,0 +1,16 @@
+{
+  "limit": 2,
+  "queries": [
+    {"route":"direct","domain":"机器学习","terms":[["data augmentation","增强"],["subset","coreset","选样"]]},
+    {"route":"analog","domain":"设施选址","terms":[["facility location","选址"],["k-center","最远点"]]},
+    {"route":"analog","domain":"光谱校准","terms":[["spectra","光谱"],["sampling","选样"],["Kennard Stone","最大最小"]]},
+    {"route":"return","domain":"机器学习","terms":[["active learning","主动学习"],["k-center","最远点"]]},
+    {"route":"challenge","domain":"手写数字","terms":[["1-NN"],["direction-matched","匹配方向"]]}
+  ],
+  "candidates": [
+    {"title":"Data-Efficient Augmentation for Training Neural Networks","source":"https://arxiv.org/abs/2210.08363","snippet":"Algorithm 1 在 data augmentation 前按类别选择 coreset。"},
+    {"title":"CMSC 451 Greedy K-Center","source":"https://www.cs.umd.edu/class/fall2025/cmsc451-0101/Lects/lect06-greedy-k-center.pdf","snippet":"选址问题中的贪心最远点选择。"},
+    {"title":"In search of an optimum sampling algorithm for prediction of soil properties from infrared spectra","source":"doi:10.7717/peerj.5722","snippet":"Kennard–Stone sampling 用最大最小距离扩充校准样本。"},
+    {"title":"Active Learning for Convolutional Neural Networks: A Core-Set Approach","source":"https://arxiv.org/abs/1708.00489","snippet":"算法 1 使用 k-center greedy 选择待标注输入。"}
+  ]
+}

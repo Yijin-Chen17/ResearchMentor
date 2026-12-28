@@ -44,6 +44,12 @@ def inspect(note, parents, warn):
         unknown = [r["claim"] for r in data["comparisons"] if r["verdict"] == "unknown"]
         if unknown:
             warn("unknown", "补对应位置或保留查新范围限制。", unknown)
+    elif name == "transfer" and data["backsearch"] == "?":
+        warn("missing_return", "把来源方法名、旧称和操作带回目标领域查找既有迁移。")
+    elif name == "value":
+        pending = [r["claim"] for r in data["residuals"] if r["treatment"] in {"reframe", "unresolved"}]
+        if pending:
+            warn("recheck_delta", "重新检索改写后的主张和缺失原件。", pending)
     elif name == "idea" and data["rival"].strip() == data["hypothesis"].strip():
         warn("rival", "竞争解释与假设相同，换一个有不同预测的解释。")
     elif name == "plan" and len(data["arms"]) == 1:

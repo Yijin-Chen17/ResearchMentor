@@ -1,0 +1,304 @@
+{
+  "budget": 256,
+  "pool": 10776,
+  "farthest": {
+    "radius_squared": 1326,
+    "original": 443,
+    "diagonal": 1476,
+    "diagonal_prototypes": 153
+  },
+  "directions": [
+    15,
+    21,
+    35,
+    32,
+    37,
+    36,
+    36,
+    44
+  ],
+  "random": [
+    {
+      "seed": 0,
+      "radius_squared": 1864,
+      "original": 443,
+      "diagonal": 1458,
+      "diagonal_prototypes": 138
+    },
+    {
+      "seed": 1,
+      "radius_squared": 1937,
+      "original": 443,
+      "diagonal": 1477,
+      "diagonal_prototypes": 127
+    },
+    {
+      "seed": 2,
+      "radius_squared": 1844,
+      "original": 443,
+      "diagonal": 1460,
+      "diagonal_prototypes": 130
+    },
+    {
+      "seed": 3,
+      "radius_squared": 1900,
+      "original": 443,
+      "diagonal": 1397,
+      "diagonal_prototypes": 132
+    },
+    {
+      "seed": 4,
+      "radius_squared": 2000,
+      "original": 443,
+      "diagonal": 1415,
+      "diagonal_prototypes": 136
+    },
+    {
+      "seed": 5,
+      "radius_squared": 2040,
+      "original": 443,
+      "diagonal": 1415,
+      "diagonal_prototypes": 127
+    },
+    {
+      "seed": 6,
+      "radius_squared": 1890,
+      "original": 443,
+      "diagonal": 1430,
+      "diagonal_prototypes": 132
+    },
+    {
+      "seed": 7,
+      "radius_squared": 1941,
+      "original": 443,
+      "diagonal": 1467,
+      "diagonal_prototypes": 138
+    },
+    {
+      "seed": 8,
+      "radius_squared": 1929,
+      "original": 443,
+      "diagonal": 1385,
+      "diagonal_prototypes": 117
+    },
+    {
+      "seed": 9,
+      "radius_squared": 2070,
+      "original": 443,
+      "diagonal": 1450,
+      "diagonal_prototypes": 149
+    },
+    {
+      "seed": 10,
+      "radius_squared": 1837,
+      "original": 443,
+      "diagonal": 1356,
+      "diagonal_prototypes": 124
+    },
+    {
+      "seed": 11,
+      "radius_squared": 1841,
+      "original": 443,
+      "diagonal": 1402,
+      "diagonal_prototypes": 122
+    },
+    {
+      "seed": 12,
+      "radius_squared": 1866,
+      "original": 443,
+      "diagonal": 1437,
+      "diagonal_prototypes": 135
+    },
+    {
+      "seed": 13,
+      "radius_squared": 1942,
+      "original": 443,
+      "diagonal": 1411,
+      "diagonal_prototypes": 141
+    },
+    {
+      "seed": 14,
+      "radius_squared": 2024,
+      "original": 443,
+      "diagonal": 1431,
+      "diagonal_prototypes": 121
+    },
+    {
+      "seed": 15,
+      "radius_squared": 2086,
+      "original": 443,
+      "diagonal": 1444,
+      "diagonal_prototypes": 134
+    },
+    {
+      "seed": 16,
+      "radius_squared": 1999,
+      "original": 443,
+      "diagonal": 1463,
+      "diagonal_prototypes": 124
+    },
+    {
+      "seed": 17,
+      "radius_squared": 2375,
+      "original": 443,
+      "diagonal": 1381,
+      "diagonal_prototypes": 120
+    },
+    {
+      "seed": 18,
+      "radius_squared": 2115,
+      "original": 443,
+      "diagonal": 1456,
+      "diagonal_prototypes": 144
+    },
+    {
+      "seed": 19,
+      "radius_squared": 2073,
+      "original": 443,
+      "diagonal": 1423,
+      "diagonal_prototypes": 135
+    }
+  ],
+  "matched": [
+    {
+      "seed": 0,
+      "radius_squared": 1819,
+      "original": 443,
+      "diagonal": 1445,
+      "diagonal_prototypes": 153
+    },
+    {
+      "seed": 1,
+      "radius_squared": 1821,
+      "original": 443,
+      "diagonal": 1416,
+      "diagonal_prototypes": 153
+    },
+    {
+      "seed": 2,
+      "radius_squared": 1961,
+      "original": 443,
+      "diagonal": 1475,
+      "diagonal_prototypes": 153
+    },
+    {
+      "seed": 3,
+      "radius_squared": 1964,
+      "original": 443,
+      "diagonal": 1481,
+      "diagonal_prototypes": 153
+    },
+    {
+      "seed": 4,
+      "radius_squared": 1984,
+      "original": 443,
+      "diagonal": 1488,
+      "diagonal_prototypes": 153
+    },
+    {
+      "seed": 5,
+      "radius_squared": 1925,
+      "original": 443,
+      "diagonal": 1433,
+      "diagonal_prototypes": 153
+    },
+    {
+      "seed": 6,
+      "radius_squared": 1786,
+      "original": 443,
+      "diagonal": 1452,
+      "diagonal_prototypes": 153
+    },
+    {
+      "seed": 7,
+      "radius_squared": 1855,
+      "original": 443,
+      "diagonal": 1460,
+      "diagonal_prototypes": 153
+    },
+    {
+      "seed": 8,
+      "radius_squared": 1881,
+      "original": 443,
+      "diagonal": 1438,
+      "diagonal_prototypes": 153
+    },
+    {
+      "seed": 9,
+      "radius_squared": 2072,
+      "original": 443,
+      "diagonal": 1473,
+      "diagonal_prototypes": 153
+    },
+    {
+      "seed": 10,
+      "radius_squared": 1889,
+      "original": 443,
+      "diagonal": 1389,
+      "diagonal_prototypes": 153
+    },
+    {
+      "seed": 11,
+      "radius_squared": 2082,
+      "original": 443,
+      "diagonal": 1429,
+      "diagonal_prototypes": 153
+    },
+    {
+      "seed": 12,
+      "radius_squared": 1984,
+      "original": 443,
+      "diagonal": 1431,
+      "diagonal_prototypes": 153
+    },
+    {
+      "seed": 13,
+      "radius_squared": 2037,
+      "original": 443,
+      "diagonal": 1462,
+      "diagonal_prototypes": 153
+    },
+    {
+      "seed": 14,
+      "radius_squared": 1964,
+      "original": 443,
+      "diagonal": 1422,
+      "diagonal_prototypes": 153
+    },
+    {
+      "seed": 15,
+      "radius_squared": 1830,
+      "original": 443,
+      "diagonal": 1407,
+      "diagonal_prototypes": 153
+    },
+    {
+      "seed": 16,
+      "radius_squared": 1766,
+      "original": 443,
+      "diagonal": 1480,
+      "diagonal_prototypes": 153
+    },
+    {
+      "seed": 17,
+      "radius_squared": 1961,
+      "original": 443,
+      "diagonal": 1463,
+      "diagonal_prototypes": 153
+    },
+    {
+      "seed": 18,
+      "radius_squared": 1881,
+      "original": 443,
+      "diagonal": 1449,
+      "diagonal_prototypes": 153
+    },
+    {
+      "seed": 19,
+      "radius_squared": 2025,
+      "original": 443,
+      "diagonal": 1472,
+      "diagonal_prototypes": 153
+    }
+  ]
+}

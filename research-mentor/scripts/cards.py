@@ -2,6 +2,7 @@
 from datetime import date
 import re
 
+import discovery
 import guidance
 
 TITLES = {"survey": "文献调研", "reading": "精读", "idea": "候选想法", "overlap": "贡献对照",
@@ -93,11 +94,13 @@ LABELS = {
 
 
 RESEARCH_TYPES = frozenset(TITLES)
-TITLES.update(guidance.TITLES)
-FIELDS.update(guidance.FIELDS)
-TABLES.update(guidance.TABLES)
-CODES.update(guidance.CODES)
-LABELS.update(guidance.LABELS)
+DEFAULT_KINDS = {**guidance.KINDS, **discovery.KINDS}
+for extension in (guidance, discovery):
+    TITLES.update(extension.TITLES)
+    FIELDS.update(extension.FIELDS)
+    TABLES.update(extension.TABLES)
+    CODES.update(extension.CODES)
+    LABELS.update(extension.LABELS)
 
 
 def template(module):

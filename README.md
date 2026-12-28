@@ -32,6 +32,12 @@ $research-mentor 开启
 | [论文精读](research-mentor/references/reading.md) | 「先带我看表 2，演示怎么找公平对照，再让我试一下表 3。」 |
 | [找 Idea](research-mentor/references/ideation.md) | 「只有一周和已有日志，从这组失败样本找两个解释，选最值得先排查的一个。」 |
 | [创新与重合](research-mentor/references/overlap.md) | 「先去掉我的方法名，比较实际操作。帮我划清哪句话需要撤回，哪条还值得做。」 |
+| [跨领域找方法](research-mentor/references/transfer.md) | 「我搜到的都是同一批论文。把问题翻译成其他领域的说法，找可迁移的操作，再回来查有没有人做过。」 |
+| [查重后的研究价值](research-mentor/references/value.md) | 「扣掉已有贡献后，谁还需要这个结果？帮我找一个最便宜、能让我改变决定的对照。」 |
+
+导师会分别核查直接竞品、异名方法、回到本领域的既有移植与反例。已开启的课题可用 `scout` 按不同检索式筛选本地精读卡和输入候选，用 `assess` 查看同篇覆盖、分散覆盖、证据缺口和价值取舍。脚本不自行联网。外部检索由 Codex 使用可用工具完成，检索受限时明确标出未核实的部分。
+
+[实测案例与研究来源](docs/idea-discovery.md)展示从设施选址、光谱校准借来选样规则后，如何找回机器学习中的既有工作，并在真实手写数字数据上补做匹配方向的比较。
 
 实质进展可保存为[研究卡](research-mentor/references/cards.md)。直接说「把上次的贡献对照整理成 Markdown，标出要重新核查的地方」。也可以执行 `python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py report N1`，把 N1 替换成实际 ID。原始文件或所依赖的结论变动后，旧卡会显示待复核。文献检索由 Codex 结合实际可访问的工具完成，脚本负责记录、格式和依赖检查。
 

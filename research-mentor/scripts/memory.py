@@ -8,6 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import cards
+import discovery
 import guidance
 from connections import Connections, summary
 from navigation import LIVE, Navigation, stack_ids
@@ -156,8 +157,8 @@ class Notebook:
             if current != expected:
                 raise Conflict(f"{key}: expected v{expected}, found v{current}")
             old = self._read(db, key) if current else {}
-            if not current and "card" in patch and patch["card"]["type"] in guidance.KINDS:
-                patch.setdefault("kind", guidance.KINDS[patch["card"]["type"]])
+            if not current and "card" in patch and patch["card"]["type"] in cards.DEFAULT_KINDS:
+                patch.setdefault("kind", cards.DEFAULT_KINDS[patch["card"]["type"]])
             note = dict(question="", finding="", next_step="", state="open",
                         depends={}, related=[], files={}, reason="", location="", kind="task", card={})
             if not patch or patch.keys() - note.keys():
@@ -199,6 +200,8 @@ class Notebook:
                                lambda source, rev: self._read(db, source, rev), note["files"], self.root)
             if guidance.module(note) in guidance.PRACTICE and guidance.settings(db)["learning"] == "off" and changed:
                 raise ValueError("Learning observations are disabled for this project")
+            if guidance.module(note) in discovery.KINDS:
+                discovery.validate(note, lambda key, rev: self._read(db, key, rev))
             if guidance.module(note) in guidance.KINDS:
                 guidance.validate(note, lambda key, rev: self._read(db, key, rev))
                 if guidance.module(note) == "milestone" and note["state"] == "closed" and flags:
@@ -229,6 +232,11 @@ class Notebook:
     def trace(self, key):
         with self.transaction() as db:
             return self._index(db).trace(key)
+
+    def scout(self, payload):
+        with self.transaction() as db:
+            graph = self._index(db)
+            return discovery.scout(graph.notes, graph.check, payload, cards.source_identity)
 
     def evidence_view(self, view, target):
         with self.transaction() as db:

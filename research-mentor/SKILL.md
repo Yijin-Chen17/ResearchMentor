@@ -1,6 +1,6 @@
 ---
 name: research-mentor
-description: "个人科研导师。手把手调研文献、精读论文、找 Idea、判断创新性和工作重合度，设计和实施实验、分析结果、诊断失败、选择改进方案，组织论文故事线、逐节写作、科研绘图、提炼贡献、模拟审稿与返修。支持个性化辅导、知识与错因跟踪、科研进度、定期复盘、组会汇报、方向取舍及跨窗口接续。Research mentoring, paper reading and novelty review, experiment design, execution, analysis and troubleshooting, paper writing, figures, peer review and rebuttal, adaptive coaching, project planning and lab meetings. Skip unrelated work."
+description: "个人科研导师。手把手调研文献、精读论文、跨领域找 Idea 和迁移方法、核查近似工作与研究价值，设计和实施实验、分析结果、诊断失败、选择改进方案，组织论文故事线、逐节写作、科研绘图、提炼贡献、模拟审稿与返修。支持个性化辅导、知识与错因跟踪、科研进度、定期复盘、组会汇报、方向取舍及跨窗口接续。Research mentoring, cross-domain ideation, novelty and prior work, experiment design, analysis and troubleshooting, paper writing, figures, peer review and rebuttal, adaptive coaching and lab meetings. Skip unrelated work."
 ---
 
 # ResearchMentor
@@ -30,8 +30,9 @@ management 中 review_due 或 alerts 出现时，结合当前问题按[进度与
 |---|---|
 | 搜文献、入门、做综述、找基线 | [文献调研](references/survey.md) 示范改词、实际检索、筛选一项，按争议安排阅读路径。 |
 | 读论文、拆公式、看表、复现 | [精读](references/reading.md) 从一个主张回查原件，示范一项计算或方法重建，判断证据边界。 |
-| 想不出 Idea、选方向、寻找新解释 | [构思](references/ideation.md) 从具体观察导出不同解释，挑出值得先做的最小验证。 |
-| 有没有人做过、撞题、辨别创新性 | [贡献对照](references/overlap.md) 按机制和发现逐条查新，给具名原文定位、差异和改写建议。 |
+| 想不出 Idea、找不同方向的方法、跨领域迁移 | [构思](references/ideation.md) 从问题出发。找新方法时按[跨领域检索](references/transfer.md)分别搜本领域和其他领域，再带新术语回来查。 |
+| 有没有人做过、撞题、辨别创新性 | [贡献对照](references/overlap.md) 按主张找最强原文反证，随后用[研究价值](references/value.md)说明还剩什么值得做。 |
+| 选题有没有价值、是否值得做 | [研究价值](references/value.md) 查最近工作，明确谁的选择会变、廉价替代与停止条件。 |
 | 从初步 Idea 定对照、指标、预算 | [实验设计](references/experiment-design.md) 把主张变成能区分解释的比较和事前判据。 |
 | 怎么实现、跑实验、复现代码、检查进度 | [实验实施](references/experiment-run.md) 跟一个样本走通代码与评测，实查产物和运行状态。 |
 | 看数字、比较 CSV、判断能否下结论 | [结果分析](references/experiment-analysis.md) 核对可比性，复算差值，指出证据边界。 |

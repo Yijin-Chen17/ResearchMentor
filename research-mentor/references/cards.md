@@ -92,3 +92,19 @@ M coach '指标单位'
 若需把任务 W 与已有方向 D1、目标 G1 关联，先读 W，保留原有关联并使用 JSON 数组，例如 `M save W --rev 1 --related '["D1","G1"]'`。复盘或汇报期间更新其他任务时加 `--background`。
 
 `M settings` 查询项目设置。用户要求改变学习记录或复盘频率时，取当前设置 rev 后用 `M settings --rev N --learning off` 或 `M settings --rev N --review-days 14`。0 天关闭复盘提示。learning 设为 off 时停止新增学习观察与自适应建议，旧历史保留，不自动清除，显式查询旧记录仍可读取。重新启用用 on。不要以普通笔记绕过关闭要求。只要求本轮不记时无需改长期配置。
+
+## 跨领域查新与价值判断
+
+- 候选检索用 [scout](transfer.md)，只读当前课题的精读卡与输入片段。按实际执行情况保存 survey。精读原文后 `M schema transfer` 查看迁移字段，paper、at 需绑定 reading 版本和正文位置。mapping 逐行写原角色、目标角色和假设。backsearch 填回目标领域查找已有移植的 survey ID 并绑定其版本，未查填 ?。audit 会提示待回查。检索卡存在不保证已查全。transfer 默认是 evidence。
+- 用同一条可核对的 claim 文本对照多篇论文，不同贡献分开。已有 idea 时在 overlap 的 depends 绑定该版本。用 `M assess N` 查看 N 的逐项原件、最强冲突和未决项。此时按全部行中的不同主张检查单篇覆盖。
+- 用 `M schema value` 取得查新后决策字段。idea 和 overlap 必须绑定对应版本。residuals 把对照中的每条不同 claim 各处理一次，至少一条核心。treatment 选 retain 保留可证差异、reframe 改问新问题、replicate 独立复核、withdraw 撤回、unresolved 待查。原件已覆盖或全未知的内容不能按原主张保留。新问题重新查新。verdict_next 是导师建议，采用与 direction 相同的动作词。continue 需要有依据的核心保留或复核理由，不能靠一条次要差异升级为全面投入。
+- value 默认为 decision。用 `M assess V` 按核心项汇总 V，另列次要项、未知项和价值取舍。遇到 review 会暂时隐藏旧结论；`M report V` 可读带提示的历史判断。材料变化后先重核受影响的精读和对照，再修订价值。两类卡都不接管窗口，若要跨窗口继续，在原任务的 related 和 next_step 留下相关 ID 和要做的检查。避免让原任务反向依赖它派生的卡片。
+
+例如 I 是想法，N 绑定 I、P 和 Q 两份精读，N 中只有一条主张“最远优先规则”。以下仅演示这条已覆盖时的处理，版本和判断须按实际替换。
+
+```sh
+M card value V --rev 0 <<'JSON'
+{"question":"选样方案还值得投入吗","finding":"撤回规则首创，先检验同配额增量","next_step":"回查匹配配额的工作","depends":{"I":1,"N":1},"data":{"idea":"I","overlap":"N","beneficiary":"维护定容量图库的团队","baseline":"同方向配额随机选样","threshold":"须足以弥补选择开销，具体成本待核","countercase":"可能只是多选了斜移副本","probe":"逐方向锁定配额后比较","positive":"换新划分并核成本","negative":"优先简单配额策略","budget":"只做一次离线比较，暂缓扩大图库","verdict_next":"pilot","residuals":[{"claim":"最远优先规则","priority":"core","treatment":"reframe","remaining":"给定配额后的选择收益","why":"规则已知，但目标约束下收益待核"}]}}
+JSON
+M assess V
+```
