@@ -89,6 +89,19 @@ python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py compare toy/baseli
 
 [两次独立会话的例子、方法来源与限制](docs/long-term-mentoring.md)
 
+## 从一个反例练完整条研究流程
+
+试着说「带我做八条文本的分组练习。先核对数据，再解释两种均值为何反向，改写结果段，最后模拟审稿人追问」。随 Skill 附带两张合成表，不用下载外部数据。已开启课题可以直接使用以下能力。
+
+| 场景 | 导师会怎么查 |
+|---|---|
+| 多篇文章结果冲突 | [精读对照](research-mentor/references/reading.md)标出同源版本、正文位置和需要重看的材料。 |
+| 总体上升但某类样本退步 | [分组复算](research-mentor/references/experiment-analysis.md)对齐样本、比较两种权重，核对稿件里的差值。 |
+| 旧稿引用已经改变的结果 | [历史证据核查](research-mentor/references/handoffs.md)分别还原当时引用的版本和目前受影响的记录。 |
+| 返修后还有疑问 | [复审](research-mentor/references/revision.md)按原始验收条件对照修改位置和状态，重核保留理由。 |
+
+[分板块对标、改动与实际验证](docs/reference-depth-audit.md)
+
 ## 项目内的记录
 
 首次开启会在项目根目录的 `AGENTS.md` 或生效的 `AGENTS.override.md` 中写入带边界的简短指令。关闭时移除原样保留的指令块。项目指令属于可提交文件，团队共享前请检查差异。数据库保存在 `.research-mentor/memory.sqlite3`，目录内的忽略规则让 Git 默认跳过本地记录。不会将论文库或聊天全文自动复制到记录中。

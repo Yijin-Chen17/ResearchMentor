@@ -13,6 +13,9 @@
 - `M trace ID` 显示 records、证据来源 upstream、下游 downstream 和导航关系 related。边上 bound_rev 是当时引用的版本，current_rev 是现版本，basis_changed 区分依据变化与进度变化。文件变化见 records 中的 review。resume 的 context 只列最多八项直接相邻记录，完整范围用 trace。不要把关联当作事实支持。
 - `M search` 列所有 ID，包含 closed。加关键词检索当前记录。按版本查看当时的决定用 `M history ID 1`。当用户问为什么改变判断，比较变更前后版本与理由。
 
+- `M audit ID` 展开原始引用版本，按上游优先列 records、核查提示 findings 和返修验收对照 receipts。与 trace 的区别见[衔接示例](handoffs.md)。处理提醒不自动改动原件。
+- `M matrix P1 P2` 接收一个或多个精读 ID，列同源标识和正文定位。过期卡片隐藏方法和原观察。检索相关卡用 search，再选与具体问题相关的几项。不要直接对整个文献库计算支持票数。
+
 ## 写入约定
 
 稳定 ID 用短字母、数字、汉字、点、下划线或短横线。每次写入产生新 rev，未传字段沿用原值。创建必须同时提供 question、finding 和 next。用 location 记录文件、章节、页码、URL、运行目录等返回点，reason 记录谁决定、比较依据、放弃原因与重启条件。状态取 open、waiting、parked、closed。工作线多次暂停、恢复时沿用同一个 ID。分支假设另建 ID。

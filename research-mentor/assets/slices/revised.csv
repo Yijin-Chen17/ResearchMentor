@@ -1,0 +1,9 @@
+id,length,reference,label,hit
+t8,long,A,B,0
+t7,long,B,B,1
+t6,short,A,A,1
+t5,short,B,A,0
+t4,short,B,B,1
+t3,short,A,A,1
+t2,short,B,B,1
+t1,short,A,A,1

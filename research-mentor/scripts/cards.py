@@ -118,7 +118,7 @@ def _fields(obj, expected):
             raise ValueError(f"{key}: choose one of {CODES[key]}")
 
 
-def _identity(source):
+def source_identity(source):
     """Flag duplicate identifiers without merging different versions automatically."""
     source = re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", source.strip(), flags=re.I)
     if source.lower().startswith("10."):
@@ -149,7 +149,7 @@ def validate(card, depends, read, files, root):
             date.fromisoformat(query["date"])
         seen = set()
         for paper in data["papers"]:
-            canonical = _identity(paper["source"])
+            canonical = source_identity(paper["source"])
             if canonical in seen:
                 raise ValueError(f"Repeated source {canonical}. Reconcile versions in one entry.")
             seen.add(canonical)

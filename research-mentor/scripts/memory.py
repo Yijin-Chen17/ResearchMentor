@@ -230,6 +230,12 @@ class Notebook:
         with self.transaction() as db:
             return self._index(db).trace(key)
 
+    def evidence_view(self, view, target):
+        with self.transaction() as db:
+            read = lru_cache(maxsize=None)(lambda key, rev=None: self._read(db, key, rev))
+            cache, digests = {}, {}
+            return view(target, read, lambda current: self._check(db, current, cache, digests))
+
     def configure(self, expected, learning, days):
         change = learning is not None or days is not None
         with self.transaction(write=change) as db:

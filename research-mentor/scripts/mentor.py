@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from datetime import date
 
+import audit
 import cards
 import guidance
 from paired import compare
@@ -25,6 +26,8 @@ def parser():
     sub.add_parser("trails", help="Find resumable paths, optionally containing a task").add_argument("key", nargs="?")
     sub.add_parser("restore", help="Copy a path from trails into this window").add_argument("token")
     sub.add_parser("trace", help="Show sources, affected records and informal links").add_argument("key")
+    sub.add_parser("matrix", help="Compare evidence from reading cards").add_argument("keys", nargs="+")
+    sub.add_parser("audit", help="Inspect bound evidence and unresolved risks").add_argument("key")
     sub.add_parser("resume").add_argument("key", nargs="?")
     sub.add_parser("focus").add_argument("key")
     sub.add_parser("search").add_argument("query", nargs="?", default="")
@@ -47,7 +50,9 @@ def parser():
     pairing.add_argument("--direction", choices=("higher", "lower"), required=True)
     pairing.add_argument("--scale", choices=("raw", "fraction"), required=True)
     pairing.add_argument("--match", nargs="+", default=[])
-    sub.add_parser("compare", parents=[pairing], help="Describe paired outcomes in two CSV files")
+    contrast = sub.add_parser("compare", parents=[pairing], help="Describe paired outcomes in two CSV files")
+    contrast.add_argument("--group", help="Show results by a shared, pre-existing column")
+    contrast.add_argument("--expect-change", help="Check printed mean change at the supplied decimal precision")
     plot = sub.add_parser("plot", parents=[pairing], help="Export a paired change plot with Matplotlib")
     plot.add_argument("--out", required=True, help="New directory relative to the project")
     plot.add_argument("--labels", nargs=2, metavar=("BASELINE", "CANDIDATE"), required=True)
@@ -94,7 +99,11 @@ def execute(args):
         return cards.report(book.resume(args.key), book.history_at)
     if cmd == "brief":
         return guidance.brief(book.resume(args.key))
-    if cmd == "coach":
+    if cmd == "audit":
+        result.update(book.evidence_view(audit.audit, args.key))
+    elif cmd == "matrix":
+        result.update(book.evidence_view(audit.matrix, args.keys))
+    elif cmd == "coach":
         result.update(book.coach(args.topic))
     elif cmd == "settings":
         result["settings"] = book.configure(args.rev, args.learning, args.review_days)
@@ -102,7 +111,8 @@ def execute(args):
         result.update(book.board(args.since))
     elif cmd in ("compare", "plot"):
         result.update(compare(root, args.baseline, args.candidate, args.unit, args.metric,
-                              args.direction, args.scale, args.match, series=cmd == "plot"))
+                              args.direction, args.scale, args.match, series=cmd == "plot",
+                              group=getattr(args, "group", None), expected=getattr(args, "expect_change", None)))
         if cmd == "plot":
             from figures import export
             result.update(export(root, args, result.pop("series"), result))

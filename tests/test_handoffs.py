@@ -225,11 +225,23 @@ class IntegrationTests(ExperimentFixture):
             state = self.cli("resume", window="fresh")
             return {item["id"] for item in state["options"] if item["review"]}
 
+        def audited():
+            view = self.cli("audit", "X", window="B")
+            # Both figure and claim cite the analysis. Visit that version only once.
+            self.assertEqual([r["id"] for r in view["records"]].count("A"), 1)
+            self.assertEqual({r["issue"] for r in view["receipts"]}, {"S1", "S2"})
+            self.assertEqual(self.cli("resume", window="B")["active"]["id"], "W")
+            return {r["id"] for r in view["findings"] if r["code"] == "stale"}
+
+        self.assertEqual(audited(), set())
         prior.write_text("§3 始终重排")
         self.assertEqual(flagged(), {"L", "N", "C", "W", "V", "X"})
+        self.assertEqual(audited(), {"L", "N", "C", "W", "V", "X"})
         prior.write_text("§3 按分差触发")
         (self.root / "toy/rerank.csv").write_text("new results")
         self.assertEqual(flagged(), {"R", "A", "D", "J", "C", "F", "W", "V", "X"})
+        # D and J are affected but were never cited by the revision.
+        self.assertEqual(audited(), {"R", "A", "C", "F", "W", "V", "X"})
         trace = self.cli("trace", "R", window="B")
         self.assertEqual(sum(e["child"] == "W" for e in trace["downstream"]), 2)
         self.assertFalse(next(e["basis_changed"] for e in trace["upstream"] if e["parent"] == "P"))

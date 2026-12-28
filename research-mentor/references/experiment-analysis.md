@@ -26,3 +26,25 @@ M compare toy/baseline.csv toy/rerank.csv --id qid --metric hit --direction high
 4. 把效果换到「正数代表有利」的方向。如事先约定至少增益 δ，区间下界高于 δ 且保护指标达标才支持该范围内的目标。上界低于 δ 可排除该幅度，未必有害。整个区间小于 0 才有反向证据。跨阈值先看补多少独立数据值得。未显著不能判相等，等效需事先定义双侧界限并按相应方法检验。
 
 按[卡片](cards.md)分开写测量和推测。教学例能描述这六条，不能支持推广。混杂、缺失或反常转[诊断](failure-diagnosis.md)。证据可信时转[改进](improvement.md)，明确一个会改变选择的结果。
+
+## 四、同一批结果，为什么换一种平均就反向
+
+练习使用八条虚构标签记录。先看[旧版](../assets/slices/original.csv)和[新版](../assets/slices/revised.csv)。两表次序相反，逐条核对 label 是否等于 reference，不能按行号相减。若项目已开启且需要演示，可把两份文件复制到课题内未占用的教学目录。S 为 Skill 绝对路径，目录已存在就另选名字。单次咨询直接读样例复算即可。
+
+```sh
+mkdir mentor-demo && cp "$S/assets/slices/original.csv" "$S/assets/slices/revised.csv" mentor-demo/
+M compare mentor-demo/original.csv mentor-demo/revised.csv --id id --metric hit --scale fraction --direction higher --match reference --group length --expect-change 12.5
+```
+
+| 口径 | 旧版 | 新版 | 新版减旧版 |
+|---|---:|---:|---:|
+| 短文本 | 3/6 | 5/6 | +33.33 个百分点 |
+| 长文本 | 2/2 | 1/2 | −50 个百分点 |
+| 每条等权 | 5/8 | 6/8 | +12.5 个百分点 |
+| 两类等权 | 75% | 66.67% | −8.33 个百分点 |
+
+先手算 t8，它从对变错。让学生判断哪个口径回答“一条随机样本文本”，哪个回答“先等概率选类别，再在类内选一条”。错误常出在把两类的比例直接平均后称作总体准确率。提示先给每条样本写权重。按类等权时，一条长文本的权重是短文本的三倍。若关心未来长文本占比 p，固定这组样本内差值做情景演算，净变化为 (1−p)×1/3−p×1/2，在 p=0.4 时为零。两条长文本不足以估计真实部署阈值。
+
+`--group` 自动按 ID 核对分组列。用事先定义且两版共用的组，不能按方法输出再分组作因果归因。groups 给分组均值、差值、胜负平与样本数，equal_group_mean_change 为各组差值等权平均。该功能不处理组内相关性。若两组都缺相同样本，工具无法从两张表推断遗漏。
+
+`--expect-change` 核对的是稿件写出的逐条等权均值差，fraction 输入用百分点，raw 输入用原单位。按传入小数位就近舍入，正好居中向远离零的方向取整。检查 change_check.matches，命令成功只表示算完。若不一致，查方向、权重、单位、先舍入再相减与数据版本，不要只改最后一位。不能用它核对相对增幅、分位数或推断区间。

@@ -1,7 +1,10 @@
 """Read-only descriptive comparison of two aligned per-unit CSV files."""
 import csv
 import math
+import re
+from collections import defaultdict
 from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 from statistics import mean, median, stdev
 
 from memory import Conflict, fingerprint
@@ -42,7 +45,25 @@ def _read(path, unit, metric, controls, scale):
     return records, sorted(set(header) - required)
 
 
-def compare(root, baseline, candidate, unit, metric, direction, scale, controls, *, series=False):
+def _printed_change(a, b, factor, expected):
+    """Compare at the stated precision, rounding exact ties away from zero."""
+    if not re.fullmatch(r"[+-]?[0-9]+(?:\.[0-9]+)?", expected):
+        raise ValueError("Expected a signed or unsigned decimal without a unit")
+    places = len(expected.partition(".")[2])
+    total = sum(Fraction(b[k][0]) - Fraction(a[k][0]) for k in a)
+    scaled = total * factor * 10**places / len(a)
+    whole, remainder = divmod(abs(scaled.numerator), scaled.denominator)
+    rounded = (whole + (2 * remainder >= scaled.denominator)) * (-1 if scaled < 0 else 1)
+    digits = str(abs(rounded)).zfill(places + 1)
+    printed = digits[:-places] + "." + digits[-places:] if places else digits
+    return dict(expected=expected, calculated=("-" if rounded < 0 else "") + printed,
+                matches=Fraction(expected) * 10**places == rounded, rounding="half away from zero")
+
+
+def compare(root, baseline, candidate, unit, metric, direction, scale, controls, *,
+            series=False, group=None, expected=None):
+    if group is not None and group not in controls:
+        controls = [*controls, group]
     if len({unit, metric, *controls}) != 2 + len(controls):
         raise ValueError("Use distinct ID, metric and matching columns")
     paths = [baseline, candidate]
@@ -95,6 +116,22 @@ def compare(root, baseline, candidate, unit, metric, direction, scale, controls,
                 improved_examples=cases(True), regressed_examples=cases(False),
                 scope="Unweighted candidate minus baseline. Descriptive only. "
                       "Verify independence, controls, coverage and uncertainty separately.")
+    if expected is not None:
+        result["change_check"] = _printed_change(a, b, factor, expected)
+    if group is not None:
+        groups = defaultdict(list)
+        for key in a:
+            groups[a[key][1][group]].append(key)
+        result["group"] = group
+        result["groups"] = [
+            dict(value=value, count=len(keys), baseline_mean=number(mean(a[k][0] for k in keys)),
+                 candidate_mean=number(mean(b[k][0] for k in keys)),
+                 mean_change=number(mean(changes[k] for k in keys)),
+                 wins=sum(gains[k] > 0 for k in keys), losses=sum(gains[k] < 0 for k in keys),
+                 ties=sum(gains[k] == 0 for k in keys))
+            for value, keys in sorted(groups.items())]
+        result["equal_group_mean_change"] = number(mean(
+            mean(changes[k] for k in keys) for keys in groups.values()))
     if series:
         result["series"] = [(k, number(a[k][0]), number(b[k][0]), number(changes[k])) for k in a]
     return result

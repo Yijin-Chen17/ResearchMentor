@@ -155,7 +155,15 @@ def coaching(graph, created, topic=None):
             mode = "demonstrate" if attempts[0]["slip"].strip() in repeated else "correct"
         else:
             mode = "hint" if recent[0] == "guided" else "independent_try"
-        skills.append(dict(topic=name, mode=mode, repeated=repeated, attempts=attempts,
+        # A corrected pattern remains useful history, without implying a current deficit.
+        patterns = []
+        for slip in repeated:
+            last = next(i for i, a in enumerate(attempts) if a["slip"].strip() == slip)
+            patterns.append(dict(slip=slip,
+                                 examples=[a["id"] for a in attempts if a["slip"].strip() == slip],
+                                 independent_since=[a["id"] for a in attempts[:last]
+                                                    if a["performance"] == "independent"]))
+        skills.append(dict(topic=name, mode=mode, repeated=repeated, patterns=patterns, attempts=attempts,
                            self_reports=reports[:2], habits=habits[:3]))
     skills.sort(key=lambda s: created[groups[s["topic"]][0]][0], reverse=True)
     return dict(skills=skills, excluded=excluded)
