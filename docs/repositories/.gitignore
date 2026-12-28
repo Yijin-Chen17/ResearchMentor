@@ -1,0 +1,2 @@
+# Local upstream checkouts live in <owner>/<repo>. Keep only the catalog in this repo.
+/*/

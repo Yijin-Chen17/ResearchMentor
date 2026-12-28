@@ -1,0 +1,65 @@
+# ResearchMentor
+
+在一个科研项目里开启一次，之后可以在新对话里直接说「继续上次的实验」。导师把各项工作的问题、判断、依据和下一步分别记录在本地。实验、查新和写作可以并行，每个窗口保留自己的返回位置。
+
+## 开始使用
+
+在**你的科研项目**中打开 Codex，首次发送以下消息。
+
+```text
+$research-mentor 开启
+我的目标是判断重排模块是否有独立贡献。请先看实验记录，带我找最需要补的对照。
+```
+
+此后在同一目录的新会话中，可以直接说「继续」「回到写引言之前的实验」「先看这篇论文会不会影响我们的创新性，之后回来」。有多项工作且无法确定目标时，导师会请你选择。需要检查设置说「导师状态」，停止时说「关闭科研导师」。再次开启会保留已有记录。
+
+## 从查文献到判断创新性
+
+已有课题可以从任一项进入。想自己练时，试着说「先示范一项，下一项让我做，等我回答再纠错」。想直接得到结果时，可以指定材料、产物和完成范围。
+
+| 模块 | 可以直接这样说 |
+|---|---|
+| [文献调研](research-mentor/references/survey.md) | 「我只有这篇种子论文，带我改一次检索词，找一个相反结果和一个更合适的基线。」 |
+| [论文精读](research-mentor/references/reading.md) | 「先带我看表 2，演示怎么找公平对照，再让我试一下表 3。」 |
+| [找 Idea](research-mentor/references/ideation.md) | 「只有一周和已有日志，从这组失败样本找两个解释，选最值得先排查的一个。」 |
+| [创新与重合](research-mentor/references/overlap.md) | 「先去掉我的方法名，比较实际操作。帮我划清哪句话需要撤回，哪条还值得做。」 |
+
+实质进展可保存为[四类研究卡](research-mentor/references/cards.md)。直接说「把上次的贡献对照整理成 Markdown，标出要重新核查的地方」。也可以执行 `python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py report N1`，把 N1 替换成实际 ID。原始文件或所依赖的结论变动后，旧卡会显示待复核。文献检索由 Codex 结合实际可访问的工具完成，脚本负责记录、格式和依赖检查。
+
+[带读案例、方法来源和验收记录](docs/literature-mentoring.md)
+
+首次开启会在项目根目录的 `AGENTS.md` 或生效的 `AGENTS.override.md` 中写入带边界的简短指令。关闭时移除原样保留的指令块。项目指令属于可提交文件，团队共享前请检查差异。数据库保存在 `.research-mentor/memory.sqlite3`，目录内的忽略规则让 Git 默认跳过本地记录。不会将论文库或聊天全文自动复制到记录中。
+
+## 安装与范围
+
+需要 Python 3.11+，核心脚本仅用标准库。开发机已配置个人 Skill 链接。在新机器安装时从本仓库根目录运行一次，目标路径已有同名 Skill 时先核对来源。
+
+```sh
+mkdir -p "$HOME/.agents/skills"
+ln -s "$PWD/research-mentor" "$HOME/.agents/skills/research-mentor"
+```
+
+个人 Skill 安装只提供入口。每个目标课题分别开启。符号链接依赖本仓库路径，移动后需要更新链接。新安装后若原窗口没有发现 Skill，请在新会话中调用。官方机制见 [Skill 发现](https://learn.chatgpt.com/docs/build-skills) 与 [项目指令](https://learn.chatgpt.com/docs/agent-configuration/agents-md)。
+
+- 同一项目目录下的窗口共享已写入的摘要和证据位置。聊天上下文、未落盘的附件和其他工作树不会自动迁移。Git 项目优先从根目录首次开启。非 Git 项目请在同一根目录启动新会话。
+- 自动接续依赖 Codex 读取项目指令并按 Skill 执行。没有常驻后台程序。外部文件改动在下次读取时核对，只有绑定文件或版本的证据才能自动提示变化。指纹适合小型结果表、清单和稿件，避免反复扫描大数据集。
+- 新会话自动加载可能受客户端、指令覆盖及长度限制影响。已打开的旧窗口可以显式调用 `$research-mentor`。旧窗口即使保留旧指令，关闭后也无法通过本工具读写研究记录。
+- SQLite 版本检查保护笔记，论文和代码仍需在修改前重新核对。个人记录保存在本地，按需读取的内容会进入当前模型上下文。不要记录凭据和不必要的敏感原文。
+
+## 核查与测试
+
+在目标项目目录中，可通过以下只读命令查看开关、未决问题和历史切换路径。
+
+```sh
+python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py status
+python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py resume
+python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py trails
+```
+
+在开发仓库根目录运行 `python3 -B -m unittest discover -s tests -v`。测试使用临时目录，包含独立进程、并发写入和本地 Codex 指令发现，不需要向模型发请求。需要 Git，未找到 Codex CLI 时跳过指令发现测试。原型保存在 `prototype/` 作为设计阶段的独立快照，运行时只使用 `research-mentor/`。
+
+[Skill 入口](research-mentor/SKILL.md) · [记忆命令](research-mentor/references/memory.md) · [指导方法](research-mentor/references/mentoring.md) · [跨窗口设计与验证](docs/memory-and-resumption.md) · [整体规划](docs/research-mentor-plan.md)
+
+## 方法来源
+
+本版借鉴 Ducktor 的课题开关、ARS-Codex 的恢复检查、ARIS 的任务与结果区分以及 PaperSpine 的证据关联。用本地事务、窗口返回栈和独立的证据版本适配 Codex，没有把上游仓库作为运行依赖。详见[研究依据与设计取舍](docs/design-evidence.md)和[参考版本与许可](docs/repositories/README.md)。

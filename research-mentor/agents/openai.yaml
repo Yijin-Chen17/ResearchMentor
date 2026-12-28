@@ -1,0 +1,4 @@
+interface:
+  display_name: "ResearchMentor 科研导师"
+  short_description: "手把手查文献、精读、找 Idea、判断撞题，跨窗口接续实验与写作"
+  default_prompt: "请用 $research-mentor 开启当前项目的科研导师，结合现有材料带我确定下一步。"

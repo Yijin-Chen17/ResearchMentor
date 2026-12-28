@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""CLI for the ResearchMentor skill, Python 3.11+."""
+import argparse
+import json
+import os
+import sqlite3
+import sys
+from pathlib import Path
+
+import cards
+from memory import Conflict, Notebook, encode, fingerprint
+from project import discover, status, toggle
+
+
+def parser():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--root", type=Path, help="explicit project root instead of discovery")
+    cli.add_argument("--window", default=os.getenv("CODEX_THREAD_ID") or os.getenv("CODEX_SESSION_ID"))
+    sub = cli.add_subparsers(dest="command", required=True)
+    for name in ("on", "off", "status", "back", "trails"):
+        sub.add_parser(name)
+    sub.add_parser("resume").add_argument("key", nargs="?")
+    sub.add_parser("focus").add_argument("key")
+    sub.add_parser("search").add_argument("query", nargs="?", default="")
+    sub.add_parser("fingerprint").add_argument("files", nargs="+")
+    sub.add_parser("schema").add_argument("module", choices=cards.TITLES)
+    sub.add_parser("report").add_argument("key")
+    card = sub.add_parser("card", help="Read one complete study card as JSON from stdin")
+    card.add_argument("module", choices=cards.TITLES)
+    card.add_argument("key")
+    card.add_argument("--rev", type=int, required=True)
+    card.add_argument("--background", action="store_true")
+    history = sub.add_parser("history")
+    history.add_argument("key")
+    history.add_argument("rev", type=int)
+    save = sub.add_parser("save")
+    save.add_argument("key")
+    save.add_argument("--rev", type=int, required=True)
+    for name in ("question", "finding", "reason", "location", "state", "kind"):
+        save.add_argument("--" + name)
+    save.add_argument("--next", dest="next_step")
+    save.add_argument("--files", type=json.loads, help="JSON object of file:sha256")
+    save.add_argument("--depends", type=json.loads, help="JSON object of id:revision")
+    save.add_argument("--background", action="store_true")
+    return cli
+
+
+def execute(args):
+    root = args.root.resolve(strict=True) if args.root else discover(Path.cwd())
+    cmd = args.command
+    if cmd == "schema":
+        return cards.template(args.module)
+    if cmd == "on":
+        return dict(root=str(root), **toggle(root, True))
+    book = Notebook(root, window=args.window)
+    info = status(book)
+    if cmd == "off" and book.path.exists():
+        info = toggle(root, False)
+    result = dict(root=str(root), window_bound=bool(args.window), **info)
+    if cmd in ("status", "off"):
+        return result
+    if not info["enabled"]:
+        if cmd == "resume":
+            return result
+        raise ValueError("ResearchMentor is off")
+    if cmd == "report":
+        return cards.report(book.resume(args.key), book.history_at)
+    if cmd == "card":
+        payload = json.load(sys.stdin)
+        required = {"question", "finding", "next_step", "data"}
+        allowed = required | {"location", "reason", "kind", "state", "depends", "files"}
+        if not isinstance(payload, dict) or not required <= payload.keys() <= allowed:
+            raise ValueError("Check JSON keys with schema " + args.module)
+        payload["card"] = {"type": args.module, "data": payload.pop("data")}
+        rev = book.save(args.key, args.rev, background=args.background, **payload)
+        result.update(id=args.key, rev=rev, module=args.module)
+    elif cmd == "save":
+        fields = ("question", "finding", "reason", "next_step", "location", "state",
+                  "kind", "files", "depends")
+        patch = {field: getattr(args, field) for field in fields if getattr(args, field) is not None}
+        rev = book.save(args.key, args.rev, background=args.background, **patch)
+        result.update(id=args.key, rev=rev)
+    elif cmd == "resume":
+        if args.key:
+            result["note"] = book.resume(args.key)
+        else:
+            result.update(book.resume())
+    elif cmd in ("focus", "back"):
+        stack = book.focus(args.key if cmd == "focus" else None)
+        result.update(stack=stack, note=book.resume(stack[-1]))
+    elif cmd == "history":
+        result["historical"] = book.history_at(args.key, args.rev)
+    elif cmd == "search":
+        result["matches"] = book.search(args.query)
+    elif cmd == "trails":
+        result["trails"] = book.trails()
+    elif cmd == "fingerprint":
+        result["files"] = {p: fingerprint(root, p) for p in args.files}
+    return result
+
+
+if __name__ == "__main__":
+    try:
+        output = execute(parser().parse_args())
+        print(output if isinstance(output, str) else encode(output))
+    except (Conflict, KeyError, ValueError, OSError, sqlite3.Error) as error:
+        print(encode(dict(error=type(error).__name__, detail=str(error))), file=sys.stderr)
+        sys.exit(3 if isinstance(error, Conflict) else 1)
