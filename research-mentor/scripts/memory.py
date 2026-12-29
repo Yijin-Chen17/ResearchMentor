@@ -406,11 +406,16 @@ class Notebook:
                 elif note["kind"] == "task" or flags:
                     options.append(summary(note, flags))
             ids = [n["id"] for n in options if n["kind"] == "task" and n["state"] in LIVE]
-            selected = live[-1][0] if live else ids[0] if len(ids) == 1 else None
+            if live:
+                selected, source = live[-1][0], "window"
+            elif len(ids) == 1:
+                selected, source = ids[0], "only_task"
+            else:
+                selected, source = None, "multiple_tasks" if ids else "none"
             active, point, nearby = None, None, {}
             if selected:
                 note = graph.notes[selected]
-                active = dict(note, review=graph.check(note))
+                active = dict(note, review=graph.check(note), focus_fields=nav.focus_fields(note))
                 active["module"] = active.pop("card", {}).get("type")
                 if live:
                     point = nav.point(live[-1], note)
@@ -437,7 +442,8 @@ class Notebook:
             open_routes = [k for k, n in graph.notes.items() if guidance.module(n) in routes.NAMES
                            and n["state"] in LIVE and guidance.module(n) != "screen"]
             open_routes.sort(key=lambda k: k != selected)
-            return dict(stack=stack_ids(stack), active=active, options=options, profiles=profiles,
+            return dict(stack=stack_ids(stack), active=active, active_source=source,
+                        options=options, profiles=profiles,
                         routes=routes.briefs(open_routes[:8], graph, nav.read, self.root, resume=True),
                         route_count=len(open_routes),
                         contracts=contracts, evidence_alerts=reminders, evidence_alert_count=len(alerts),

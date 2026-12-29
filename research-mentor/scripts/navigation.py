@@ -5,6 +5,20 @@ import json
 
 LIVE = {"open", "waiting"}
 
+# Use the card's own terms. A recorded hypothesis, method or reader's question
+# must never silently become the student's goal. Ordinary notes need no schema.
+FOCUS_FIELDS = {
+    "survey": ("scope",), "reading": ("title", "version"),
+    "idea": ("hypothesis",), "overlap": ("scope",),
+    "plan": ("hypothesis", "unit", "split", "metric"), "run": ("plan", "arm"),
+    "analysis": ("contrast", "metric"), "diagnosis": ("symptom",),
+    "improvement": ("bottleneck", "guardrail"), "claim": ("statement",),
+    "paper": ("problem", "boundary"), "figure": ("purpose",),
+    "review": ("scope",), "revision": ("review_id", "round"),
+    "theory": ("object", "target", "goal"), "benchmark": ("construct", "unit"),
+    "systematic": ("scope",), "synthesis": ("protocol", "grouping"),
+}
+
 
 def stack_ids(frames):
     return [key for key, _ in frames]
@@ -68,13 +82,43 @@ class Navigation:
             raise ValueError("No previous open or waiting task in this window")
         return self._store(frames)
 
+    def focus_fields(self, note):
+        """Only surface the saved task's own scope and explicitly bound purpose."""
+        card = note.get("card", {})
+        module, data = card.get("type"), card.get("data", {})
+        fields = {k: data[k] for k in FOCUS_FIELDS.get(module, ()) if k in data}
+        if module != "run" or fields.get("plan", "?") == "?":
+            return fields
+
+        # A neighboring plan can already be on a different research question.
+        key = fields["plan"]
+        rev = note["depends"].get(key)
+        if rev is None:
+            return fields
+        plan = self.read(key, rev)
+        source = plan.get("card", {})
+        if source.get("type") != "plan":
+            return fields
+        detail = source["data"]
+        for arm in detail["arms"]:
+            if arm["arm"] == fields.get("arm"):
+                fields["bound_plan"] = dict(id=key, rev=rev, question=plan["question"],
+                                            hypothesis=detail["hypothesis"],
+                                            change=arm["change"], purpose=arm["purpose"])
+                break
+        return fields
+
+    def _position(self, note):
+        return dict(rev=note["rev"], location=note["location"], next_step=note["next_step"],
+                    question=note["question"], module=note.get("card", {}).get("type"),
+                    focus_fields=self.focus_fields(note))
+
     def point(self, frame, latest):
         key, rev = frame
         if rev is None or rev == latest["rev"]:
             return None
         old = self.read(key, rev)
-        return dict(rev=rev, location=old["location"], next_step=old["next_step"],
-                    basis_changed=old["basis"] != latest["basis"])
+        return dict(self._position(old), basis_changed=old["basis"] != latest["basis"])
 
     def routes(self, task=None):
         seen = set()
@@ -89,20 +133,28 @@ class Navigation:
 
     def choices(self, latest):
         """One shared task can still have multiple unfinished locations."""
-        seen = set()
+        # Keep different questions at the same file and step. Updating progress
+        # alone must not prompt a question. Compare at most ten distinct points.
+        def identity(point):
+            return tuple(point[k] for k in ("location", "next_step", "question", "module", "focus_fields"))
+
+        current = self._position(latest)
+        seen = []
         choices = []
         for token, frames in self.routes(latest["id"]):
             if frames[-1][0] != latest["id"]:
                 continue
-            point = self.point(frames[-1], latest) or {
-                name: latest[name] for name in ("rev", "location", "next_step")}
-            position = (point["location"], point["next_step"])
+            point = self.point(frames[-1], latest) or current
+            position = identity(point)
             if position not in seen:
-                seen.add(position)
+                seen.append(position)
                 choices.append(dict(token=token, **point))
             if len(choices) == 10:
                 break
-        return choices if len(choices) > 1 else []
+        # Background writes can advance the shared record with no matching window.
+        if len(seen) == 1 and seen[0] == identity(current):
+            return []
+        return choices
 
     def describe(self, task):
         paths, routes = [], []
@@ -113,8 +165,7 @@ class Navigation:
             points = []
             for key, rev in frames:
                 note = self.read(key)
-                point = self.point((key, rev), note) or {
-                    "rev": note["rev"], "location": note["location"], "next_step": note["next_step"]}
+                point = self.point((key, rev), note) or self._position(note)
                 points.append(dict(id=key, current_rev=note["rev"], **point))
             routes.append(dict(token=token, stack=ids, points=points))
             if len(routes) == 10:
