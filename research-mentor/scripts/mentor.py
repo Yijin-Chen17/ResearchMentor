@@ -168,7 +168,7 @@ def execute(args):
         result.update(id=args.key, rev=rev)
     elif cmd == "resume":
         if args.key:
-            result["note"] = book.resume(args.key)
+            result.update(book.detail(args.key))
         else:
             result.update(book.resume())
     elif cmd in ("focus", "back", "restore"):
@@ -177,7 +177,7 @@ def execute(args):
     elif cmd == "trace":
         result.update(book.trace(args.key))
     elif cmd == "history":
-        result["historical"] = book.history_at(args.key, args.rev)
+        result.update(book.detail(args.key, args.rev))
     elif cmd == "search":
         result["matches"] = book.search(args.query)
     elif cmd == "trails":

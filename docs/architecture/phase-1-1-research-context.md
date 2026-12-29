@@ -2,7 +2,7 @@
 
 [设计目录](README.md) · [Phase 1 路线图](08-roadmap.md#phase-1) · [Issue #3](https://github.com/Yijin-Chen17/ResearchMentor/issues/3) · [验收场景](07-validation.md)
 
-**1.1.1 已实现，其余八项待逐项讨论。** 本文依据 D0、D1、D9、D14、D19 细分 1.1。[第一项的四部分实现计划与验证记录](phase-1-1-1-research-focus.md)单独维护。下文其余内容为拟议职责和验收案例，沿用原有阶段和 Issue。
+**1.1.1 和 1.1.2 已实现，其余七项待逐项讨论。** 本文依据 D0、D1、D9、D14、D19 细分 1.1。[当前关注点](phase-1-1-1-research-focus.md)和[研究路线与边界](phase-1-1-2-research-routes.md)分别维护实现计划与验证记录。下文其余内容为拟议职责和验收案例，沿用原有阶段和 Issue。
 
 ## 一、导师接手一项研究时，要弄清什么
 
@@ -37,7 +37,7 @@ flowchart TD
 | 小点 | 参考实现与取舍 | ResearchMentor 拟议行为 |
 |---|---|---|
 | [**1.1.1 研究方向、目标与当前关注点识别**](phase-1-1-1-research-focus.md) | [ARIS 的背景与范围][aris-template]、[原目标检查][aris-anchor]、[PaperSpine 的任务恢复][ps-resume]等。分项依据见实现计划。 | 识别研究对象与关注内容、目的与目标、主线与本轮关注，判断何时需要澄清。允许只有方向、具体目标或局部材料。识别本身不触发找 Idea 或立项。 |
-| **1.1.2 识别研究路线与边界** | [Supervisor-Skills · idea-evaluator][sup-route] 与[跨学科框架选择][sup-mixed]按实际方法和主要贡献辨认研究范式。[ARIS · Research Brief][aris-template] 提取背景、已尝试方法、约束及明确排除项。 | 识别研究对象、要解释的现象、预期贡献、限制和非目标。区分复现、方法改进、理论、评测、综述等。混合研究可保留多条路线，不因所属院系或文件后缀强制分类。 |
+| [**1.1.2 识别研究路线与边界**](phase-1-1-2-research-routes.md) | [Supervisor-Skills · idea-evaluator][sup-route] 与[跨学科框架选择][sup-mixed]按实际方法和主要贡献辨认研究范式。[ARIS · Research Brief][aris-template] 提取背景、已尝试方法、约束及明确排除项。 | 逐问核预期贡献、限制、非目标与取证要求。混合研究可保留多条路线，不因所属院系或文件后缀强制分类。 |
 | **1.1.3 找回原问题与事前判据** | [ARIS · research-refine 的 Problem Anchor][aris-anchor] 提取核心困难、非目标与成功条件。[research-pipeline 的阶段判断][aris-prediction] 对照原预测和实际结果。 | 分开记录原问题、假设、预测、比较对象、成功与停止条件、制定时间。目标变化时保留旧版本。缺少事前判据就标未知，不从最漂亮的结果反推。综述可用原问题与纳排标准，证明可用命题和前提。 |
 
 ### 研究过程
@@ -62,7 +62,7 @@ flowchart TD
 
 | 改动范围 | 可复用的实现 | 拟议改动 |
 |---|---|---|
-| 入口与带教 · 1.1.1–1.1.3 | [导师入口](../../research-mentor/SKILL.md)、[研究契约摘要](../../research-mentor/scripts/portfolio.py#L112-L149) | [当前关注点](../../research-mentor/references/research-context.md)已接入。路线辨认、事前判据另按对应小点讨论。 |
+| 入口与带教 · 1.1.1–1.1.3 | [导师入口](../../research-mentor/SKILL.md)、[研究契约摘要](../../research-mentor/scripts/portfolio.py#L112-L149) | [当前关注点](../../research-mentor/references/research-context.md)和[路线与取证要求](../../research-mentor/references/research-routes.md)已接入。事前判据由 1.1.3 另行处理。 |
 | 工作与决定 · 1.1.4–1.1.6 | [任务恢复](../../research-mentor/scripts/memory.py#L384-L461)、[计划与实际尝试](../../research-mentor/scripts/checkpoint.py#L30-L52)、[任务交接](../../research-mentor/references/handoffs.md) | 优先组合现有记录与真实原件。普通接手无需先建卡。记录缺失时按材料恢复能证实的部分。保留来源、冲突和需核实项。 |
 | 依据与变化 · 1.1.7–1.1.9 | [证据追踪](../../research-mentor/scripts/connections.py#L38-L62)、[窗口路径](../../research-mentor/scripts/navigation.py)、[影响提醒](../../research-mentor/scripts/impact.py#L51)、[核验范围](../../research-mentor/scripts/checkpoint.py#L80-L99) | 复用已有依赖和版本关系。摘要只作定位线索，核实具体原件后再描述状态。若现有输出确实缺少可重复计算的事实，再单独提出最小只读脚本改动。 |
 
@@ -86,7 +86,7 @@ flowchart TD
 
 ## 五、逐项实施和验收
 
-1.1.1 的基线、分项判据和测试见[实现记录](phase-1-1-1-research-focus.md)。其余小点按下表逐例展开。顺序只约束开发，真实研究允许任意切入。
+已有的基线、分项判据和测试见 [1.1.1](phase-1-1-1-research-focus.md) 和 [1.1.2](phase-1-1-2-research-routes.md) 的实现记录。其余小点按下表逐例展开。顺序只约束开发，真实研究允许任意切入。
 
 | 编号 | 验收时改变一个条件 | 合格表现 |
 |---|---|---|

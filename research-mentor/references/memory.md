@@ -65,3 +65,29 @@ M save W --rev 0 --question '讨论重排增益' --finding '两组候选数不�
 ```
 
 targets 只为定位，不消耗预算或绑定证据。带它的卡片改动定位字段（例如方案、组别或图的用途）时核用途再提交原始 intent 或修正版。若不再适用，只删失效部分并保留其他意图。待办与状态可正常更新。恢复时按[主线提示](portfolio.md)核实际关联，不将旧目标写成新决定。
+
+### 按研究问题接续
+
+当同一任务有多条[研究路线](research-routes.md)，或需要保留某项贡献对应的取证条件时，可随实际进展补 `intent.inquiries`。依据仍来自同一 origin 和 at。只记能追溯到本人或本项目原件的内容，缺失就省略。导师的临时判断留在本轮，不能写成学生原意。无须为了识别而建任务。
+
+- 每问用稳定短名做键，question 写要回答的问题。其他项可选。route 取指南中的英文名，未知可留空不传。role 可标 primary 主项、supporting 支撑或 parallel 并列。不同路线分别列出，未定主次就不填。contribution 记预期贡献，rival 记原先提出的另一解释，required 记已说明的必要证据。boundary 记该问的限制，不能用它放宽共同 scope 或覆盖 non_goals。
+- sources 按已定位的本项目科研记录 ID 填 rev 和 at。原材料在同一任务内就按原有 files、location 和正文位置查，不要自引。没有指针也可以从用户给出的原件继续。引用只供定位，不会创建科学依据、取得访问权或自动打开材料。支撑正式判断的原件仍按原规则绑定 files 或 depends。学习和私人复盘材料不能用于此处。
+- 只改待办可省略 intent。问题或卡片定位字段改变后需核对并重交完整意图。多问共用原件时分别核关联，修一问保留其余。换分支只自动继承 scope，不继承路线或贡献。先看 return_point 的 changed_focus，再核共享最新版。options 中多任务摘要会省去具体贡献和来源，按 ID 读全。
+
+下例假设已有后台材料 F 第 1 版，方案明确列出两问。尚无资料的第二问不预填证据。
+
+```sh
+M save T --rev 0 --question '访谈中有哪些变化' --finding '只有两组节选，模型和年份同时变化' --next '核 F 表的两个测试集' --intent '{"origin":"material","at":"本项目方案 v1 §2","scope":{"对象":"单校公开访谈节选"},"non_goals":"不推广到全体教师","inquiries":{"算法":{"question":"分类器能否改进","route":"method","role":"parallel","contribution":"减少跨年漏判","required":"在同一批节选上比较","sources":{"F":{"rev":1,"at":"表 1 两组 F1"}}},"现象":{"question":"教师怎样描述压力","route":"interpretive","role":"parallel","boundary":"只谈表达方式"}}}'
+M resume T
+M history T 1
+```
+
+`M resume T` 和 `M history T 1` 在有逐问记录时附带只读的 inquiry，与 note 或 historical 并列。inquiry.context 含原出处和当时的适用条件。inquiry.inquiries 各项的 stated 是当时的问题，guidance 是按路线生成的核查提示。看 material_state 选择回查位置。
+
+| 状态 | 怎样用 |
+|---|---|
+| no_pointers | 没有另挂材料，不能断言没有证据。读获准的正文、已有卡片或本轮材料。 |
+| inspect_originals | 用 sources 中的 ID、rev、at 回原件，核是否真的回答此问。脚本没有读懂内容或验收主张。 |
+| recheck | 对照 review、changed_parents 及该问各来源的 review。用 `M history ID 版本` 核旧意图、`M resume ID` 查新材料。共享条件改变要逐问复核，单独材料变化只回查用到它的判断。 |
+
+rev 与 current_rev 不同时分开讲当时与现在。旧版的研究意图没有自动改成新版。缺少 inquiry 时仍按学生原话和已有证据工作。要核证明、基准或综述实际进度，用 `M route 专项ID`。

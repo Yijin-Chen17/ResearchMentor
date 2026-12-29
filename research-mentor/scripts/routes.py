@@ -7,6 +7,15 @@ from guidance import module, public_work
 EXTENSIONS = (theory, benchmarks, systematic)
 KINDS = {"screen": "evidence"}
 NAMES = set().union(*(extension.TITLES for extension in EXTENSIONS))
+ANCHORS = {"theory": ("target", "object", "goal", "assumptions"),
+           "systematic": ("scope", "criteria", "review_mode", "synthesis_plan", "search", "seeds"),
+           "benchmark": ("construct", "unit", "gold", "metric", "quotas", "sampling", "rubric")}
+
+
+def changed_protocol(note, old):
+    name = module(note)
+    return name in ANCHORS and module(old) == name and any(
+        note["card"]["data"][k] != old["card"]["data"][k] for k in ANCHORS[name])
 
 
 def validate(note, old, key, graph, read):
@@ -16,14 +25,8 @@ def validate(note, old, key, graph, read):
     data = note["card"]["data"]
     if not public_work(note) or (name == "screen" and note["kind"] != "evidence"):
         raise ValueError("Use research records. Screening batches are background evidence.")
-    if module(old) == name:
-        previous = old["card"]["data"]
-        anchors = {"theory": ("target", "object", "goal", "assumptions"),
-                   "systematic": ("scope", "criteria", "review_mode", "synthesis_plan", "search", "seeds"),
-                   "benchmark": ("construct", "unit", "gold", "metric", "quotas", "sampling", "rubric")}
-        if any(previous[k] != data[k] for k in anchors.get(name, ())):
-            if not note["reason"].strip() or note["reason"] == old["reason"]:
-                raise ValueError("Explain the revised target, assumptions or protocol in reason")
+    if changed_protocol(note, old) and (not note["reason"].strip() or note["reason"] == old["reason"]):
+        raise ValueError("Explain the revised target, assumptions or protocol in reason")
     if name == "theory":
         theory.validate(note, read)
     elif name == "benchmark":

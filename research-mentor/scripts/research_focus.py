@@ -3,6 +3,8 @@
 An intent describes the work. It never grants permissions, chooses a project or
 creates a scientific evidence edge. Only explicit parent revisions inherit scope.
 """
+import inquiries
+import routes
 from portfolio import bound_ideas, validate_targets
 
 TEXT = {"subject", "purpose", "goal", "non_goals", "audience"}
@@ -43,17 +45,22 @@ def validate_intent(key, note, old, patch, read):
     intent = note.get("intent")
     if old.get("intent") and old["question"] != note["question"] and "intent" not in patch:
         raise ValueError("Recheck intent when changing the question. Resupply it or clear with {}")
-    if (old.get("intent", {}).get("targets") and "intent" not in patch and "card" in patch
-            and _card_focus(old, read) != _card_focus(note, read)):
-        raise ValueError("Recheck the card's intended targets. Resupply intent or clear with {}")
     if not intent:
         return
-    if note["kind"] != "task" or intent.keys() - TEXT - {"origin", "at", "scope", "parent", "exceptions", "targets"}:
+    if "intent" not in patch and "card" in patch:
+        if "inquiries" in intent and routes.changed_protocol(note, old):
+            raise ValueError("Recheck inquiries after changing assumptions or protocol")
+        if intent.keys() & {"targets", "inquiries"} and _card_focus(old, read) != _card_focus(note, read):
+            raise ValueError("Recheck the card's targets and inquiries. Resupply intent or clear with {}")
+    extra = {"origin", "at", "scope", "parent", "exceptions", "targets", "inquiries"}
+    if note["kind"] != "task" or intent.keys() - TEXT - extra:
         raise ValueError("Use supported intent fields on a research task only")
     if intent.get("origin") not in ("researcher", "material") or not _text(intent.get("at")):
         raise ValueError("Attribute the stated intent to researcher or material with a location (at)")
     if any(not _text(intent[k]) for k in TEXT & intent.keys()):
         raise ValueError("Use nonempty text for known intent fields and omit unknowns")
+    if "inquiries" in intent:
+        inquiries.validate(key, intent["inquiries"], read)
     if "targets" in intent:
         if "purpose" not in intent:
             raise ValueError("Describe what this work is for when specifying targets")
@@ -63,7 +70,7 @@ def validate_intent(key, note, old, patch, read):
         if not isinstance(mapping, dict) or any(
                 not _text(k) or k.strip() != k or not _text(v) for k, v in mapping.items()):
             raise ValueError("Use named scope axes and nonempty values or approval locations")
-    if not (TEXT & intent.keys() or scope or "parent" in intent):
+    if not (TEXT & intent.keys() or scope or "parent" in intent or "inquiries" in intent):
         raise ValueError("Specify at least one intent detail or parent task")
     parents = _lineage(key, intent, read)
     inherited = _inherit(parents)
@@ -152,7 +159,12 @@ def focus_fields(note, read, *, compact=False):
         if ideas:
             fields["idea_links"] = sorted(ideas)
     if note.get("intent"):
-        fields["intent"] = resolve_intent(note, read)
+        intent = resolve_intent(note, read)
+        if compact and "inquiries" in intent:
+            rows = {name: {k: v for k, v in row.items() if k in {"question", "route", "role"}}
+                    for name, row in intent["inquiries"].items()}
+            intent = dict(intent, inquiries=rows)
+        fields["intent"] = intent
     return fields
 
 
@@ -168,7 +180,9 @@ def differences(previous, current):
             continue
         before, after = old.get(key, {}), new.get(key, {})
         changed.extend(f"intent.{k}" for k in sorted(before.keys() | after.keys())
-                       if k != "scope" and before.get(k) != after.get(k))
+                       if k not in {"scope", "inquiries"} and before.get(k) != after.get(k))
+        a, b = before.get("inquiries", {}), after.get("inquiries", {})
+        changed.extend(f"intent.inquiries.{k}" for k in sorted(a.keys() | b.keys()) if a.get(k) != b.get(k))
         a, b = before.get("scope", {}), after.get("scope", {})
         changed.extend(f"intent.scope.{k}" for k in sorted(a.keys() | b.keys()) if a.get(k) != b.get(k))
     return changed

@@ -13,12 +13,13 @@ import checkpoint
 import discovery
 import guidance
 import impact
+import inquiries
 import panel
 import portfolio
 import routes
 from connections import Connections, summary
 from navigation import LIVE, Navigation, stack_ids
-from research_focus import focus_fields, validate_intent
+from research_focus import focus_fields, resolve_intent, validate_intent
 
 
 class Conflict(Exception):
@@ -381,15 +382,28 @@ class Notebook:
             progress = guidance.Progress(db, self._index(db))
             return dict(settings=progress.prefs, **progress.coach(topic, area))
 
+    def detail(self, key, rev=None):
+        """Keep derived research guidance separate from the original record."""
+        def view(target, read, check):
+            note = read(target, rev)
+            if rev is None:
+                if note["kind"] == "task" or guidance.module(note) in {"run", "analysis"}:
+                    note = dict(note, focus_fields=focus_fields(note, read))
+                result = dict(note=dict(note, review=check(note)))
+            else:
+                result = dict(historical=note)
+            if note.get("intent", {}).get("inquiries"):
+                intent = note["focus_fields"]["intent"] if rev is None else resolve_intent(note, read)
+                result["inquiry"] = inquiries.inspect(note, intent, read, check)
+            return result
+        return self.evidence_view(view, key)
+
     def resume(self, key=None):
         """All reads in this view observe a single SQLite snapshot."""
+        if key:
+            return self.detail(key)["note"]
         with self.transaction() as db:
             nav = self._navigation(db)
-            if key:
-                note = nav.read(key)
-                if note["kind"] == "task" or guidance.module(note) in {"run", "analysis"}:
-                    note = dict(note, focus_fields=focus_fields(note, nav.read))
-                return dict(note, review=self._check(db, note, {}))
             graph = self._index(db)
             progress = guidance.Progress(db, graph)
             stack = nav.current()
