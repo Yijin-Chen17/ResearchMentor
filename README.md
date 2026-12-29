@@ -2,7 +2,7 @@
 
 在一个科研项目里开启一次，之后可以在新对话里直接说「继续上次的实验」。导师把各项工作的问题、判断、依据和下一步分别记录在本地。实验、查新和写作可以并行，每个窗口保留自己的返回位置。
 
-[当前架构说明](docs/architecture/01-current.md) · [长期科研导师设计与实施计划](docs/architecture/README.md) · [科研阶段与本硕博能力对照](docs/architecture/04c-research-stage.md)（规划功能，尚未实施）
+[当前架构说明](docs/architecture/01-current.md) · [长期科研导师设计与实施计划](docs/architecture/README.md) · [八阶段开发路线图](docs/architecture/08-roadmap.md) · [科研阶段与本硕博能力对照](docs/architecture/04c-research-stage.md)（规划功能，尚未实施）
 
 ## 开始使用
 
