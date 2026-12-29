@@ -7,10 +7,10 @@
 - `M on` 从当前路径向上寻找最近的 Git 根或已初始化的课题目录。无 Git 时首次请在项目根运行。独立课题可显式 `M --root "/绝对路径" on`。首次开启在有效的项目指令中加入受管块。只读、指令覆盖或状态异常时说明影响，不擅改其他配置。
 - `M resume` 给出窗口返回栈 stack、当前问题 active、工作线概览 options 和偏好 profiles。窗口取自 CODEX_THREAD_ID 或 CODEX_SESSION_ID。若 window_bound 为 false，在本对话生成一次随机值（例如用 Python uuid4），本窗口后续统一用 `M --window <该值> …`。新窗口不要复用。各窗口读取同一组问题。
 - active_source 给出定位依据。window 是本窗口的有效停点，only_task 是仅有一个开放或等待任务，multiple_tasks 是无窗口定位且有多项可接，none 是暂无可接任务。后两种 active 为空。前两种也要核本轮指代，不能从任务数推断主线。
-- active 的 focus_fields 提取原卡中的范围或目标线索。运行的 bound_plan 只来自绑定版本和对应组。普通任务可以为空。按[研究方向、目标与当前关注点](research-context.md)辨认用途，需要原文时读完整记录。
+- active 和多任务待选项的 focus_fields 提取范围或目标线索。运行的 bound_plan 只来自绑定版本和对应组，分析卡的 run_purposes 按每次运行回查。普通任务可以为空。按[研究方向、目标与当前关注点](research-context.md)辨认用途，需要原文时读完整记录。
 - recorded_running 列出最近一次被记为运行中的尝试，含方案、组别、产物和记录时间。它不是实时监控。询问实验进展时先查原任务与日志，核实后再更新 run。其他工作期间不要仅因它存在就切换任务或重启进程。
 - `M focus ID` 进入 open 或 waiting 任务。`M back` 回上一层，跳过已关闭或搁置的任务。保存当前任务只刷新当前层。A → B → A 保留两处 A 的版本。结束临时任务用 `M save ID --rev N --state closed --next '重启条件…'`，再 resume 确认已露出的上一项。stack 是保存路径，active 排除 closed 和 parked，待复核不等于重启。恢复停放的任务先核对后按最新版本改为 open。
-- `M resume ID` 查看完整共享记录，不会移动焦点。默认 resume、focus、back、restore 若给出 return_point，先核它当时的 question、focus_fields，再结合 location 和 next_step 找回原处。basis_changed 为 true 时先比较旧版和最新版的依据。为 false 也要核对 review 和文件。不要把旧位置、旧状态或旧结论整体写回。跨窗口同一任务的共享进度只有一份，独立分支另建任务。
+- `M resume ID` 查看完整共享记录，不会移动焦点。默认 resume、focus、back、restore 若给出 return_point，先核它当时的 question、focus_fields，再结合 location 和 next_step 找回原处。changed_focus 列出与共享版不同的定位字段，出现差异不能直接认定改题。basis_changed 为 true 时先比较旧版和最新版的依据。为 false 也要核对 review 和文件。不要把旧位置、旧状态或旧结论整体写回。跨窗口同一任务的共享进度只有一份，独立分支另建任务。
 - `M trails` 给出最近十条不同的有效 routes，`M trails ID` 限定包含某任务的路径。每条列出历史位置 points 和 token，不暴露窗口标识。按用户指定的文件、问题、练习或中断顺序选择。需要区分才能继续时简短询问。新窗口用 `M restore TOKEN` 将路径接到本窗口已有路径之后，不改来源窗口。若 token 已失效重新查 trails，不凭序号猜。只想接某个任务当前进度可直接 focus。单任务也要留意 resume 的 return_choices，按位置、待办、问题、卡片类型与范围线索区分，最多十项。仅有一个与共享版不同的旧停点也会列出。没有历史书签的旧库只能提供可见版本。
 - `M trace ID` 显示 records、证据来源 upstream、下游 downstream 和导航关系 related。边上 bound_rev 是当时引用的版本，current_rev 是现版本，basis_changed 区分依据变化与进度变化。文件变化见 records 中的 review。resume 的 context 只列最多八项直接相邻记录，完整范围用 trace。不要把关联当作事实支持。
 - `M search` 列所有 ID，包含 closed。加关键词检索当前记录。按版本查看当时的决定用 `M history ID 1`。当用户问为什么改变判断，比较变更前后版本与理由。
@@ -34,4 +34,20 @@
 ```sh
 M save D1 --rev 0 --kind decision --question '能否主张重排有效' --finding '暂缓归因' --reason '导师建议，候选预算不一致' --next '等配对结果' --depends '{"E1":1}'
 M save intro --rev 0 --question '引言如何表述贡献' --finding '仅描述系统差异' --next '改第二段的第二句' --location 'paper/intro.tex' --depends '{"D1":1}'
+```
+
+## 保存任务意图
+
+只在已开启、允许记录、有实质进展且下个窗口需要时，随任务 `M save` 的 `--intent` 或 `M card` 顶层 intent 保存最少内容。用户不必填表。无须先建主任务。短暂查看、单次问答、仅本轮例外与未确认推断不写。无明确出处的字段省略。
+
+- origin 用 researcher（本人明确表述）或 material（材料记载），at 标出决定位置或材料版本与小节。只把同一出处能支持的内容放在一起。材料表述保留原归属。来源文件或方案版本被替换时重读对应位置，未确认新版本仍适用前不把旧意图当成新版表述。可选 subject 是研究对象，purpose 是研究目的，goal 是具体目标，non_goals 是非目标，audience 是读者，scope 按维度给出非空文字条件。不能把隐私授权、预算委托或推断存为范围。
+- 有明确父任务才传 parent 的 id 和 rev。先读父任务的有效 scope，沿用相同维度名。不传的维度继承，新增的只在本分支适用。覆盖已有条件必须在 exceptions 对应维度注明本人批准的出处。脚本只能核字段与绑定，须回原话核实授权和同义维度。没有批准时先保留原条件，不能通过改字段名扩大范围。
+- 保存后用 `M resume ID` 查本地声明 intent 和解析后的 focus_fields.intent。后者的 scope 含继承条件，lineage 由近及远列父版本和非目标，review_rev 提醒上层已有不同表述。仅 scope 自动继承。引用原问题用 `M history ID N`。父任务变更时不要直接用新条件覆盖旧工作。
+- 普通更新省略 intent 会沿用原值。提供时整体替换，以原始 intent 为底，保留仍适用的限制，不把解析结果整份写回。带有 intent 的任务修改 question 时必须复查后重新提供，或用 `{}` 清除。不要为清空来绕过复查。科学目标、实际判据或原件变化还要按原有任务和研究卡规则更新。意图摘要本身不改变科学依据版本，也不能充当证据依赖、改题决定或授权。
+
+示例中已有综述和引言两个任务，分别保存真实进展。引言单独获准引用早期资料。按实际记录替换版本与出处。
+
+```sh
+M save S --rev 2 --next '核第二批题录' --intent '{"origin":"material","at":"综述协议 v1 §2","subject":"教师使用 AI","scope":{"年份":"2020 年后","对象":"教师访谈"}}'
+M save W --rev 1 --next '核导论第二段出处' --intent '{"origin":"researcher","at":"组会纪要 §3","parent":{"id":"S","rev":3},"scope":{"年份":"2015 年起"},"exceptions":{"年份":"纪要 §3 本人仅同意导论补历史背景"}}'
 ```

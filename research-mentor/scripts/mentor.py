@@ -95,6 +95,8 @@ def parser():
     save.add_argument("--files", type=json.loads, help="JSON object of file:sha256")
     save.add_argument("--related", type=json.loads, help="JSON list of navigational links, not evidence")
     save.add_argument("--depends", type=json.loads, help="JSON object of id:revision")
+    save.add_argument("--intent", type=json.loads, default=argparse.SUPPRESS,
+                      help="Optional sourced task intent as JSON. Replace in full, {} to clear")
     save.add_argument("--background", action="store_true")
     return cli
 
@@ -148,7 +150,7 @@ def execute(args):
     elif cmd == "card":
         payload = json.load(sys.stdin)
         required = {"question", "finding", "next_step", "data"}
-        allowed = required | {"location", "reason", "kind", "state", "depends", "files", "related"}
+        allowed = required | {"location", "reason", "kind", "state", "depends", "files", "related", "intent"}
         if not isinstance(payload, dict) or not required <= payload.keys() <= allowed:
             raise ValueError("Check JSON keys with schema " + args.module)
         payload["card"] = {"type": args.module, "data": payload.pop("data")}
@@ -158,6 +160,8 @@ def execute(args):
         fields = ("question", "finding", "reason", "next_step", "location", "state",
                   "kind", "files", "depends", "related")
         patch = {field: getattr(args, field) for field in fields if getattr(args, field) is not None}
+        if hasattr(args, "intent"):
+            patch["intent"] = args.intent
         rev = book.save(args.key, args.rev, background=args.background, **patch)
         result.update(id=args.key, rev=rev)
     elif cmd == "resume":

@@ -1,5 +1,5 @@
 """Project decisions are versioned separately from conversation focus."""
-from guidance import module
+from guidance import module, public_work
 
 KINDS = {"contract": "decision", "signal": "evidence"}
 TITLES = {"contract": "研究契约与候选池", "signal": "证据影响复核"}
@@ -71,6 +71,22 @@ def validate(note, old, read):
         if changed_idea or any(data[f] != prior[f] for f in ("primary", "problem", "comparator", "criterion", "cap", "seen")):
             if prior["change"].strip() == data["change"].strip():
                 raise ValueError("Record why the target, exposure or budget changed")
+
+
+def bound_ideas(task, read):
+    """Follow the actual versions the task used. A contract lists alternatives."""
+    found, visited, stack = set(), set(), [task]
+    while stack:
+        node = stack.pop()
+        key = (node["id"], node["rev"])
+        if key in visited or not public_work(node):
+            continue
+        visited.add(key)
+        if module(node) == "idea":
+            found.add(node["id"])
+        elif module(node) != "contract":
+            stack.extend(read(parent, rev) for parent, rev in node["depends"].items())
+    return found
 
 
 def overview(note, read):

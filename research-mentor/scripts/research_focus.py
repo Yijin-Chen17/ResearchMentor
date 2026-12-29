@@ -1,0 +1,158 @@
+"""Versioned task intentions and read-only clues for resolving a research request.
+
+An intent describes the work. It never grants permissions, chooses a project or
+creates a scientific evidence edge. Only explicit parent revisions inherit scope.
+"""
+from portfolio import bound_ideas
+
+TEXT = {"subject", "purpose", "goal", "non_goals", "audience"}
+
+
+def _text(value):
+    return isinstance(value, str) and value.strip() not in {"", "?", "-"}
+
+
+def _lineage(key, intent, read):
+    """Return nearest parent first, following saved revisions even across edits."""
+    seen = {key}
+    parents = []
+    while "parent" in intent:
+        link = intent["parent"]
+        if (not isinstance(link, dict) or link.keys() != {"id", "rev"}
+                or not _text(link["id"]) or type(link["rev"]) is not int or link["rev"] < 1):
+            raise ValueError("Specify a parent task id and positive revision")
+        if link["id"] in seen:
+            raise ValueError("Circular research scope")
+        seen.add(link["id"])
+        parent = read(link["id"], link["rev"])
+        if parent["kind"] != "task" or not parent.get("intent"):
+            raise ValueError("Only a task with recorded intent can supply scope")
+        parents.append(parent)
+        intent = parent["intent"]
+    return parents
+
+
+def _inherit(parents):
+    scope = {}
+    for parent in reversed(parents):
+        scope.update(parent["intent"].get("scope", {}))
+    return scope
+
+
+def validate_intent(key, note, old, patch, read):
+    intent = note.get("intent")
+    if old.get("intent") and old["question"] != note["question"] and "intent" not in patch:
+        raise ValueError("Recheck intent when changing the question. Resupply it or clear with {}")
+    if not intent:
+        return
+    if note["kind"] != "task" or intent.keys() - TEXT - {"origin", "at", "scope", "parent", "exceptions"}:
+        raise ValueError("Use supported intent fields on a research task only")
+    if intent.get("origin") not in ("researcher", "material") or not _text(intent.get("at")):
+        raise ValueError("Attribute the stated intent to researcher or material with a location (at)")
+    if any(not _text(intent[k]) for k in TEXT & intent.keys()):
+        raise ValueError("Use nonempty text for known intent fields and omit unknowns")
+    scope, exceptions = intent.get("scope", {}), intent.get("exceptions", {})
+    for mapping in (scope, exceptions):
+        if not isinstance(mapping, dict) or any(
+                not _text(k) or k.strip() != k or not _text(v) for k, v in mapping.items()):
+            raise ValueError("Use named scope axes and nonempty values or approval locations")
+    if not (TEXT & intent.keys() or scope or "parent" in intent):
+        raise ValueError("Specify at least one intent detail or parent task")
+    parents = _lineage(key, intent, read)
+    inherited = _inherit(parents)
+    changed = {k for k in scope.keys() & inherited.keys() if scope[k] != inherited[k]}
+    if changed != exceptions.keys():
+        raise ValueError("Cite researcher approval in exceptions exactly for changed inherited axes")
+
+
+def resolve_intent(note, read):
+    """Preserve the bound scope. Never silently adopt a parent's new conditions."""
+    intent = note["intent"]
+    parents = _lineage(note["id"], intent, read)
+    if not parents:
+        return intent
+    chain = []
+    for parent in parents:
+        latest = read(parent["id"])
+        entry = dict(id=parent["id"], rev=parent["rev"], question=parent["question"])
+        if "non_goals" in parent["intent"]:
+            entry["non_goals"] = parent["intent"]["non_goals"]
+        if (parent["question"], parent["intent"]) != (latest["question"], latest.get("intent")):
+            entry["review_rev"] = latest["rev"]
+        chain.append(entry)
+    return dict(intent, scope={**_inherit(parents), **intent.get("scope", {})}, lineage=chain)
+
+
+# Keep the card's own terms. A hypothesis or a figure's purpose is not a user decision.
+FOCUS_FIELDS = {
+    "survey": ("scope",), "reading": ("title", "source", "version"),
+    "idea": ("hypothesis",), "overlap": ("scope",),
+    "plan": ("hypothesis", "unit", "split", "metric", "controls", "criterion", "arms"),
+    "analysis": ("contrast", "metric", "test_role"),
+    "diagnosis": ("symptom",), "improvement": ("bottleneck", "guardrail"),
+    "claim": ("statement",), "paper": ("problem", "boundary", "reader"), "figure": ("purpose",),
+    "review": ("scope",), "revision": ("review_id", "round"),
+    "theory": ("object", "target", "goal"), "benchmark": ("construct", "unit"),
+    "systematic": ("scope",), "synthesis": ("protocol", "grouping"),
+}
+
+
+def _run_purpose(run, read):
+    data = run["card"]["data"]
+    key = data["plan"]
+    fields = dict(plan=key, arm=data["arm"])
+    if key == "?" or key not in run["depends"]:
+        return fields
+    plan = read(key, run["depends"][key])
+    detail = plan["card"]["data"]
+    for arm in detail["arms"]:
+        if arm["arm"] == data["arm"]:
+            fields["bound_plan"] = dict(id=key, rev=plan["rev"], question=plan["question"],
+                                        hypothesis=detail["hypothesis"],
+                                        change=arm["change"], purpose=arm["purpose"])
+            break
+    return fields
+
+
+def focus_fields(note, read, *, compact=False):
+    card = note.get("card", {})
+    module, data = card.get("type"), card.get("data", {})
+    fields = {k: data[k] for k in FOCUS_FIELDS.get(module, ()) if k in data}
+    if module == "run":
+        fields.update(_run_purpose(note, read))
+    elif module == "analysis" and not compact:
+        # A comparison may combine runs of different plans. Use both bound edges.
+        runs = []
+        for row in data["runs"]:
+            key = row["run"]
+            rev = note["depends"][key]
+            runs.append(dict(run=key, rev=rev, role=row["role"], **_run_purpose(read(key, rev), read)))
+        fields["run_purposes"] = runs
+    if compact:
+        # Do not expand every arm and evidence chain on a multi-task landing.
+        fields.pop("arms", None)
+    elif note["kind"] == "task":
+        ideas = bound_ideas(note, read)
+        if ideas:
+            fields["idea_links"] = sorted(ideas)
+    if note.get("intent"):
+        fields["intent"] = resolve_intent(note, read)
+    return fields
+
+
+def differences(previous, current):
+    """Only report what differs. Deciding whether it matters is up to the mentor."""
+    changed = [k for k in ("question", "module", "location", "next_step") if previous[k] != current[k]]
+    old, new = previous["focus_fields"], current["focus_fields"]
+    for key in sorted(old.keys() | new.keys()):
+        if old.get(key) == new.get(key):
+            continue
+        if key != "intent":
+            changed.append(key)
+            continue
+        before, after = old.get(key, {}), new.get(key, {})
+        changed.extend(f"intent.{k}" for k in sorted(before.keys() | after.keys())
+                       if k != "scope" and before.get(k) != after.get(k))
+        a, b = before.get("scope", {}), after.get("scope", {})
+        changed.extend(f"intent.scope.{k}" for k in sorted(a.keys() | b.keys()) if a.get(k) != b.get(k))
+    return changed

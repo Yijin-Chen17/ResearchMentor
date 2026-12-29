@@ -18,6 +18,7 @@ import portfolio
 import routes
 from connections import Connections, summary
 from navigation import LIVE, Navigation, stack_ids
+from research_focus import focus_fields, validate_intent
 
 
 class Conflict(Exception):
@@ -146,7 +147,8 @@ class Notebook:
             else:
                 frames = nav.enter(target)
             note = nav.read(frames[-1][0])
-            return dict(stack=stack_ids(frames), note=dict(note, review=self._check(db, note, {})),
+            return dict(stack=stack_ids(frames), note=dict(note, review=self._check(db, note, {}),
+                                                         focus_fields=focus_fields(note, nav.read)),
                         return_point=nav.point(frames[-1], note))
 
     def trails(self, task=None):
@@ -167,6 +169,8 @@ class Notebook:
                 patch.setdefault("kind", cards.DEFAULT_KINDS[patch["card"]["type"]])
             note = dict(question="", finding="", next_step="", state="open",
                         depends={}, related=[], files={}, reason="", location="", kind="task", card={})
+            if "intent" in patch or "intent" in old:
+                note["intent"] = {}
             if not patch or patch.keys() - note.keys():
                 raise ValueError("Provide valid fields to save")
             for field, default in note.items():
@@ -182,6 +186,10 @@ class Notebook:
                 raise ValueError("Invalid kind")
             if current and old["kind"] != note["kind"]:
                 raise ValueError("Keep the original record type or use a distinct ID")
+            if "intent" in note:
+                validate_intent(key, note, old, patch, self._navigation(db).read)
+                if not note["intent"]:
+                    del note["intent"]
             if any(type(v) is not int or v < 1 for v in note["depends"].values()):
                 raise ValueError("Dependencies require positive revisions")
             if key in note["depends"]:
@@ -375,12 +383,14 @@ class Notebook:
     def resume(self, key=None):
         """All reads in this view observe a single SQLite snapshot."""
         with self.transaction() as db:
+            nav = self._navigation(db)
             if key:
-                note = self._read(db, key)
+                note = nav.read(key)
+                if note["kind"] == "task" or guidance.module(note) in {"run", "analysis"}:
+                    note = dict(note, focus_fields=focus_fields(note, nav.read))
                 return dict(note, review=self._check(db, note, {}))
             graph = self._index(db)
             progress = guidance.Progress(db, graph)
-            nav = self._navigation(db)
             stack = nav.current()
             live = nav.live(stack)
             options, profiles, running, exercises = [], [], [], []
@@ -412,10 +422,14 @@ class Notebook:
                 selected, source = ids[0], "only_task"
             else:
                 selected, source = None, "multiple_tasks" if ids else "none"
+                if ids:
+                    for option in options:
+                        if option["kind"] == "task" and option["state"] in LIVE:
+                            option["focus_fields"] = focus_fields(graph.notes[option["id"]], nav.read, compact=True)
             active, point, nearby = None, None, {}
             if selected:
                 note = graph.notes[selected]
-                active = dict(note, review=graph.check(note), focus_fields=nav.focus_fields(note))
+                active = dict(note, review=graph.check(note), focus_fields=focus_fields(note, nav.read))
                 active["module"] = active.pop("card", {}).get("type")
                 if live:
                     point = nav.point(live[-1], note)
@@ -426,16 +440,15 @@ class Notebook:
             signals = [{field: skill[field] for field in ("topic", "mode", "repeated")}
                        for skill in coaching["skills"][:6]]
             contracts = []
-            linked = {selected} if selected else set()
-            if selected and any(guidance.module(n) == "contract" for n in graph.notes.values()):
-                linked.update(edge["parent"] for edge in graph.trace(selected)["upstream"])
+            linked = set(active["focus_fields"].get("idea_links", ())) if active else set()
             for n in graph.notes.values():
                 if guidance.module(n) == "contract" and n["state"] in LIVE:
                     anchor = portfolio.overview(n, nav.read)
                     candidates = {row["idea"] for row in n["card"]["data"]["candidates"]}
                     branches = sorted(candidates & linked)
                     contracts.append(dict(anchor, review=graph.check(n), task_ideas=branches,
-                                          off_primary=bool(branches and anchor["primary"] not in branches)))
+                                          off_primary=bool(branches and anchor["authority"] != "advice"
+                                                           and anchor["primary"] not in branches)))
             alerts = impact.scan(graph)["alerts"]
             alerts.sort(key=lambda a: selected not in a["affected"])
             reminders = [{k: a[k] for k in ("source", "target", "reason")} for a in alerts[:8]]
