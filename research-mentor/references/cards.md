@@ -75,9 +75,14 @@ JSON
 
 先读原任务及现有 exercises，避免重复出题。同一任务的其他窗口仍可修改 next_step。以下假定 I 是已存在的第 2 版 task。
 
+练习和观察各自支持可选字段，用 `M schema exercise --extended` 与 `M schema learning --extended` 查看。仅填能核实的字段，其余省略。改卡要在原 data 上修订，保留仍适用的字段。
+
+- area 用项目里一致的方向名称。material_key 用稳定来源、位置和判断动作，如 `digits-grouping/unit`。同一份原数据换文件名、图表或窗口仍用同一标识。另一个来源的同名表用不同标识。没有足够依据不补造；原来用材料名识别时，先核实再统一补键。
+- answer_shown 记关键答案的展示情况。明确未给解法用 unshown，已给用 shown，不明用 unknown 或省略。另一个窗口交付了同一道题的解法时，核原题与原件，只在允许记录时按最新 rev 更新该题。不能据此记学生答对或答错。纠正误标要写明新的 reason。不要将答案放进 question。需要在不同材料继续时另建题。
+
 ```sh
 M card exercise E1 --rev 0 <<'JSON'
-{"question":"每张底图生成四个视图，怎样重抽？","finding":"已示范按行对齐，等学生判断","next_step":"提示先看哪几行来自同一张图","depends":{"I":2},"data":{"task":"I","topic":"配对单位","material":"方案第3段","criterion":"说明重抽时保留哪些观测"}}
+{"question":"每张底图生成四个视图，怎样重抽？","finding":"已示范按行对齐，等学生判断","next_step":"提示先看哪几行来自同一张图","depends":{"I":2},"data":{"task":"I","topic":"配对单位","area":"图像识别","material":"方案第3段","material_key":"digits-grouping/unit","answer_shown":"unshown","criterion":"说明重抽时保留哪些观测"}}
 JSON
 ```
 
@@ -85,13 +90,17 @@ JSON
 
 ### 记录已经发生的尝试
 
-示例只在学生确实做过此练习时使用，按实际场景换内容。
+示例只在学生确实做过上题时使用。以 related 关联原任务供导航，教学出处与真正决定答案的材料分开记录。
+
+- exercise_ref 用当时的练习 ID@版本。主题、方向和材料标识与题目对应。没有标识时核对相同材料名。真实研究中的自发尝试无需建题，不能为避开已展示的答案而省略关联。不要用 depends 绑定练习。真正需要复核的论文、数据照常绑定版本或文件指纹。
+- help_given 用 unaided、prompted、worked_step、solution 或 unknown 表示无帮助、提示、关键示范、已给解法或尚不清楚。关联练习的独立发现要核当时和最新的展示状态。只有确切依据表明学生先独立完成、后来才看到解法，才能用 prior_attempt 并在 reason 标明依据。不能只凭写入先后猜测。拿不准先反馈答案，不增加独立记录。提示后自己完成可记 guided，逐字复述不记表现。
+- implication 简记下一次可略讲或要补的一处与适用条件。换题仍要核证据。同一次判断被导师误记时改原 ID，新的实际尝试用新 ID 并沿用相同材料标识。旧记录可在需要时用 history 回查。练习是否关闭另行处理。
 
 ```sh
 M card learning L1 --rev 0 <<'JSON'
-{"question":"怎样表述变化幅度","finding":"混用了相对变化和百分点","next_step":"换一份表验证","data":{"topic":"指标单位","material":"表2的命中变化","performance":"miss","observed":"学生把50%到60%写成增长10%","slip":"相对变化与百分点混用","practice":"换起点，分别写两种变化"}}
+{"question":"如何保留观测之间的关联","finding":"提示后能选对单位","next_step":"核缺失视图","related":["I"],"data":{"topic":"配对单位","area":"图像识别","material":"方案第3段","material_key":"digits-grouping/unit","exercise_ref":"E1@1","help_given":"prompted","performance":"guided","observed":"提示同源后，学生提出按底图保留一组视图","slip":"-","practice":"换成视图数不等的样本","implication":"可略过行对齐，仍要确认是否知道按谁等权"}}
 JSON
-M coach '指标单位'
+M coach '配对单位' --area '图像识别'
 ```
 
 若需把任务 W 与已有方向 D1、目标 G1 关联，先读 W，保留原有关联并使用 JSON 数组，例如 `M save W --rev 1 --related '["D1","G1"]'`。复盘或汇报期间更新其他任务时加 `--background`。

@@ -1,6 +1,6 @@
 # ResearchMentor 本地参考库
 
-2026-12-28 收录 12 个公开仓库，按 GitHub 的「作者/仓库」路径存放。每个目录是独立的 Git 浅克隆，保留下载时默认分支的工作文件、最近一次提交和远端地址。具体版本见 [sources.tsv](sources.tsv)，使用计划见[自建科研方法](../architecture/06-methods.md)和[开发路线图](../architecture/08-roadmap.md)。
+收录 13 个公开仓库，按 GitHub 的「作者/仓库」路径存放。每个目录是独立的 Git 浅克隆，保留下载时默认分支的工作文件、最近一次提交和远端地址。具体版本见 [sources.tsv](sources.tsv)，使用计划见[自建科研方法](../architecture/06-methods.md)和[开发路线图](../architecture/08-roadmap.md)。
 
 **仅供开发调研。** 开发某个小功能时，核读相关原件，比较判断依据，讨论后在 ResearchMentor 内实现。运行导师无需安装或调用这些 Skill，也无需保留此目录。
 
@@ -38,6 +38,7 @@
 | [advice](shaily99/advice/README.md) | 研究经验与讲座索引，优先看 Research 章节 | [MIT](shaily99/advice/LICENSE) |
 | [ARS](Imbad0202/academic-research-skills/README.zh-CN.md) | 对照原版学术工作流和审稿方法 | [CC BY-NC 4.0](Imbad0202/academic-research-skills/LICENSE) |
 | [nature-skills](Yuan1z0825/nature-skills/README.md) | 补充精读、绘图和返修细节 | [Apache 2.0](Yuan1z0825/nature-skills/LICENSE) |
+| [teach](mattpocock/skills/skills/productivity/teach/SKILL.md) | [学习观察的取舍与更正](mattpocock/skills/skills/productivity/teach/LEARNING-RECORD-FORMAT.md)、目标与资料的用途 | [MIT](mattpocock/skills/LICENSE) |
 
 ## 使用和维护
 

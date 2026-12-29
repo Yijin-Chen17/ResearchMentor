@@ -52,7 +52,9 @@ def parser():
     schema.add_argument("--extended", action="store_true", help="Include optional verification fields")
     sub.add_parser("report").add_argument("key")
     sub.add_parser("brief", help="Audience-facing meeting outline").add_argument("key")
-    sub.add_parser("coach", help="Evidence for adjusting instruction").add_argument("topic", nargs="?")
+    coach = sub.add_parser("coach", help="Evidence for adjusting instruction")
+    coach.add_argument("topic", nargs="?")
+    coach.add_argument("--area", help="Restrict coaching to one research area")
     sub.add_parser("board", help="Work since the previous retrospective").add_argument(
         "--since", type=date.fromisoformat, metavar="YYYY-MM-DD")
     settings = sub.add_parser("settings", help="Project-specific coaching and retrospective interval")
@@ -134,7 +136,7 @@ def execute(args):
     elif cmd == "matrix":
         result.update(book.evidence_view(audit.matrix, args.keys))
     elif cmd == "coach":
-        result.update(book.coach(args.topic))
+        result.update(book.coach(args.topic, args.area))
     elif cmd == "settings":
         result["settings"] = book.configure(args.rev, args.learning, args.review_days)
     elif cmd == "board":

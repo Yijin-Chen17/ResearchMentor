@@ -222,7 +222,7 @@ class Notebook:
             if guidance.module(note) in portfolio.KINDS:
                 portfolio.validate(note, old, lambda key, rev: self._read(db, key, rev))
             if guidance.module(note) in guidance.KINDS:
-                guidance.validate(note, lambda key, rev: self._read(db, key, rev))
+                guidance.validate(note, self._navigation(db).read, old, lambda: self._index(db).notes.values())
                 if guidance.module(note) == "milestone" and note["state"] == "closed" and flags:
                     raise ValueError("Review changed evidence before closing this milestone")
             if note["card"].get("type") == "revision" and note["state"] == "closed":
@@ -376,10 +376,10 @@ class Notebook:
         with self.transaction() as db:
             return guidance.Progress(db, self._index(db)).board(db, since)
 
-    def coach(self, topic=None):
+    def coach(self, topic=None, area=None):
         with self.transaction() as db:
             progress = guidance.Progress(db, self._index(db))
-            return dict(settings=progress.prefs, **progress.coach(topic))
+            return dict(settings=progress.prefs, **progress.coach(topic, area))
 
     def resume(self, key=None):
         """All reads in this view observe a single SQLite snapshot."""
@@ -403,6 +403,7 @@ class Notebook:
                             and progress.prefs["learning"] == "on"):
                         data = card["data"]
                         exercises.append(dict(id=note["id"], rev=note["rev"], task=data["task"],
+                                              area=data.get("area"), answer_shown=data.get("answer_shown", "unknown"),
                                               topic=data["topic"], review=flags,
                                               question=None if flags else note["question"]))
                     continue
@@ -438,8 +439,7 @@ class Notebook:
                 if not live:
                     nearby["return_choices"] = nav.choices(note)
             coaching = progress.coach()
-            signals = [{field: skill[field] for field in ("topic", "mode", "repeated")}
-                       for skill in coaching["skills"][:6]]
+            signals = guidance.coaching_signals(coaching["skills"], graph.notes, selected)
             bookmarks = [point] if point else nearby.get("return_choices", [])
             contracts = [portfolio.task_context(n, nav.read, graph.check(n), active, bookmarks)
                          for n in graph.notes.values()

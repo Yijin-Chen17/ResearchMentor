@@ -25,6 +25,12 @@ FIELDS = {
                   "authority": "决定来源", "checkpoint": "复查日 YYYY-MM-DD 或 -",
                   "stop_rule": "停止或重启条件"},
 }
+CONTEXT = {"area": "研究方向", "material_key": "同一材料和判断机会的稳定标识"}
+OPTIONAL = {
+    "exercise": {**CONTEXT, "answer_shown": "关键解法是否已展示"},
+    "learning": {**CONTEXT, "exercise_ref": "练习 ID@当时版本", "help_given": "实际帮助",
+                 "implication": "下次可以少讲或仍要核对的内容及适用条件"},
+}
 TABLES = {
     "learning": {}, "exercise": {}, "milestone": {}, "reflection": {},
     "meeting": {"segments": {"seconds": "秒数", "message": "本页主张", "visual": "展示材料与定位",
@@ -34,9 +40,14 @@ TABLES = {
                                    "switch_if": "什么结果改变选择"}},
 }
 CODES = {"performance": ("independent", "guided", "miss", "self_report", "habit"),
+         "answer_shown": ("shown", "unshown", "unknown"),
+         "help_given": ("unaided", "prompted", "worked_step", "solution", "prior_attempt", "unknown"),
          "verdict_next": ("continue", "pilot", "narrow", "pivot", "pause", "stop"),
          "authority": ("advice", "researcher", "delegated")}
 LABELS = {"independent": "独立完成", "guided": "提示后完成", "miss": "本次偏差",
+          "shown": "已展示关键解法", "unshown": "尚未展示关键解法", "unaided": "未给帮助",
+          "prompted": "给过提示", "worked_step": "示范过关键步骤", "solution": "已给解法",
+          "prior_attempt": "有依据表明展示前已作答",
           "self_report": "本人自述", "habit": "观察到的做法", "continue": "继续投入",
           "pilot": "限额验证", "narrow": "收缩问题", "pivot": "转向", "pause": "暂停",
           "stop": "停止", "advice": "导师建议", "researcher": "研究者决定", "delegated": "授权代选"}
@@ -56,7 +67,57 @@ def positive(s):
     return int(s)
 
 
-def validate(note, read):
+def _skill(data):
+    return (data["topic"].strip().casefold(), data.get("area", "").strip().casefold())
+
+
+def _material(data):
+    if "material_key" in data:
+        return ("key", data["material_key"].strip())
+    return ("label", data["material"].strip().casefold())
+
+
+def _validate_learning(note, previous, read, notes):
+    data = note["card"]["data"]
+    performance = data["performance"]
+    if (performance == "miss") == (data["slip"].strip() == "-"):
+        raise ValueError("Specify a slip only for miss. Otherwise use -")
+    help_given = data.get("help_given")
+    if performance == "independent" and help_given not in (None, "unaided", "prior_attempt"):
+        raise ValueError("Hints, solutions and uncertain help cannot establish independence")
+    if help_given == "prior_attempt" and (performance != "independent" or note["reason"].strip() in {"", "-", "?"}):
+        raise ValueError("Document how the independent attempt predates the solution in reason")
+    if performance == "guided" and help_given == "unaided":
+        raise ValueError("Record the assistance for a guided attempt")
+    same_attempt = all(previous.get(k) == data.get(k) for k in
+                       ("exercise_ref", "performance", "help_given", "observed", "area", "topic", "material_key"))
+    if "exercise_ref" not in data:
+        if performance == "independent" and not same_attempt and "material_key" in data:
+            for source in notes():
+                if module(source) == "exercise":
+                    question = source["card"]["data"]
+                    if _skill(question) == _skill(data) and _material(question) == _material(data):
+                        raise ValueError("Check the matching exercise and supply exercise_ref ID@revision")
+        return
+    key, _, rev = data["exercise_ref"].rpartition("@")
+    if not key or not rev.isascii() or not rev.isdigit() or not 0 < int(rev) < 2**63:
+        raise ValueError("Use exercise_ref ID@revision")
+    exercise = read(key, int(rev))
+    if module(exercise) != "exercise" or key in note["depends"]:
+        raise ValueError("Reference the exercise separately from scientific evidence")
+    question = exercise["card"]["data"]
+    if _skill(data) != _skill(question) or _material(data) != _material(question):
+        raise ValueError("Match the exercise topic, area and material")
+    if performance != "independent" or help_given == "prior_attempt":
+        return
+    if help_given != "unaided" or question.get("answer_shown") != "unshown":
+        raise ValueError("Check assistance and exposure before crediting an independent answer")
+    # A later demonstration must not retroactively change an earlier attempt.
+    if not same_attempt and read(key, None)["card"]["data"].get("answer_shown") != "unshown":
+        raise ValueError("Recheck the exercise in the other window before crediting this attempt")
+
+
+def validate(note, read, old, notes):
     name = module(note)
     if name not in KINDS:
         return
@@ -68,13 +129,18 @@ def validate(note, read):
             raise ValueError("Use YYYY-MM-DD or -")
     sources = [read(key, rev) for key, rev in note["depends"].items()]
     grounded = bool(note["files"] or any(public_work(n) for n in sources))
+    previous = old.get("card", {}).get("data", {})
+    if any(data[k].strip() in {"?", "-"} for k in OPTIONAL.get(name, {}) if k in data):
+        raise ValueError("Omit unknown optional details or use a supported status")
     if name == "exercise":
         task = data["task"]
         if task not in note["depends"] or read(task, note["depends"][task])["kind"] != "task":
             raise ValueError("Bind the exercise to a task revision in depends")
+        if previous.get("answer_shown") == "shown" and data.get("answer_shown") != "shown":
+            if not note["reason"].strip() or note["reason"] == old["reason"]:
+                raise ValueError("Keep answer exposure or document a correction in reason")
     if name == "learning":
-        if (data["performance"] == "miss") == (data["slip"].strip() == "-"):
-            raise ValueError("Specify a slip only for miss. Otherwise use -")
+        _validate_learning(note, previous, read, notes)
     if name == "milestone" and note["state"] == "closed" and not grounded:
         raise ValueError("Bind the actual deliverable or evidence before closing. Use parked for a suspended goal.")
     if name == "reflection" and data["cursor"] != "-":
@@ -115,7 +181,7 @@ def local_day(timestamp):
     return datetime.fromisoformat(timestamp).replace(tzinfo=timezone.utc).astimezone().date()
 
 
-def coaching(graph, created, topic=None):
+def coaching(graph, created, topic=None, area=None):
     """Use distinct practice contexts. Revisions and demonstrations are not new attempts."""
     groups = defaultdict(list)
     excluded = []
@@ -123,32 +189,39 @@ def coaching(graph, created, topic=None):
         if module(note) != "learning" or note["state"] != "open":
             continue
         data = note["card"]["data"]
-        name = data["topic"].strip()
-        if topic and name.casefold() != topic.strip().casefold():
+        key_topic, key_area = _skill(data)
+        if topic and key_topic != topic.strip().casefold():
             continue
-        if graph.check(note):
-            excluded.append(key)
+        if area is not None and key_area != area.strip().casefold():
             continue
-        groups[name].append(key)
+        groups[key_topic, key_area].append(key)
 
     skills = []
-    for name, keys in groups.items():
+    for keys in groups.values():
         keys.sort(key=lambda k: created[k][0], reverse=True)
         contexts, attempts, reports, habits = set(), [], [], []
         for key in keys:
             note = graph.notes[key]
             data = note["card"]["data"]
-            entry = dict(id=key, rev=note["rev"], day=created[key][1].isoformat(), **data)
             status = data["performance"]
+            # A stale correction must not revive a superseded success or error.
+            if status not in {"self_report", "habit"}:
+                context = _material(data)
+                if context in contexts:
+                    continue
+                contexts.add(context)
+            if graph.check(note):
+                excluded.append(key)
+                continue
+            entry = dict(id=key, rev=note["rev"], day=created[key][1].isoformat(), **data)
             if status == "self_report":
                 reports.append(entry)
             elif status == "habit":
                 habits.append(entry)
-            else:
-                context = data["material"].strip().casefold()
-                if context not in contexts and len(attempts) < 5:
-                    contexts.add(context)
-                    attempts.append(entry)
+            elif len(attempts) < 5:
+                attempts.append(entry)
+        if not (attempts or reports or habits):
+            continue
         recent = [a["performance"] for a in attempts]
         slips = Counter(a["slip"].strip() for a in attempts if a["performance"] == "miss")
         repeated = [s for s, count in slips.items() if count >= 2]
@@ -170,10 +243,28 @@ def coaching(graph, created, topic=None):
                                  examples=[a["id"] for a in attempts if a["slip"].strip() == slip],
                                  independent_since=[a["id"] for a in attempts[:last]
                                                     if a["performance"] == "independent"]))
-        skills.append(dict(topic=name, mode=mode, repeated=repeated, patterns=patterns, attempts=attempts,
-                           self_reports=reports[:2], habits=habits[:3]))
-    skills.sort(key=lambda s: created[groups[s["topic"]][0]][0], reverse=True)
+        latest = max((items[0] for items in (attempts, reports, habits) if items),
+                     key=lambda item: created[item["id"]][0])
+        days = {a["day"] for a in attempts if a["performance"] == "independent"}
+        skills.append(dict(topic=latest["topic"].strip(), area=latest.get("area", "").strip() or None, latest=latest["id"],
+                           mode=mode, independent_days=len(days), repeated=repeated, patterns=patterns,
+                           attempts=attempts, self_reports=reports[:2], habits=habits[:3]))
+    skills.sort(key=lambda s: created[s["latest"]][0], reverse=True)
     return dict(skills=skills, excluded=excluded)
+
+
+def coaching_signals(skills, notes, task):
+    """Rank relevant skills first. Never include answer text or observations in resume."""
+    def related(skill):
+        for entry in skill["attempts"] + skill["self_reports"] + skill["habits"]:
+            if task in notes[entry["id"]].get("related", ()):
+                return True
+        return False
+
+    if task:
+        skills = sorted(skills, key=related, reverse=True)
+    fields = ("topic", "area", "mode", "independent_days", "latest")
+    return [{field: skill[field] for field in fields} for skill in skills[:6]]
 
 
 def settings(db):
@@ -220,10 +311,10 @@ class Progress:
         self.targets.sort(key=lambda r: (r["blocker"] == "-", r["date"] == "-", r["date"], r["id"]))
         self.directions.sort(key=lambda r: (r["date"] == "-", r["date"], r["id"]))
 
-    def coach(self, topic=None):
+    def coach(self, topic=None, area=None):
         if self.prefs["learning"] == "off":
             return dict(skills=[], excluded=[])
-        return coaching(self.graph, self.created, topic)
+        return coaching(self.graph, self.created, topic, area)
 
     def overview(self):
         interval = self.prefs["review_days"]
