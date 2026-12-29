@@ -103,10 +103,85 @@ class LearningMemoryTests(CardFixture):
         self.cli("save", "L", "--rev", "1", "--next", "换材料")
         self.assertEqual(self.coach()["skills"][0]["mode"], "independent_try")
 
+    def test_only_delivered_hints_follow_the_exercise_across_windows(self):
+        self.assertNotIn("hint_level", self.cli("schema", "exercise")["data"])
+        self.assertIn("scaffold", self.cli("schema", "exercise", "--extended")["data"]["hint_level"])
+        self.save("exercise", "E", dict(self.exercise, hint_level="no_hint"), depends={"A": 1},
+                  next_step="私下备选提示")
+        self.cli("save", "W", "--rev", "0", "--question", "写作", "--finding", "在改", "--next", "改摘要")
+        self.save("exercise", "E", dict(self.exercise, hint_level="solution"), rev=1, code=1)
+        for rev, level in enumerate(("pointer", "contrast", "scaffold"), 1):
+            self.save("exercise", "E", dict(self.exercise, hint_level=level), rev=rev, window="B",
+                      finding="私下已给提示", next_step="私下待做")
+            view = self.cli("resume")
+            item, = view["exercises"]
+            self.assertEqual((item["hint_level"], item["answer_shown"]), (level, "unshown"))
+            self.assertEqual(view["stack"], ["A", "W"])
+            self.assertNotIn("私下", str(view))
+            self.assertFalse(view["coaching"])
+            for ref in ("E@1", f"E@{rev+1}"):
+                self.save("learning", "L", record(exercise_ref=ref, help_given="unaided"), window="C", code=1)
+        self.assertIn("留空步骤", self.cli("report", "E"))
+        self.assertNotIn("私下", str(self.cli("board")))
+        self.assertNotIn("私下", str(self.cli("audit", "E")))
+        self.assertEqual(self.cli("resume", "E", window="C")["note"]["finding"], "私下已给提示")
+        self.save("learning", "L", record(result="guided", exercise_ref="E@4", help_given="prompted"))
+        self.assertEqual(self.coach()["skills"][0]["mode"], "hint")
+        self.save("exercise", "E", dict(self.exercise, hint_level="scaffold", answer_shown="shown"),
+                  rev=4, window="B")
+        self.assertEqual(self.cli("resume")["exercises"][0]["answer_shown"], "shown")
+        self.cli("settings", "--rev", "0", "--learning", "off")
+        self.assertFalse(self.cli("resume")["exercises"])
+        self.assertEqual(self.cli("back")["note"]["next_step"], "复算")
+
+    def test_hint_corrections_require_a_new_reason_and_keep_old_versions(self):
+        self.save("exercise", "E", dict(self.exercise, hint_level="contrast"), depends={"A": 1},
+                  reason="核原始表")
+        self.save("exercise", "E", self.exercise, rev=0, window="B", code=3)
+        self.save("exercise", "E", self.exercise, rev=1, code=1)
+        for level, reason in (("unknown", "?"), ("pointer", "核原始表"), ("no_hint", "  - ")):
+            self.save("exercise", "E", dict(self.exercise, hint_level=level), rev=1, reason=reason, code=1)
+        self.save("exercise", "E", dict(self.exercise, hint_level="no_hint"), rev=1,
+                  reason="核对原话，提示只在备课中，未给学生", window="B")
+        self.save("learning", "L", record(exercise_ref="E@1", help_given="unaided"), code=1)
+        self.save("learning", "L", record(exercise_ref="E@2", help_given="unaided"))
+        self.save("exercise", "E", dict(self.exercise, hint_level="pointer"), rev=2, window="B")
+        self.cli("save", "L", "--rev", "1", "--next", "后续换材料")
+        self.assertEqual(self.coach()["skills"][0]["mode"], "independent_try")
+        prior = record(exercise_ref="E@2", help_given="prior_attempt", observed="学生提交的计算")
+        self.save("learning", "P", prior, code=1)
+        self.save("learning", "P", prior, reason="带时间的原稿早于第一次提示")
+
+    def test_copy_or_missing_link_cannot_hide_help_on_the_same_judgment(self):
+        self.save("exercise", "E", dict(self.exercise, hint_level="pointer"), depends={"A": 1})
+        self.cli("save", "E", "--rev", "1", "--state", "closed")
+        self.save("exercise", "COPY", dict(self.exercise, hint_level="no_hint", material="新文件名"),
+                  depends={"A": 1}, window="B")
+        self.save("learning", "L", record(exercise_ref="COPY@1", help_given="unaided"), code=1)
+        unkeyed = record()
+        del unkeyed["material_key"]
+        self.save("learning", "L", unkeyed, code=1)
+        self.save("learning", "L", record(material_key="different-table"))
+        self.save("learning", "K", record(area="检索"))
+        self.assertEqual(len(self.coach()["skills"][0]["attempts"]), 1)
+        self.assertEqual(len(self.coach("检索")["skills"][0]["attempts"]), 1)
+
+    def test_explicit_uncertainty_and_stale_exercise(self):
+        data = dict(self.exercise, hint_level="unknown")
+        self.save("exercise", "E", data, depends={"A": 1})
+        self.save("learning", "L", record(exercise_ref="E@1", help_given="unaided"), code=1)
+        self.save("exercise", "E", self.exercise, rev=1, code=1)
+        self.cli("save", "A", "--rev", "1", "--finding", "底图改了")
+        item, = self.cli("resume", window="B")["exercises"]
+        self.assertTrue(item["review"])
+        self.assertIsNone(item["question"])
+        self.assertEqual(item["hint_level"], "unknown")
+
     def test_no_credit_for_unknown_help_wrong_exercise_or_disclosed_solution(self):
         legacy = {k: self.exercise[k] for k in ("task", "topic", "material", "criterion")}
         self.save("exercise", "OLD", legacy, depends={"A": 1})
         self.assertEqual(self.cli("resume")["exercises"][0]["answer_shown"], "unknown")
+        self.assertEqual(self.cli("resume")["exercises"][0]["hint_level"], "unknown")
         self.save("learning", "L", dict(attempt("表1", "independent"), exercise_ref="OLD@1",
                   help_given="unaided"), code=1)
         self.save("exercise", "E", self.exercise, depends={"A": 1})

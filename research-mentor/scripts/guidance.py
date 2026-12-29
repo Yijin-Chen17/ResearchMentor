@@ -26,8 +26,9 @@ FIELDS = {
                   "stop_rule": "停止或重启条件"},
 }
 CONTEXT = {"area": "研究方向", "material_key": "同一材料和判断机会的稳定标识"}
+HINTS = ("no_hint", "pointer", "contrast", "scaffold")
 OPTIONAL = {
-    "exercise": {**CONTEXT, "answer_shown": "关键解法是否已展示"},
+    "exercise": {**CONTEXT, "answer_shown": "关键解法是否已展示", "hint_level": "本题已给的最强提示"},
     "learning": {**CONTEXT, "exercise_ref": "练习 ID@当时版本", "help_given": "实际帮助",
                  "implication": "下次可以少讲或仍要核对的内容及适用条件"},
 }
@@ -41,13 +42,15 @@ TABLES = {
 }
 CODES = {"performance": ("independent", "guided", "miss", "self_report", "habit"),
          "answer_shown": ("shown", "unshown", "unknown"),
+         "hint_level": (*HINTS, "unknown"),
          "help_given": ("unaided", "prompted", "worked_step", "solution", "prior_attempt", "unknown"),
          "verdict_next": ("continue", "pilot", "narrow", "pivot", "pause", "stop"),
          "authority": ("advice", "researcher", "delegated")}
 LABELS = {"independent": "独立完成", "guided": "提示后完成", "miss": "本次偏差",
           "shown": "已展示关键解法", "unshown": "尚未展示关键解法", "unaided": "未给帮助",
           "prompted": "给过提示", "worked_step": "示范过关键步骤", "solution": "已给解法",
-          "prior_attempt": "有依据表明展示前已作答",
+          "no_hint": "未给针对性提示", "pointer": "指明检查位置", "contrast": "给出区分性对照",
+          "scaffold": "给出留空步骤或相邻示范", "prior_attempt": "有依据表明帮助前已作答",
           "self_report": "本人自述", "habit": "观察到的做法", "continue": "继续投入",
           "pilot": "限额验证", "narrow": "收缩问题", "pivot": "转向", "pause": "暂停",
           "stop": "停止", "advice": "导师建议", "researcher": "研究者决定", "delegated": "授权代选"}
@@ -77,6 +80,31 @@ def _material(data):
     return ("label", data["material"].strip().casefold())
 
 
+def _allows_unaided(question):
+    # Legacy cards have no hint field. They still require an explicit unaided report.
+    return (question.get("answer_shown") == "unshown"
+            and question.get("hint_level") in (None, "no_hint"))
+
+
+def _check_other_exercises(data, notes, linked=None):
+    for source in notes():
+        if module(source) != "exercise" or source["id"] == linked:
+            continue
+        question = source["card"]["data"]
+        if _skill(question) != _skill(data):
+            continue
+        keyed = "material_key" in data and "material_key" in question
+        if keyed:
+            if _material(question) != _material(data):
+                continue
+        elif question["material"].strip().casefold() != data["material"].strip().casefold():
+            continue
+        if keyed and not linked:
+            raise ValueError("Check the matching exercise and supply exercise_ref ID@revision")
+        if question.get("answer_shown") == "shown" or question.get("hint_level") not in (None, "no_hint"):
+            raise ValueError("Check help already given on the same material before crediting independence")
+
+
 def _validate_learning(note, previous, read, notes):
     data = note["card"]["data"]
     performance = data["performance"]
@@ -86,18 +114,15 @@ def _validate_learning(note, previous, read, notes):
     if performance == "independent" and help_given not in (None, "unaided", "prior_attempt"):
         raise ValueError("Hints, solutions and uncertain help cannot establish independence")
     if help_given == "prior_attempt" and (performance != "independent" or note["reason"].strip() in {"", "-", "?"}):
-        raise ValueError("Document how the independent attempt predates the solution in reason")
+        raise ValueError("Document how the independent attempt predates hints and the solution in reason")
     if performance == "guided" and help_given == "unaided":
         raise ValueError("Record the assistance for a guided attempt")
-    same_attempt = all(previous.get(k) == data.get(k) for k in
-                       ("exercise_ref", "performance", "help_given", "observed", "area", "topic", "material_key"))
+    same_attempt = (previous and _material(previous) == _material(data)
+                    and all(previous.get(k) == data.get(k) for k in
+                            ("exercise_ref", "performance", "help_given", "observed", "area", "topic")))
     if "exercise_ref" not in data:
-        if performance == "independent" and not same_attempt and "material_key" in data:
-            for source in notes():
-                if module(source) == "exercise":
-                    question = source["card"]["data"]
-                    if _skill(question) == _skill(data) and _material(question) == _material(data):
-                        raise ValueError("Check the matching exercise and supply exercise_ref ID@revision")
+        if performance == "independent" and not same_attempt:
+            _check_other_exercises(data, notes)
         return
     key, _, rev = data["exercise_ref"].rpartition("@")
     if not key or not rev.isascii() or not rev.isdigit() or not 0 < int(rev) < 2**63:
@@ -110,11 +135,13 @@ def _validate_learning(note, previous, read, notes):
         raise ValueError("Match the exercise topic, area and material")
     if performance != "independent" or help_given == "prior_attempt":
         return
-    if help_given != "unaided" or question.get("answer_shown") != "unshown":
+    if help_given != "unaided" or not _allows_unaided(question):
         raise ValueError("Check assistance and exposure before crediting an independent answer")
     # A later demonstration must not retroactively change an earlier attempt.
-    if not same_attempt and read(key, None)["card"]["data"].get("answer_shown") != "unshown":
-        raise ValueError("Recheck the exercise in the other window before crediting this attempt")
+    if not same_attempt:
+        if not _allows_unaided(read(key, None)["card"]["data"]):
+            raise ValueError("Recheck hints and answer exposure in the other window before crediting this attempt")
+        _check_other_exercises(data, notes, key)
 
 
 def validate(note, read, old, notes):
@@ -136,9 +163,14 @@ def validate(note, read, old, notes):
         task = data["task"]
         if task not in note["depends"] or read(task, note["depends"][task])["kind"] != "task":
             raise ValueError("Bind the exercise to a task revision in depends")
-        if previous.get("answer_shown") == "shown" and data.get("answer_shown") != "shown":
-            if not note["reason"].strip() or note["reason"] == old["reason"]:
-                raise ValueError("Keep answer exposure or document a correction in reason")
+        old_hint, hint = previous.get("hint_level"), data.get("hint_level")
+        reduced = old_hint in HINTS[1:] and (hint not in HINTS or HINTS.index(hint) < HINTS.index(old_hint))
+        lost_unknown = old_hint == "unknown" and hint in (None, "no_hint")
+        hidden = previous.get("answer_shown") == "shown" and data.get("answer_shown") != "shown"
+        if reduced or lost_unknown or hidden:
+            reason = note["reason"].strip()
+            if reason in {"", "-", "?", old["reason"].strip()}:
+                raise ValueError("Keep prior hints and exposure or document a correction in reason")
     if name == "learning":
         _validate_learning(note, previous, read, notes)
     if name == "milestone" and note["state"] == "closed" and not grounded:

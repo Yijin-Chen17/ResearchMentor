@@ -404,6 +404,7 @@ class Notebook:
                         data = card["data"]
                         exercises.append(dict(id=note["id"], rev=note["rev"], task=data["task"],
                                               area=data.get("area"), answer_shown=data.get("answer_shown", "unknown"),
+                                              hint_level=data.get("hint_level", "unknown"),
                                               topic=data["topic"], review=flags,
                                               question=None if flags else note["question"]))
                     continue

@@ -122,6 +122,7 @@ python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py compare toy/baseli
 | 想解决的问题 | 可以直接这样说 |
 |---|---|
 | [调整指导深度](research-mentor/references/coaching.md) | 「哪些判断我已经能独立做？拿我反复出错的地方换一道题，只给一个提示。」 |
+| [一起核验 AI 的结论](research-mentor/references/mentoring.md) | 「先帮我复算这个数。结论有没有写过头我想自己判断，先给我一个提示。」 |
 | [排进度](research-mentor/references/progress.md) | 「这周只有两个晚上，数据还没到。先排一个能验收的目标，再安排等数据时能做的事。」 |
 | [阶段复盘](research-mentor/references/progress.md) | 「对照上次约定，把没做完的事和推翻原假设的结果分开。下周怎么验收？」 |
 | [组会](research-mentor/references/meeting.md) | 「把这周结果整理成三分钟讲稿，留一个要请组里决定的问题，再模拟两轮追问。」 |
@@ -130,6 +131,8 @@ python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py compare toy/baseli
 默认开启本课题学习记录，每隔 7 天在下一次相关会话中提示复盘。可以说「改成每两周复盘」「关掉复盘提醒」或「暂停学习记录，保留科研进度」。暂停后旧记录仍可显式查询。没有后台定时推送。组会讲稿单独生成，核对后自行分享。
 
 同一课题涉及多个研究方向时，可以问「我在检索方向已经能独立选对统计单位了吗？依据是什么？」导师会按方向查看[实际尝试与帮助程度](research-mentor/references/coaching.md)，区分自己做过、经提示完成和看过解法。熟练后减少重复讲解，数据与结论仍照常核查。当前学习记录只留在各自课题内。
+
+跟练时，导师可以先指明检查位置，卡住再给一个对照或留出关键一步的示范。允许保存的[练习](research-mentor/references/cards.md#保存一道待答题)会分别记录提示给到了哪一步、关键解法是否已展示。换窗口可以接着练，也可以说「现在直接改稿」，无需先交答案。
 
 [两次独立会话的例子、方法来源与限制](docs/long-term-mentoring.md)
 

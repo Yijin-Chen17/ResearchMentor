@@ -64,7 +64,7 @@ JSON
 
 | 类型 | 使用规则 |
 |---|---|
-| exercise | 待答练习。question 只放题目，finding 记已示范到哪，next_step 放必要提示。data 的 task 填原任务，depends 必须绑定它的版本。topic、material 和 criterion 记录技能、材料位置、检查方法。必要时绑定源文件。 |
+| exercise | 待答练习。question 只放题目，finding 记已做到哪，next_step 放留给学生的一步及明确约定。data 的 task 填原任务，depends 必须绑定它的版本。topic、material 和 criterion 记录技能、材料位置、检查方法。必要时绑定源文件。 |
 | learning | 每次有依据的尝试用一个稳定 ID。同一练习只记一次。topic 是稳定能力名，material 写材料与问题。performance 为 independent 独立、guided 提示后、miss 本次确有错误、self_report 本人自述、habit 可观察的习惯。miss 的 slip 写可复用的具体错因，其他情况填 -。practice 写下次验证。以 related 连接练习任务，判断确实依赖资料时绑定版本。不要把导师操作记录为学生表现。 |
 | milestone | 一项可验收成果。due 为 YYYY-MM-DD 或 -，无阻碍时 blocker 填 -。相关工作可用 related。closed 需绑定经核实的实际证据或文件。暂缓用 parked。 |
 | reflection | 完整项目复盘后用新 ID，cursor 原样取自复盘开始时的 board，如 W1@3。局部或临时复盘填 -。以当时版本、承诺和之后的行动为准。需更正时更新同一 ID，不把更正算成新周期。 |
@@ -78,11 +78,13 @@ JSON
 练习和观察各自支持可选字段，用 `M schema exercise --extended` 与 `M schema learning --extended` 查看。仅填能核实的字段，其余省略。改卡要在原 data 上修订，保留仍适用的字段。
 
 - area 用项目里一致的方向名称。material_key 用稳定来源、位置和判断动作，如 `digits-grouping/unit`。同一份原数据换文件名、图表或窗口仍用同一标识。另一个来源的同名表用不同标识。没有足够依据不补造；原来用材料名识别时，先核实再统一补键。
-- answer_shown 记关键答案的展示情况。明确未给解法用 unshown，已给用 shown，不明用 unknown 或省略。另一个窗口交付了同一道题的解法时，核原题与原件，只在允许记录时按最新 rev 更新该题。不能据此记学生答对或答错。纠正误标要写明新的 reason。不要将答案放进 question。需要在不同材料继续时另建题。
+- hint_level 只针对本题要判断的那一步。按[分步带教](mentoring.md)记真实给过的最强提示。no_hint 表示未给针对性线索，pointer 指明检查位置，contrast 给出区分性对照，scaffold 搭出留空步骤或做了能帮助本题的相邻示范。未发出的备选提示、澄清需求和无关教学不算。拿不准用 unknown。旧卡缺失时摘要也显示 unknown，回查原件，别猜成无提示。
+- answer_shown 单独记关键答案。明确未给解法用 unshown，已给用 shown，不明用 unknown 或省略。给出关键解法后即使没有说最终数字也算 shown，保留之前实际给过的提示。不能据此记学生答对或答错。不要将答案放进 question。
+- 换窗口先 `M resume E1` 复核，核实新帮助后按最新 rev 修原题，保留原 data、文件和依赖。只在允许记录时写入。更正误标降低提示或撤回展示状态须用新的 reason 说明事实依据。后续少讲、给出更轻的提示或改成直接交付都不清除已给帮助。新材料或不同判断另建题。
 
 ```sh
 M card exercise E1 --rev 0 <<'JSON'
-{"question":"每张底图生成四个视图，怎样重抽？","finding":"已示范按行对齐，等学生判断","next_step":"提示先看哪几行来自同一张图","depends":{"I":2},"data":{"task":"I","topic":"配对单位","area":"图像识别","material":"方案第3段","material_key":"digits-grouping/unit","answer_shown":"unshown","criterion":"说明重抽时保留哪些观测"}}
+{"question":"每张底图生成四个视图，怎样重抽？","finding":"已示范行对齐，并提示查看哪些行来自同一底图","next_step":"学生只要提示，留给本人判断重抽时一起保留哪些行","depends":{"I":2},"data":{"task":"I","topic":"配对单位","area":"图像识别","material":"方案第3段","material_key":"digits-grouping/unit","hint_level":"pointer","answer_shown":"unshown","criterion":"说明重抽时保留哪些观测"}}
 JSON
 ```
 
@@ -93,7 +95,7 @@ JSON
 示例只在学生确实做过上题时使用。以 related 关联原任务供导航，教学出处与真正决定答案的材料分开记录。
 
 - exercise_ref 用当时的练习 ID@版本。主题、方向和材料标识与题目对应。没有标识时核对相同材料名。真实研究中的自发尝试无需建题，不能为避开已展示的答案而省略关联。不要用 depends 绑定练习。真正需要复核的论文、数据照常绑定版本或文件指纹。
-- help_given 用 unaided、prompted、worked_step、solution 或 unknown 表示无帮助、提示、关键示范、已给解法或尚不清楚。关联练习的独立发现要核当时和最新的展示状态。只有确切依据表明学生先独立完成、后来才看到解法，才能用 prior_attempt 并在 reason 标明依据。不能只凭写入先后猜测。拿不准先反馈答案，不增加独立记录。提示后自己完成可记 guided，逐字复述不记表现。
+- help_given 用 unaided、prompted、worked_step、solution 或 unknown 表示无帮助、提示、关键示范、已给解法或尚不清楚。根据实际给到哪一步记录。关联练习的独立发现要核当时版本、最新版和同题记录。只在确切依据表明学生先独立完成，后来才得到任何针对性提示或解法时，才用 prior_attempt 并在 reason 标明依据。不能只凭写入先后猜测。拿不准先反馈答案，不增加独立记录。提示后自己完成可记 guided，逐字复述不记表现。
 - implication 简记下一次可略讲或要补的一处与适用条件。换题仍要核证据。同一次判断被导师误记时改原 ID，新的实际尝试用新 ID 并沿用相同材料标识。旧记录可在需要时用 history 回查。练习是否关闭另行处理。
 
 ```sh
