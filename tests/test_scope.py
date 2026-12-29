@@ -122,7 +122,10 @@ class ScopeTests(CardFixture):
         self.cli("save", "W", "--rev", "1", "--depends", '{"K":1}')
         self.assertEqual(self.cli("resume")["contracts"][0]["task_ideas"], [])
         self.cli("save", "W", "--rev", "2", "--depends", '{"A":2}')
-        self.assertTrue(self.cli("resume")["contracts"][0]["off_primary"])
+        anchor = self.cli("resume")["contracts"][0]
+        self.assertEqual(anchor["task_ideas"], ["J"])
+        self.assertEqual(anchor["target_status"], "unknown")
+        self.assertFalse(anchor["off_primary"])
 
     def test_same_task_and_question_switching_research_branches_preserves_both_positions(self):
         self.save("idea", "I", idea(), kind="evidence")
@@ -148,17 +151,20 @@ class ExperimentScopeTests(ExperimentFixture):
 
     def test_analysis_follows_each_bound_run_and_plan_after_revisions(self):
         self.save("plan", "P", self.plan(), kind="evidence")
-        self.save("plan", "Q", dict(self.plan(), hypothesis="另一目标"), kind="evidence")
+        self.save("plan", "Q", dict(self.plan(), hypothesis="另一目标", rival="多用预算",
+                  controls="同算力"), kind="evidence")
         self.save("run", "B", self.attempt("baseline", "running"), depends={"P": 1}, kind="evidence")
         self.save("run", "R", dict(self.attempt("rerank", "running"), plan="Q"), depends={"Q": 1}, kind="evidence")
         self.save("analysis", "A", dict(self.analysis(), quality="incomplete", conclusion="undetermined"),
                   depends={"B": 1, "R": 1}, kind="evidence")
         self.save("run", "R", dict(self.attempt("rerank", "running"), plan="?"), rev=1, depends={})
-        self.save("plan", "P", dict(self.plan(), hypothesis="已经修改"), rev=1)
+        self.save("plan", "P", dict(self.plan(), hypothesis="已经修改", rival="新解释", controls="新条件"), rev=1)
         state = self.cli("resume", "A")["note"]
         self.assertTrue(state["review"])
         runs = state["focus_fields"]["run_purposes"]
         self.assertEqual([r["bound_plan"]["hypothesis"] for r in runs], ["重排提高首位命中", "另一目标"])
+        self.assertEqual([r["bound_plan"]["rival"] for r in runs], ["增加候选数", "多用预算"])
+        self.assertEqual([r["bound_plan"]["controls"] for r in runs], ["同候选、真值和查询", "同算力"])
         self.assertEqual([r["arm"] for r in runs], ["baseline", "rerank"])
         self.assertNotIn("observed", str(runs))
         self.assertNotIn("command", str(runs))

@@ -3,7 +3,7 @@
 An intent describes the work. It never grants permissions, chooses a project or
 creates a scientific evidence edge. Only explicit parent revisions inherit scope.
 """
-from portfolio import bound_ideas
+from portfolio import bound_ideas, validate_targets
 
 TEXT = {"subject", "purpose", "goal", "non_goals", "audience"}
 
@@ -43,14 +43,21 @@ def validate_intent(key, note, old, patch, read):
     intent = note.get("intent")
     if old.get("intent") and old["question"] != note["question"] and "intent" not in patch:
         raise ValueError("Recheck intent when changing the question. Resupply it or clear with {}")
+    if (old.get("intent", {}).get("targets") and "intent" not in patch and "card" in patch
+            and _card_focus(old, read) != _card_focus(note, read)):
+        raise ValueError("Recheck the card's intended targets. Resupply intent or clear with {}")
     if not intent:
         return
-    if note["kind"] != "task" or intent.keys() - TEXT - {"origin", "at", "scope", "parent", "exceptions"}:
+    if note["kind"] != "task" or intent.keys() - TEXT - {"origin", "at", "scope", "parent", "exceptions", "targets"}:
         raise ValueError("Use supported intent fields on a research task only")
     if intent.get("origin") not in ("researcher", "material") or not _text(intent.get("at")):
         raise ValueError("Attribute the stated intent to researcher or material with a location (at)")
     if any(not _text(intent[k]) for k in TEXT & intent.keys()):
         raise ValueError("Use nonempty text for known intent fields and omit unknowns")
+    if "targets" in intent:
+        if "purpose" not in intent:
+            raise ValueError("Describe what this work is for when specifying targets")
+        validate_targets(intent["targets"], read)
     scope, exceptions = intent.get("scope", {}), intent.get("exceptions", {})
     for mapping in (scope, exceptions):
         if not isinstance(mapping, dict) or any(
@@ -75,8 +82,11 @@ def resolve_intent(note, read):
     for parent in parents:
         latest = read(parent["id"])
         entry = dict(id=parent["id"], rev=parent["rev"], question=parent["question"])
-        if "non_goals" in parent["intent"]:
-            entry["non_goals"] = parent["intent"]["non_goals"]
+        source = parent["intent"]
+        if "non_goals" in source:
+            entry["non_goals"] = source["non_goals"]
+        if "purpose" in source or "goal" in source:
+            entry.update({k: source[k] for k in ("purpose", "goal", "origin", "at") if k in source})
         if (parent["question"], parent["intent"]) != (latest["question"], latest.get("intent")):
             entry["review_rev"] = latest["rev"]
         chain.append(entry)
@@ -87,7 +97,7 @@ def resolve_intent(note, read):
 FOCUS_FIELDS = {
     "survey": ("scope",), "reading": ("title", "source", "version"),
     "idea": ("hypothesis",), "overlap": ("scope",),
-    "plan": ("hypothesis", "unit", "split", "metric", "controls", "criterion", "arms"),
+    "plan": ("hypothesis", "rival", "unit", "split", "metric", "controls", "criterion", "arms"),
     "analysis": ("contrast", "metric", "test_role"),
     "diagnosis": ("symptom",), "improvement": ("bottleneck", "guardrail"),
     "claim": ("statement",), "paper": ("problem", "boundary", "reader"), "figure": ("purpose",),
@@ -108,13 +118,14 @@ def _run_purpose(run, read):
     for arm in detail["arms"]:
         if arm["arm"] == data["arm"]:
             fields["bound_plan"] = dict(id=key, rev=plan["rev"], question=plan["question"],
-                                        hypothesis=detail["hypothesis"],
+                                        hypothesis=detail["hypothesis"], rival=detail["rival"],
+                                        controls=detail["controls"],
                                         change=arm["change"], purpose=arm["purpose"])
             break
     return fields
 
 
-def focus_fields(note, read, *, compact=False):
+def _card_focus(note, read, *, compact=False):
     card = note.get("card", {})
     module, data = card.get("type"), card.get("data", {})
     fields = {k: data[k] for k in FOCUS_FIELDS.get(module, ()) if k in data}
@@ -131,7 +142,12 @@ def focus_fields(note, read, *, compact=False):
     if compact:
         # Do not expand every arm and evidence chain on a multi-task landing.
         fields.pop("arms", None)
-    elif note["kind"] == "task":
+    return fields
+
+
+def focus_fields(note, read, *, compact=False):
+    fields = _card_focus(note, read, compact=compact)
+    if not compact and note["kind"] == "task":
         ideas = bound_ideas(note, read)
         if ideas:
             fields["idea_links"] = sorted(ideas)

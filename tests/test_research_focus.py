@@ -135,7 +135,8 @@ class ExperimentFocusTests(ExperimentFixture):
         fields = run["focus_fields"]
         self.assertEqual(fields["arm"], "rerank")
         self.assertEqual(fields["bound_plan"], dict(id="P", rev=1, question="排序能提高命中吗",
-                         hypothesis="重排提高首位命中", change="重排", purpose="估计排序增量"))
+                         hypothesis="重排提高首位命中", rival="增加候选数", controls="同候选、真值和查询",
+                         change="重排", purpose="估计排序增量"))
         self.assertNotIn("command", fields)
         self.assertNotIn("execution", fields)
         unbound = dict(self.attempt("rerank", "running"), plan="?")

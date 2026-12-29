@@ -35,7 +35,10 @@ class ResearchTests(CardFixture):
         self.assertEqual(self.cli("restore", token, window="C")["stack"], ["I", "W", "D"])
         self.assertEqual(self.cli("back", window="C")["note"]["location"], "稿件#2")
         anchor = self.cli("resume", window="C")["contracts"][0]
-        self.assertTrue(anchor["off_primary"])
+        # The old draft cited I. We have no record of which question it served.
+        self.assertEqual((anchor["primary"], anchor["task_ideas"]), ("J", ["I"]))
+        self.assertEqual(anchor["target_status"], "unknown")
+        self.assertFalse(anchor["off_primary"])
         self.assertFalse(anchor["fits"])
         self.assertEqual(anchor["remaining"], 2)
         result = self.cli("portfolio", "K", window="C")

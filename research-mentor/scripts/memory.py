@@ -186,10 +186,6 @@ class Notebook:
                 raise ValueError("Invalid kind")
             if current and old["kind"] != note["kind"]:
                 raise ValueError("Keep the original record type or use a distinct ID")
-            if "intent" in note:
-                validate_intent(key, note, old, patch, self._navigation(db).read)
-                if not note["intent"]:
-                    del note["intent"]
             if any(type(v) is not int or v < 1 for v in note["depends"].values()):
                 raise ValueError("Dependencies require positive revisions")
             if key in note["depends"]:
@@ -214,6 +210,11 @@ class Notebook:
                                lambda source, rev: self._read(db, source, rev), note["files"], self.root)
                 if guidance.module(note) in routes.NAMES:
                     routes.validate(note, old, key, self._index(db), lambda k, rev: self._read(db, k, rev))
+            if "intent" in note:
+                # Comparing an updated card's purpose requires validated rows and bindings.
+                validate_intent(key, note, old, patch, self._navigation(db).read)
+                if not note["intent"]:
+                    del note["intent"]
             if guidance.module(note) in guidance.PRACTICE and guidance.settings(db)["learning"] == "off" and changed:
                 raise ValueError("Learning observations are disabled for this project")
             if guidance.module(note) in discovery.KINDS:
@@ -439,16 +440,10 @@ class Notebook:
             coaching = progress.coach()
             signals = [{field: skill[field] for field in ("topic", "mode", "repeated")}
                        for skill in coaching["skills"][:6]]
-            contracts = []
-            linked = set(active["focus_fields"].get("idea_links", ())) if active else set()
-            for n in graph.notes.values():
-                if guidance.module(n) == "contract" and n["state"] in LIVE:
-                    anchor = portfolio.overview(n, nav.read)
-                    candidates = {row["idea"] for row in n["card"]["data"]["candidates"]}
-                    branches = sorted(candidates & linked)
-                    contracts.append(dict(anchor, review=graph.check(n), task_ideas=branches,
-                                          off_primary=bool(branches and anchor["authority"] != "advice"
-                                                           and anchor["primary"] not in branches)))
+            bookmarks = [point] if point else nearby.get("return_choices", [])
+            contracts = [portfolio.task_context(n, nav.read, graph.check(n), active, bookmarks)
+                         for n in graph.notes.values()
+                         if guidance.module(n) == "contract" and n["state"] in LIVE]
             alerts = impact.scan(graph)["alerts"]
             alerts.sort(key=lambda a: selected not in a["affected"])
             reminders = [{k: a[k] for k in ("source", "target", "reason")} for a in alerts[:8]]

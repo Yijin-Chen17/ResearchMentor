@@ -74,7 +74,7 @@ def validate(note, old, read):
 
 
 def bound_ideas(task, read):
-    """Follow the actual versions the task used. A contract lists alternatives."""
+    """Return references only. Even an exclusive reference can be a rival."""
     found, visited, stack = set(), set(), [task]
     while stack:
         node = stack.pop()
@@ -87,6 +87,55 @@ def bound_ideas(task, read):
         elif module(node) != "contract":
             stack.extend(read(parent, rev) for parent, rev in node["depends"].items())
     return found
+
+
+def validate_targets(targets, read):
+    """Pin the work's intended subjects without creating evidence dependencies."""
+    if not isinstance(targets, dict) or not targets:
+        raise ValueError("Specify targets by contract ID or omit targets")
+    for key, binding in targets.items():
+        if not isinstance(binding, dict) or binding.keys() != {"rev", "ideas"}:
+            raise ValueError("Give each target a contract revision and ideas")
+        rev, ideas = binding["rev"], binding["ideas"]
+        if type(rev) is not int or rev < 1:
+            raise ValueError("Specify a positive contract revision")
+        contract = read(key, rev)
+        if module(contract) != "contract":
+            raise ValueError("Targets require a contract")
+        candidates = {row["idea"] for row in contract["card"]["data"]["candidates"]}
+        if (not isinstance(ideas, list) or not ideas
+                or any(not isinstance(i, str) or i not in candidates for i in ideas)
+                or len(ideas) != len(set(ideas))):
+            raise ValueError("Choose distinct ideas from that contract revision")
+
+
+def task_context(contract, read, review, active, bookmarks):
+    """Compare only sourced targets with a live decision. Never choose a focus."""
+    anchor = overview(contract, read)
+    fields = active["focus_fields"] if active else {}
+    candidates = {row["idea"] for row in contract["card"]["data"]["candidates"]}
+    references = sorted(candidates.intersection(fields.get("idea_links", ())))
+
+    def binding(focus):
+        return focus.get("intent", {}).get("targets", {}).get(contract["id"])
+
+    target = binding(fields)
+    ideas = target["ideas"] if target else []
+    if any(binding(p["focus_fields"]) != target for p in bookmarks):
+        status = "review"
+    elif not target:
+        status = "unknown"
+    elif (review or active["review"]
+          or read(contract["id"], target["rev"])["basis"] != contract["basis"]):
+        status = "review"
+    elif anchor["authority"] == "advice":
+        status = "advice"
+    elif anchor["primary"] not in ideas:
+        status = "other"
+    else:
+        status = "primary" if len(ideas) == 1 else "mixed"
+    return dict(anchor, review=review, task_ideas=references, target_ideas=ideas,
+                target_status=status, off_primary=status == "other")
 
 
 def overview(note, read):

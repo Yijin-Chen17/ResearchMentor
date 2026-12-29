@@ -58,12 +58,12 @@ flowchart TD
 
 ## 三、如何在现有项目里落地
 
-**1.1.1 已落地。** [导师入口](../../research-mentor/SKILL.md)、[核验指南](../../research-mentor/references/verification.md)和[指导方法](../../research-mentor/references/mentoring.md)统一按本轮需要决定是否提问。跨窗口恢复时可对照原问题与共享最新版，运行任务可回查原方案的目标和组别。[四部分复查](phase-1-1-1-gap-review.md)补充了目标偏移、范围继承、引用分支和澄清的处理。
+**1.1.1 已落地。** [导师入口](../../research-mentor/SKILL.md)、[核验指南](../../research-mentor/references/verification.md)和[指导方法](../../research-mentor/references/mentoring.md)统一按本轮需要决定是否提问。跨窗口恢复时可对照原问题与共享最新版，运行任务可回查原方案的目标和组别。[四部分复查](phase-1-1-1-gap-review.md)补充了目标偏移、范围继承、引用分支和澄清的处理。[局部任务用途与进展交接](phase-1-1-1-task-purpose.md)说明学生只报进展时怎样找回待答问题，以及为什么不能按引用判断研究主线。
 
 | 改动范围 | 可复用的实现 | 拟议改动 |
 |---|---|---|
-| 入口与带教 · 1.1.1–1.1.3 | [导师入口](../../research-mentor/SKILL.md)、[研究契约摘要](../../research-mentor/scripts/portfolio.py#L92-L100) | [当前关注点](../../research-mentor/references/research-context.md)已接入。路线辨认、事前判据另按对应小点讨论。 |
-| 工作与决定 · 1.1.4–1.1.6 | [任务恢复](../../research-mentor/scripts/memory.py#L383-L466)、[计划与实际尝试](../../research-mentor/scripts/checkpoint.py#L30-L52)、[任务交接](../../research-mentor/references/handoffs.md) | 优先组合现有记录与真实原件。普通接手无需先建卡。记录缺失时按材料恢复能证实的部分。保留来源、冲突和需核实项。 |
+| 入口与带教 · 1.1.1–1.1.3 | [导师入口](../../research-mentor/SKILL.md)、[研究契约摘要](../../research-mentor/scripts/portfolio.py#L112-L149) | [当前关注点](../../research-mentor/references/research-context.md)已接入。路线辨认、事前判据另按对应小点讨论。 |
+| 工作与决定 · 1.1.4–1.1.6 | [任务恢复](../../research-mentor/scripts/memory.py#L384-L461)、[计划与实际尝试](../../research-mentor/scripts/checkpoint.py#L30-L52)、[任务交接](../../research-mentor/references/handoffs.md) | 优先组合现有记录与真实原件。普通接手无需先建卡。记录缺失时按材料恢复能证实的部分。保留来源、冲突和需核实项。 |
 | 依据与变化 · 1.1.7–1.1.9 | [证据追踪](../../research-mentor/scripts/connections.py#L38-L62)、[窗口路径](../../research-mentor/scripts/navigation.py)、[影响提醒](../../research-mentor/scripts/impact.py#L51)、[核验范围](../../research-mentor/scripts/checkpoint.py#L80-L99) | 复用已有依赖和版本关系。摘要只作定位线索，核实具体原件后再描述状态。若现有输出确实缺少可重复计算的事实，再单独提出最小只读脚本改动。 |
 
 **信息怎样传递。** 先按问题整理「当前对象与原目标 → 原判据 → 实际尝试与决定 → 证据位置与版本 → 变化和未决项」。各项允许未知或不适用。承载信息的是当轮材料和已有记录，初版不新增命令、数据库、全局状态或第二套任务栈。只读还原不写入课题、不改变焦点。临时咨询只用本轮允许的材料，禁止跨项目取证。
