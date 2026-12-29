@@ -1,6 +1,6 @@
 # ResearchMentor 个人科研导师框架 v0.2
 
-2026-12-28 · [基础版已实现](../README.md)。以下保留整体设计目标，具体边界见[验证结果](memory-and-resumption.md)。
+**历史设计 · 2026-12-28。** [v0.2 基础版已实现](../README.md)，具体边界见[验证结果](memory-and-resumption.md)。本页记录当时的取舍和开发顺序。后续工作请使用[当前路线图](architecture/08-roadmap.md)及[阶段 Issue](https://github.com/Yijin-Chen17/ResearchMentor/issues/1)。
 
 **一个课题可以同时有几个尚未解决的问题。每个问题都要能单独暂停、恢复、改判。** 同一窗口可以在不同问题之间跳转，不同窗口也可以围绕同一问题工作。导师需要知道你为什么在做这件事、哪些证据还能用，以及从哪里接着做。
 

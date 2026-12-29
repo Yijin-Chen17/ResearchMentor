@@ -1,5 +1,7 @@
 # ResearchMentor 对照 ARIS 后还缺什么
 
+**历史对标记录。** 以下缺口和优先级对应当时的版本。后续开发以[当前路线图](architecture/08-roadmap.md)为准，具体方法由项目[自行构建和验证](architecture/06-methods.md)。
+
 **最值得补的是三次判断。** 新论文出现后，原创新点是否还成立？实验跑完后，原来的预测得到了什么回答？写进论文的每一个关键数字，换个窗口还能从原数据算出来吗？这三处会直接改变学生下一步花时间做什么。
 
 本次检查 ResearchMentor `0253bd5` 的 [Skill 入口](../research-mentor/SKILL.md)、[22 类卡片](../research-mentor/scripts/cards.py)、指导文件和 CLI。按[本地版本清单](repositories/sources.tsv)逐项归类 [ARIS 的 88 个一级技能](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/tree/d2d74840ad3f5937f4c7b0a16492a1438b5d6a49/skills)，深入核对关键流程、共享规则、模板和部分脚本，并参考另外五个项目。附录按入口归类，包含平台适配与废弃别名。数量不能换算成能力覆盖率。上游依据是固定版本的设计和源码，未运行上游自动化服务。

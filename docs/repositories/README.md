@@ -1,6 +1,8 @@
 # ResearchMentor 本地参考库
 
-2026-12-28 收录 12 个公开仓库，按 GitHub 的「作者/仓库」路径存放。每个目录是独立的 Git 浅克隆，保留下载时默认分支的工作文件、最近一次提交和远端地址。具体版本见 [sources.tsv](sources.tsv)，使用计划见[导师框架](../research-mentor-plan.md)。
+2026-12-28 收录 12 个公开仓库，按 GitHub 的「作者/仓库」路径存放。每个目录是独立的 Git 浅克隆，保留下载时默认分支的工作文件、最近一次提交和远端地址。具体版本见 [sources.tsv](sources.tsv)，使用计划见[自建科研方法](../architecture/06-methods.md)和[开发路线图](../architecture/08-roadmap.md)。
+
+**仅供开发调研。** 开发某个小功能时，核读相关原件，比较判断依据，讨论后在 ResearchMentor 内实现。运行导师无需安装或调用这些 Skill，也无需保留此目录。
 
 ## 按问题找原文
 
