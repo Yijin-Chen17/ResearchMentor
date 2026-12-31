@@ -159,6 +159,16 @@ def compare(root, baseline, candidate, unit, metric, direction, scale, controls,
         for column in controls:
             if a[key][1][column] != b[key][1][column]:
                 raise ValueError(f"Control mismatch at {unit}={key}, column {column}")
+    return describe(a, b, baseline, candidate, files, unit, metric, direction, scale, controls,
+                    extra_a=extra_a, extra_b=extra_b, coverage=coverage if manifest is not None else None,
+                    expected=expected, minimum=minimum, hits=hits, panel=panel, conditions=conditions,
+                    group=group, series=series)
+
+
+def describe(a, b, baseline, candidate, files, unit, metric, direction, scale, controls, *,
+             extra_a, extra_b, coverage=None, expected=None, minimum=None, hits=False,
+             panel=None, conditions=None, group=None, series=False):
+    """Summarize already matched, validated rows using the same units as compare."""
     factor = 100 if scale == "fraction" else 1
     changes = {k: (b[k][0] - a[k][0]) * factor for k in a}
     sign = 1 if direction == "higher" else -1
@@ -190,7 +200,7 @@ def compare(root, baseline, candidate, unit, metric, direction, scale, controls,
                 improved_examples=cases(True), regressed_examples=cases(False),
                 scope="Unweighted candidate minus baseline. Descriptive only. "
                       "Verify independence, controls, coverage and uncertainty separately.")
-    if manifest is not None:
+    if coverage is not None:
         result["coverage"] = coverage
     if expected is not None:
         result["change_check"] = _printed_change(a, b, factor, expected)
@@ -216,6 +226,10 @@ def compare(root, baseline, candidate, unit, metric, direction, scale, controls,
                  wins=sum(gains[k] > 0 for k in keys), losses=sum(gains[k] < 0 for k in keys),
                  ties=sum(gains[k] == 0 for k in keys))
             for value, keys in sorted(groups.items())]
+        result["group_count"] = len(groups)
+        for name, values_by_id in (("baseline", a), ("candidate", b)):
+            result["equal_group_" + name + "_mean"] = number(mean(
+                mean(values_by_id[k][0] for k in keys) for keys in groups.values()))
         result["equal_group_mean_change"] = number(mean(
             mean(changes[k] for k in keys) for keys in groups.values()))
     if series:
