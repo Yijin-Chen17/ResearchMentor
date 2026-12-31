@@ -16,6 +16,7 @@ import impact
 import inquiries
 import panel
 import portfolio
+import proposals
 import routes
 from connections import Connections, summary
 from navigation import LIVE, Navigation, stack_ids
@@ -286,6 +287,10 @@ class Notebook:
             graph = self._index(db)
             return discovery.methods(graph.notes, graph.check, domain, terms, limit)
 
+    def proposal(self, key, action, expected, data):
+        with self.transaction(write=action != "show") as db:
+            return proposals.run(self, db, key, action, expected, data)
+
     def evidence_view(self, view, target):
         with self.transaction() as db:
             read = lru_cache(maxsize=None)(lambda key, rev=None: self._read(db, key, rev))
@@ -531,7 +536,8 @@ class Notebook:
                         options=options, profiles=profiles,
                         routes=routes.briefs(open_routes[:8], graph, nav.read, self.root, resume=True),
                         route_count=len(open_routes),
-                        contracts=contracts, evidence_alerts=reminders, evidence_alert_count=len(alerts),
+                        contracts=contracts, proposals=proposals.summaries(db, graph, alerts),
+                        evidence_alerts=reminders, evidence_alert_count=len(alerts),
                         panels=panel.summaries(db, graph),
                         management=progress.overview(), coaching=signals, exercises=exercises,
                         return_point=point, recorded_running=running, **nearby)

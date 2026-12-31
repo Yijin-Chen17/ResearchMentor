@@ -11,6 +11,7 @@ from datetime import date
 import audit
 import cards
 import guidance
+import proposals
 from paired import compare
 from memory import Conflict, Notebook, encode, fingerprint
 from project import discover, status, toggle
@@ -35,6 +36,10 @@ def parser():
     methods.add_argument("--limit", type=int, default=5, help="Maximum rows per group")
     sub.add_parser("assess", help="View claim coverage and remaining research value").add_argument("key")
     sub.add_parser("portfolio", help="Review an idea pool and its decision history").add_argument("key")
+    proposal = sub.add_parser("proposal", help="Review a proposed project without creating or executing it")
+    proposal.add_argument("key", help="Idea card ID")
+    proposal.add_argument("action", nargs="?", choices=proposals.ACTIONS, default="show")
+    proposal.add_argument("--rev", type=int, help="Expected revision for writes or historical revision to read")
     sub.add_parser("impact", help="Review evidence changes and affected work").add_argument("key", nargs="?")
     sub.add_parser("checkpoint", help="Check plan coverage and primary prediction").add_argument("key")
     route = sub.add_parser("route", help="Inspect a proof, benchmark, or systematic review and its handoffs")
@@ -147,6 +152,9 @@ def execute(args):
         return cards.report(book.resume(args.key), book.history_at)
     if cmd == "brief":
         return guidance.brief(book.resume(args.key))
+    if cmd == "proposal":
+        data = None if args.action == "show" else json.load(sys.stdin)
+        return book.proposal(args.key, args.action, args.rev, data)
     if cmd == "panel":
         data = None if args.action in {"show", "packet", "continue", "recheck"} else json.load(sys.stdin)
         # Deliberately omit project path, window metadata and unrelated notebook state.
