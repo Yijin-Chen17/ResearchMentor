@@ -70,6 +70,46 @@ def _draw(folder, args, rows, mpl):
             "chart": "paired change" if small else "empirical CDF"}
 
 
+def _weighting(folder, args, summary):
+    """Two descriptive estimands on the same axis, never disclose group identifiers."""
+    from matplotlib.figure import Figure
+    from matplotlib.ticker import MaxNLocator
+
+    zh = args.lang == "zh"
+    n, g = summary["count"], summary["group_count"]
+    counts = [row["count"] for row in summary["groups"]]
+    sizes = ", ".join(str(c) for c in sorted(counts, reverse=True)) if g <= 8 else f"{min(counts)}–{max(counts)}"
+    if g > 8:
+        sizes = ("范围 " if zh else "range ") + sizes
+    fig = Figure(figsize=(7.1, 2.55), layout="constrained")
+    ax = fig.subplots()
+    title = f"{args.labels[1]} − {args.labels[0]}   /   {args.measure}"
+    ax.set_title(title, loc="left", weight="bold", fontsize=12, pad=13)
+    ax.set_yticks([1, 0], [("逐行等权" if zh else "Equal per row") + f"  (n={n})",
+                           ("逐组等权" if zh else "Equal per group") + f"  (n={g})"])
+    unit = ("百分点" if zh else "percentage points") if args.scale == "fraction" else args.measure
+    subtitle = ("每组行数" if zh else "Rows per group") + "  " + sizes
+    ax.set_xlabel(unit + "    /    " + subtitle, labelpad=7)
+    ax.spines[:].set_visible(False)
+    ax.tick_params(length=0, pad=6)
+    ax.grid(axis="x", color="#dce4e9", linewidth=.7)
+    ax.set_axisbelow(True)
+    ax.axvline(0, color="#475665", lw=1.2)
+    values = [summary["mean_change"], summary["equal_group_mean_change"]]
+    limit = max(map(abs, values)) or 1
+    ax.set_xlim(-1.65 * limit, 1.65 * limit)
+    ax.set_ylim(-.53, 1.53)
+    ax.xaxis.set_major_locator(MaxNLocator(nbins=6))
+    for y, val, color, marker in zip((1, 0), values, ("#076b84", "#a34618"), ("o", "D")):
+        ax.plot([0, val], [y, y], color=color, lw=2.2)
+        ax.plot(val, y, color=color, marker=marker, ms=8)
+        label = f"{val:+.2f}" if abs(val) >= .01 and abs(val) < 10000 else (f"{val:+.3g}" if val else "0")
+        ax.annotate(label, (val, y), (10 if val >= 0 else -10, 0), textcoords="offset points",
+                    ha="left" if val >= 0 else "right", va="center", color=color, weight="bold")
+    for fmt in ("png", "svg", "pdf"):
+        fig.savefig(folder / ("weighting." + fmt), dpi=180, bbox_inches="tight", pad_inches=.12)
+
+
 def export(root, args, rows, result):
     dest = Path(args.out)
     folder = (root / dest).resolve()
@@ -98,6 +138,9 @@ def export(root, args, rows, result):
                 warnings.filterwarnings("error", message="Glyph .* missing from .*font")
                 try:
                     metadata.update(_draw(staging, args, rows, mpl))
+                    if "groups" in result:
+                        _weighting(staging, args, result)
+                        metadata["weighting_chart"] = "equal rows vs equal groups, descriptive only"
                 except UserWarning as exc:
                     raise ValueError(f"Check label fonts before export: {exc}") from exc
         with (staging / "pairs.csv").open("w", encoding="utf-8", newline="") as f:

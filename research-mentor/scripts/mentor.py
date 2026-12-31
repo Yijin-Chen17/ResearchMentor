@@ -120,6 +120,8 @@ def parser():
     contrast.add_argument("--conditions", type=int, help="Expected number of conditions per subject")
     contrast.add_argument("--expect-change", help="Check printed mean change at the supplied decimal precision")
     plot = sub.add_parser("plot", parents=[pairing], help="Export a paired change plot with Matplotlib")
+    plot.add_argument("--manifest", help="Frozen list of expected observations")
+    plot.add_argument("--group", help="Add an equal-row versus equal-group change figure")
     plot.add_argument("--out", required=True, help="New directory relative to the project")
     plot.add_argument("--labels", nargs=2, metavar=("BASELINE", "CANDIDATE"), required=True)
     plot.add_argument("--lang", choices=("en", "zh"), default="en", help="Figure label language")

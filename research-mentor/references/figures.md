@@ -2,6 +2,16 @@
 
 先确定要让读者看出的一个关系。打开原始数据、来源脚本或现有图，找对应主张。先口述横纵轴、每个标记代表谁、单位与分母，画一个最小面板。已有图先按印刷尺寸看，再放大看标记和图例。只拿到截图时可提设计修改，不从像素臆造精确数据。
 
+## 两种加权会影响读者的决定时
+
+从已核的 [原始配对](experiment-analysis.md) 出发。在新目录中执行的示例为
+
+```sh
+M plot derived/baseline.csv derived/candidate.csv --id qid --metric hit --scale fraction --direction higher --manifest assignment.csv --match batch --group uid --labels Old New --measure "On-time first hit" --out charts
+```
+
+除了 change 原图，weighting 展示同轴的等行与等组差，圆点与菱形表示口径，正负由相对零线的位置判断。打开成品核分母、图注和裁切。不同映射各自出图，等权与原目标分开说明。组内标识不上图，summary.json 和 pairs.csv 是本地依据，可能包含标识。分组来源要从原映射核到清单，图命令只核已给表的两侧一致性和清单 ID。
+
 ## 按问题选图
 
 | 读者要看什么 | 先怎么画 | 容易误读的地方 |
