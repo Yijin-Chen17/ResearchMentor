@@ -110,6 +110,13 @@ def run(root):
     d = primary["diagonal"]
     assert result["change_check"]["matches"] and result["count"] == 1800
     assert [result["panel"][k] for k in ("count","wins","losses","ties")] == [450,350,17,83]
+    local = result["panel"]["local_losses"]
+    assert local["by_net_outcome"] == {"win": 16, "tie": 23, "loss": 17}
+    assert local["subjects"] == 56 and local["hidden"] == 39
+    for path in files:
+        scan = m("scan-table", path, "--key", "image", "offset", "--number", "hit", "--by", "offset")
+        assert scan["rows"] == scan["keys"]["distinct"] == scan["columns"]["hit"]["finite"] == 1800
+        assert sorted(g["rows"] for g in scan["groups"]) == [450] * 4
     assert [result["wins"],result["losses"]] == [d["flips_up"], d["flips_down"]]
     assert d["ci"][0] > 0 and primary["original"]["pp"] >= -1
     for arm, path in zip(("base", "aug"), files):

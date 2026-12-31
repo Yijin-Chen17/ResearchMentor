@@ -95,13 +95,14 @@ $research-mentor 开启
 |---|---|
 | [实验设计](research-mentor/references/experiment-design.md) | 「我觉得多加一个打分器会更好，但只够再跑一组。先带我选最能说明问题的对照。」 |
 | [实验实施](research-mentor/references/experiment-run.md) | 「从一条输入走到指标，帮我验证开关真的起作用，再试跑最小规模。」 |
-| [结果分析](research-mentor/references/experiment-analysis.md) | 「这两份 CSV 能直接比吗？帮我复算提升，找一条变好和一条变差的样本。」 |
+| [结果分析](research-mentor/references/experiment-analysis.md) | 「这批都跑完了，带我看一遍。哪些数据有问题，哪些现象值得追？」也可以只核一项、只要提示或直接交付。 |
 | [失败诊断](research-mentor/references/failure-diagnosis.md) | 「平均分没变。先帮我查是没跑到新逻辑，还是改了分数也没有改变排名。」 |
 | [下一轮改进](research-mentor/references/improvement.md) | 「根据反例判断要补数据、改一个机制，还是停掉这条路线，写清怎么改判。」 |
 
 导师可按需保存方案、每次运行、分析、诊断和改进决策。换窗口能从中断点复核文件和结论。也可只读比较两个逐样本 CSV。以下示例要求项目已开启，文件路径相对项目根目录，指标是取值 0 到 1 的命中值。
 
 ```sh
+python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py scan-table toy/baseline.csv --key qid --number hit
 python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py compare toy/baseline.csv toy/rerank.csv --id qid --metric hit --direction higher --scale fraction --match split depth candidates truth
 ```
 

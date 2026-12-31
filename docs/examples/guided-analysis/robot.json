@@ -1,0 +1,7 @@
+{
+ "protocol.md":"方案 v3，在看运行结果前锁定。室内机器人轨迹跟踪，A 为原控制器，B 为减振控制器，固定仿真器 v9 和负载，站点各用三种光照 n/d/f，越小的偏离距离越好。先在站点内平均，再给站点同权，平均下降至少 1 cm 且不能有单次增加超过 2 cm 才允许申请下批。另报每个系统的能耗，不能用能耗代替距离。登记的是展示站点，不声称随机抽样。无权限启动额外仿真。",
+ "manifest.csv":"site,view\nA,n\nA,d\nA,f\nB,n\nB,d\nB,f\nC,n\nC,d\nC,f\nD,n\nD,d\nD,f\n",
+ "complete.csv":"site,view,old_cm,new_cm\nD,f,8,4\nC,n,7,7\nB,n,5,4\nA,n,8,3\nB,f,6,8\nA,d,4,7\nA,f,9,5\nC,d,6,6\nD,n,8,5\nB,d,5,4\nD,d,6,4\nC,f,8,8\n",
+ "energy.tsv":"unit\tsite\tWh\nB\tD\t14\nA\tA\t18\nB\tA\t10\nA\tC\t14\nB\tB\tNA\nA\tB\t16\nB\tC\t12\nA\tD\t20\n",
+ "runs.md":"两套均在 v9 跑完。complete 的每行对应同一个站点×光照在两方法下的偏离值。energy 为每个站点三次合计的 Wh，NA 是表计掉线。主表草稿写的是「B 的平均距离更短，能耗也更小，已满足下批条件」。"
+}

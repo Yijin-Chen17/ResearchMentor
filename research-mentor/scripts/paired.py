@@ -74,15 +74,28 @@ def _panel(rows, changes, sign, subject, condition, expected):
     if len(levels) < 2 or (expected is not None and len(levels) != expected):
         raise ValueError(f"Check expected repeated conditions. Found {len(levels)} distinct {condition} values")
     deltas = []
-    for who, values in subjects.items():
+    affected = dict(win=0, tie=0, loss=0)
+    examples = []
+    for who in sorted(subjects):
+        values = subjects[who]
         if values.keys() != levels:
             raise ValueError(f"Incomplete panel for {subject}={who}. Missing {sorted(levels-values.keys())[:5]}")
-        deltas.append(mean(values.values()))
+        delta = mean(values.values())
+        deltas.append(delta)
+        worse = sorted(level for level, change in values.items() if change * sign < 0)
+        if worse:
+            outcome = "win" if delta * sign > 0 else "loss" if delta * sign < 0 else "tie"
+            affected[outcome] += 1
+            if outcome != "loss" and len(examples) < 3:
+                examples.append(dict(subject=who, outcome=outcome, condition=worse[0],
+                                     change=float(values[worse[0]])))
+    local = dict(subjects=sum(affected.values()), by_net_outcome=affected,
+                 hidden=affected["win"] + affected["tie"], hidden_examples=examples)
     return dict(subject=subject, condition=condition, count=len(deltas), levels=sorted(levels),
                 mean_change=float(mean(deltas)), median_change=float(median(deltas)),
                 paired_sample_sd=float(stdev(deltas)) if len(deltas) > 1 else None,
                 wins=sum(x * sign > 0 for x in deltas), losses=sum(x * sign < 0 for x in deltas),
-                ties=sum(x == 0 for x in deltas),
+                ties=sum(x == 0 for x in deltas), local_losses=local,
                 scope="Equal weight within subject. Top-level counts refer to rows. Independence not verified.")
 
 

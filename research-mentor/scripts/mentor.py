@@ -69,6 +69,12 @@ def parser():
     settings.add_argument("--rev", type=int)
     settings.add_argument("--learning", choices=("on", "off"))
     settings.add_argument("--review-days", type=int)
+    scan = sub.add_parser("scan-table", help="Inspect one raw CSV or TSV before computing results")
+    scan.add_argument("file")
+    scan.add_argument("--key", nargs="+", default=[], help="Columns identifying one expected observation")
+    scan.add_argument("--number", nargs="+", default=[], help="Columns expected to contain finite numbers")
+    scan.add_argument("--by", help="Low-cardinality column to report group coverage")
+    scan.add_argument("--missing", action="append", default=[], help="Additional literal missing token, repeatable")
     pairing = argparse.ArgumentParser(add_help=False)
     pairing.add_argument("baseline")
     pairing.add_argument("candidate")
@@ -155,6 +161,10 @@ def execute(args):
         result["settings"] = book.configure(args.rev, args.learning, args.review_days)
     elif cmd == "board":
         result.update(book.board(args.since))
+    elif cmd == "scan-table":
+        from table_scan import scan
+        result.update(scan(root, args.file, key=args.key, numbers=args.number,
+                           group=args.by, missing=args.missing))
     elif cmd in ("compare", "plot"):
         result.update(compare(root, args.baseline, args.candidate, args.unit, args.metric,
                               args.direction, args.scale, args.match, series=cmd == "plot",
