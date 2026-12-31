@@ -8,7 +8,7 @@
 
 - A1 已试 [主动核查](a1-1-first-check.md)、[建议下一步](a1-2-next-action.md)、[整批分析与自适应带教](a1-3-guided-analysis.md)。按真实需要选择讲解和参与方式，用能改变实际研究的判断检验带教效果。
 - [A3.1 发现问题](a3-1-question.md)已从模拟报告和实验原件试用。[A2.1 方法找回](a2-1-methods.md)已在同一课题跨窗试用。[A2.2 跨域找法](a2-2-search.md)已核两份公开原文并复测本地资料。[A3.2 贡献与价值](a3-2-contributions.md)已试。[A3.3 投入、复审与本人确认](a3-3-proposals.md)已试项目内跨窗接续。
-- [A4.1 判别实验](a4-1-design.md)已试方案跨窗找回。[A4.2 小试](a4-2-pilot.md)已验计分和坏输入。[A4.3 可追溯分析表](a4-3-tables.md)已复算，下一项是 [A4.4 下一笔投入](08e-delivery.md)。
+- [A4.1 判别实验](a4-1-design.md)已试方案跨窗找回。[A4.2 小试](a4-2-pilot.md)已验计分和坏输入。[A4.3 可追溯分析表](a4-3-tables.md)已复算。[A4.4 下一笔投入](a4-4-investment.md)已验门槛和精度，下一项是 [A4.5 第一版图文](08e-delivery.md)。
 
 ## 怎样判断导师真的帮上了忙
 

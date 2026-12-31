@@ -80,7 +80,7 @@ management 中 review_due 或 alerts 出现时，结合当前问题按[进度与
 | 实验跑完了、带我分析这一批、检查异常、比较 CSV | [结果分析](references/experiment-analysis.md) 按实际用途带做。整批请求先查全各组、失败与缺失，示范从原件到结果，交付主表、保护条件、分层异常和可追的反例。重复测量要查净改善或持平掩盖的局部回退。明确单项就只交该项和必要风险。 |
 | 实验是否跑齐、是否达标、论文数字对不对 | [实验验收与复算](references/verification.md) 对账已计划的比较，核原判据和实际稿件。 |
 | 报错、停滞、不稳定、没效果或好得可疑 | [失败诊断](references/failure-diagnosis.md) 定位第一处偏离，用低成本检查排除原因。 |
-| 下一步做什么、是否加模块、补实验还是停下 | [下一步取舍](references/improvement.md) 比较同一笔资源能换来什么证据。涉及整条路线再核[方向取舍](references/direction.md)。 |
+| 又失败了、下一步做什么、是否加模块、补实验还是停下 | [下一步取舍](references/improvement.md) 失真先修，能排除目标幅度就收缩，仍不确定时按独立单位估算剩余预算能达到的精度。涉及整条路线再核[方向取舍](references/direction.md)。 |
 | 如何提炼贡献、首创表述、对齐证据 | [贡献表述](references/claims.md) 从原句追到原始证据，给能保留的最强表述与降级理由。 |
 | 从结果组织故事、起草或改某一节 | [论文写作](references/writing.md) 用一个读者问题串起章节，示范落笔，检查前后承诺。 |
 | 画结果图、方法图、改图注 | [科研绘图](references/figures.md) 从问题选图形，用原数据生成、查看成图并复核数值。 |

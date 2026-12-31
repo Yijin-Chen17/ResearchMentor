@@ -78,6 +78,14 @@ def parser():
     settings.add_argument("--rev", type=int)
     settings.add_argument("--learning", choices=("on", "off"))
     settings.add_argument("--review-days", type=int)
+    precision = sub.add_parser("precision", help="Check an inclusive effect target and optional precision scenario")
+    precision.add_argument("--integrity", choices=("checked", "invalid", "unknown"), required=True)
+    precision.add_argument("--target", choices=("at-least", "at-most"))
+    for flag in ("lower", "upper", "threshold", "half-width"):
+        precision.add_argument("--" + flag)
+    for flag in ("n", "extra"):
+        precision.add_argument("--" + flag, type=int)
+    precision.add_argument("--iid-scaling", action="store_true", help="Assume stable independent-unit scaling")
     deadline = sub.add_parser("score-deadline", help="Check binary hits against a fixed time limit and manifest")
     deadline.add_argument("file")
     deadline.add_argument("--id", dest="unit", required=True)
@@ -187,6 +195,9 @@ def execute(args):
         result["settings"] = book.configure(args.rev, args.learning, args.review_days)
     elif cmd == "board":
         result.update(book.board(args.since))
+    elif cmd == "precision":
+        import precision
+        result.update(precision.inspect(args))
     elif cmd == "score-deadline":
         from deadline import score
         result.update(score(root, args))
