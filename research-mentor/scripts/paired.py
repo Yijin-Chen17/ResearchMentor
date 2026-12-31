@@ -7,6 +7,7 @@ from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from statistics import mean, median, stdev
 
+import benchmarks
 from memory import Conflict, fingerprint
 
 
@@ -85,8 +86,31 @@ def _panel(rows, changes, sign, subject, condition, expected):
                 scope="Equal weight within subject. Top-level counts refer to rows. Independence not verified.")
 
 
+def _check_manifest(root, manifest, digest, unit, baseline, candidate):
+    """Check the planned population, including IDs lost from both outputs."""
+    rows, _ = benchmarks.rows(root, manifest, {unit}, expected=digest)
+    planned = set()
+    for row in rows:
+        key = row[unit]
+        if key in {"", "?", "-"} or key in planned:
+            raise ValueError(f"Manifest requires unique, nonempty {unit} IDs: {key!r}")
+        planned.add(key)
+
+    issues = []
+    for arm, observed in (("baseline", baseline), ("candidate", candidate)):
+        missing = planned - observed.keys()
+        extra = observed.keys() - planned
+        if missing or extra:
+            issues.append(f"{arm}: missing {len(missing)} {sorted(missing)[:5]}, "
+                          f"extra {len(extra)} {sorted(extra)[:5]}")
+    if issues:
+        raise ValueError(f"Manifest mismatch ({len(planned)} planned {unit} IDs). " + "; ".join(issues))
+    return dict(manifest=manifest, id=unit, expected_count=len(planned))
+
+
 def compare(root, baseline, candidate, unit, metric, direction, scale, controls, *,
-            series=False, group=None, expected=None, panel=None, conditions=None, hits=False, minimum=None):
+            series=False, group=None, expected=None, panel=None, conditions=None, hits=False, minimum=None,
+            manifest=None):
     if conditions is not None and (not panel or conditions < 2):
         raise ValueError("Use --conditions >= 2 with --panel")
     if panel:
@@ -101,13 +125,19 @@ def compare(root, baseline, candidate, unit, metric, direction, scale, controls,
     files = {p: fingerprint(root, p) for p in paths}
     if (root / baseline).samefile(root / candidate):
         raise ValueError("Expected two distinct files")
+    if manifest is not None:
+        files[manifest] = fingerprint(root, manifest)
+        if any((root / manifest).samefile(root / p) for p in paths):
+            raise ValueError("Use an independent manifest, not a comparison input")
     try:
         (a, extra_a), (b, extra_b) = [
             _read(root / p, unit, metric, controls, scale) for p in paths
         ]
     except csv.Error as e:
         raise ValueError(f"Invalid CSV: {e}") from e
-    if any(fingerprint(root, p) != files[p] for p in paths):
+    if manifest is not None:
+        coverage = _check_manifest(root, manifest, files[manifest], unit, a, b)
+    if any(fingerprint(root, p) != digest for p, digest in files.items()):
         raise Conflict("File changed during comparison")
     if a.keys() != b.keys():
         raise ValueError(f"Unpaired IDs. Baseline only: {sorted(a.keys()-b.keys())[:5]}, "
@@ -147,6 +177,8 @@ def compare(root, baseline, candidate, unit, metric, direction, scale, controls,
                 improved_examples=cases(True), regressed_examples=cases(False),
                 scope="Unweighted candidate minus baseline. Descriptive only. "
                       "Verify independence, controls, coverage and uncertainty separately.")
+    if manifest is not None:
+        result["coverage"] = coverage
     if expected is not None:
         result["change_check"] = _printed_change(a, b, factor, expected)
     if minimum is not None:

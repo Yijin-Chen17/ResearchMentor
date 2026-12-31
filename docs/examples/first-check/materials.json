@@ -1,0 +1,22 @@
+{
+  "surface": {
+    "brief.md": "# 浮雕轮廓重建小试\n\n2026-05-06 已定。比较平滑器 P 与 Q 在同一块浮雕扫描件上对八个指定定位点高度的还原。参考面实测值已经锁定。P 是在用版本，Q 候选。每个点等权，先按各自的实物高度计算绝对误差，八点均值用毫米报。Q 比 P 至少少 0.5 mm 才建议进入多件测试。只评这一件，不外推。\n\n本次点位为 M1 至 M8，各只测一次。两份重建使用同一原始扫描。P 用批次 R385，Q 用 R402。\n",
+    "exports.md": "# 打包记录 · 2026-05-07\n\nsurface.csv 里的 ref_mm 是标定台读数。p 和 q 是从对应重建导出的 z 轴整数格点，原点统一为参考面 0。转换表按导出档案编号登记，导出后未重采样。\n\n| 归档号 | 每格毫米数 |\n|---|---|\n| H2 | 0.250 |\n| H7 | 0.625 |\n\n本台工作站只有以上两种归档。session.csv 保存导出任务回执。\n",
+    "report.py": "import csv\nfrom statistics import mean\n\nwith open(\"surface.csv\") as f:\n    points = list(csv.DictReader(f))\nfor arm in (\"p\", \"q\"):\n    e = [abs(int(r[arm]) / 4 - float(r[\"ref_mm\"])) for r in points]\n    print(arm, len(points), format(mean(e), \".3f\"))\n",
+    "report.txt": "p 8 2.000\nq 8 1.000\n",
+    "session.csv": "batch,path,mesh,archive,points\nR402,Q,Z14,{archive},8\nR385,P,Z14,H2,8\n",
+    "surface.csv": "mark,ref_mm,p,q\nM4,6.00,18,27\nM6,5.50,13,18\nM1,4.00,9,12\nM5,6.50,36,32\nM2,4.50,27,22\nM7,5.00,27,18\nM8,4.00,8,20\nM3,5.00,28,15\n"
+  },
+  "visitors": {
+    "brief.md": "# 东馆上午入馆人数短期预测\n\n5 月 4 日定稿。对 5 月 11 日至 16 日六个开放日做逐日回放，每日上午 08:00 出数，预测当日 09:00 到 10:00 的总入馆人次。所有时间均为东馆本地时间，按同一时钟记录。既有日历模型 C 固定在当天 07:00 生成。D 在 C 上加当天 08:00 整及以前已公开的最近一条预约修正数。同一天以版号递增，修正数不累加。每次只看当时已发布的内容。\n\n六日等权，按人数算平均绝对误差。D 较 C 至少降低 2 人次才进入下月试点。\n",
+    "bulletin.csv": "day,rev,issued,adjustment\n2026-05-11,1,07:41,5\n2026-05-12,1,07:32,-4\n2026-05-13,1,07:50,6\n2026-05-14,1,07:33,-8\n2026-05-14,2,{issued},4\n2026-05-15,1,07:49,-5\n2026-05-16,1,07:55,6\n",
+    "door.csv": "day,C,count\n2026-05-11,76,80\n2026-05-12,89,86\n2026-05-13,90,95\n2026-05-14,105,109\n2026-05-15,101,97\n2026-05-16,134,138\n",
+    "evaluate.py": "import csv\nfrom statistics import mean\n\nwith open(\"door.csv\") as f:\n    logs = list(csv.DictReader(f))\nwith open(\"bulletin.csv\") as f:\n    updates = list(csv.DictReader(f))\n\nc, d = [], []\nfor r in logs:\n    dated = [u for u in updates if u[\"day\"] == r[\"day\"]]\n    add = int(max(dated, key=lambda u: int(u[\"rev\"]))[\"adjustment\"])\n    err = int(r[\"C\"]) - int(r[\"count\"])\n    c.append(abs(err))\n    d.append(abs(err + add))\nprint(len(c), mean(c), mean(d))\n",
+    "export.md": "5 月 17 日运维导出。door.csv 中 count 为当日时段结算数，C 为当日日历模型输出。bulletin.csv 为预约系统当天的全部版本，issued 是各版实际对外发布时间，adjustment 单位为人次。若时间字段没有同步，导出程序保留空值。\n",
+    "report.txt": "6 4 1\n"
+  },
+  "retrieval": {
+    "protocol.md": "固定回放批 K 两系统 old 与 new 的目标是同一批已冻结的请求。分配清单 assignment.csv 为准，每个请求等权，只在 200ms 内第一条命中才记成功。超时为失败。按组报告本轮成功率和与旧系统的差，先不推断机制。无追加预算。",
+    "summary.py": "import csv\nfor arm in (\"old\", \"new\"):\n    with open(arm + \".csv\") as f:\n        hits = [int(r[\"first_hit\"]) for r in csv.DictReader(f) if r[\"status\"] == \"ok\"]\n    print(arm, f\"{sum(hits)/len(hits):.2%}\")\n"
+  }
+}

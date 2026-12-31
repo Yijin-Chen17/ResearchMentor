@@ -65,7 +65,7 @@ management 中 review_due 或 alerts 出现时，结合当前问题按[进度与
 | 选题有没有价值、是否值得做 | [研究价值](references/value.md) 查最近工作，明确谁的选择会变、廉价替代与停止条件。 |
 | 从初步 Idea 定对照、指标、预算 | [实验设计](references/experiment-design.md) 把主张变成能区分解释的比较和事前判据。 |
 | 怎么实现、跑实验、复现代码、检查进度 | [实验实施](references/experiment-run.md) 跟一个样本走通代码与评测，实查产物和运行状态。 |
-| 看数字、比较 CSV、判断能否下结论 | [结果分析](references/experiment-analysis.md) 核对可比性，复算差值，指出证据边界。 |
+| 实验跑完了帮我看看、比较 CSV、判断数字能否支持结论 | [结果分析](references/experiment-analysis.md) 先按原约定查一处会改变判断的原件。当轮给出核算、结论边界和建议。除非本人留给自己做，别把已有定论的步骤变成必答题。 |
 | 实验是否跑齐、是否达标、论文数字对不对 | [实验验收与复算](references/verification.md) 对账已计划的比较，核原判据和实际稿件。 |
 | 报错、停滞、不稳定、没效果或好得可疑 | [失败诊断](references/failure-diagnosis.md) 定位第一处偏离，用低成本检查排除原因。 |
 | 继续、补实验、改方法还是止损 | [下一轮改进](references/improvement.md) 先判断瓶颈，选一项改动和回退标准。 |
