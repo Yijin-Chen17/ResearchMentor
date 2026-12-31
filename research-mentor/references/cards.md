@@ -17,6 +17,7 @@
 | signal | [影响复核](impact.md)绑定来源与目标的具体版本，说明支持、反驳、取代、无关或待核。默认 evidence。 |
 | reading | access 选 metadata、abstract、excerpt、full。evidence 每一项 level 选 metadata、abstract 或 body。body 只用于亲自看过的正文、图表或明确的正文片段。at 写稳定位置。只有摘要就写摘要，不补推测。claim 只写原作者表达的主张或规则，observation 写原件内容，自己复算要标明。跨文献比较和「与我方等价」属于导师分析，放到 finding 或对照卡。 |
 | idea | 一张卡一个可反驳方向。标清触发现象与来源、价值、假设、对手解释、预测、测试、放弃条件与预算。 |
+| reading 的可选 methods | `M schema reading --extended` 查看字段。一个独立操作一行，at 对到本卡 evidence 的具体 body 位置。用 [methods](methods.md) 找回，原先的 method 仍为全文方法概述。 |
 | overlap | comparisons 每行一个我方主张和一个精读卡 ID。at 原样匹配该卡的位置。same、partial、different 只用于正文中有直接依据的相对判断。仅摘要或缺资料用 unknown。无可比论文时 paper 用 ?，at 说明缺口，verdict 用 unknown。 |
 
 示例仅为演示，省略了示例文件指纹，真实使用须换为当前材料。

@@ -29,6 +29,10 @@ def parser():
     sub.add_parser("matrix", help="Compare evidence from reading cards").add_argument("keys", nargs="+")
     sub.add_parser("audit", help="Inspect bound evidence and unresolved risks").add_argument("key")
     sub.add_parser("scout", help="Rank local readings and supplied candidates per query from JSON stdin")
+    methods = sub.add_parser("methods", help="Recall methods from project readings without changing focus")
+    methods.add_argument("--domain", required=True, help="Current target field, independent of the source field")
+    methods.add_argument("--term", action="append", default=[], help="Relationship or operation, repeat for alternatives")
+    methods.add_argument("--limit", type=int, default=5, help="Maximum rows per group")
     sub.add_parser("assess", help="View claim coverage and remaining research value").add_argument("key")
     sub.add_parser("portfolio", help="Review an idea pool and its decision history").add_argument("key")
     sub.add_parser("impact", help="Review evidence changes and affected work").add_argument("key", nargs="?")
@@ -149,6 +153,8 @@ def execute(args):
         return book.panel(args.key, args.action, args.rev, data)
     if cmd == "scout":
         result.update(book.scout(json.load(sys.stdin)))
+    elif cmd == "methods":
+        result.update(book.methods(args.domain, args.term, args.limit))
     elif cmd == "route":
         result.update(book.research_view(cmd, args.key, args.predictions, args.split))
     elif cmd in {"impact", "assess", "audit", "checkpoint", "portfolio"}:

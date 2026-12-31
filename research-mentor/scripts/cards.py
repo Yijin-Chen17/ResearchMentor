@@ -108,6 +108,7 @@ for extension in (guidance, discovery, portfolio, verification, *routes.EXTENSIO
 
 
 TABLES["survey"]["queries"]["search_state"] = "检索执行状态"
+OPTIONAL_TABLES = {**verification.ROWS, "reading": {"methods": discovery.METHOD}}
 
 
 def template(module, extended=False):
@@ -119,7 +120,7 @@ def template(module, extended=False):
         data.update(example(guidance.OPTIONAL.get(module, {})))
         data.update(example(verification.OPTIONAL.get(module, {})))
         data.update(example(verification.EXTRA.get(module, {})))
-        data.update({k: [example(v)] for k, v in verification.ROWS.get(module, {}).items()})
+        data.update({k: [example(v)] for k, v in OPTIONAL_TABLES.get(module, {}).items()})
     return dict(question="要解决的问题", finding="当前判断及边界", next_step="下一步", data=data)
 
 
@@ -176,6 +177,7 @@ def validate(card, depends, read, files, root):
         for row in data["evidence"]:
             if row["level"] not in allowed.get(data["access"], CODES["level"]):
                 raise ValueError("Evidence exceeds the recorded reading access")
+        discovery.validate_methods(data)
     if module == "overlap":
         for row in data["comparisons"]:
             key = row["paper"]
@@ -280,7 +282,7 @@ def layout(module, data):
     fields = verification.EXTRA.get(module, {})
     extra = fields if data.keys() & fields.keys() else {}
     optional = {k: v for ext in (guidance, verification) for k, v in ext.OPTIONAL.get(module, {}).items() if k in data}
-    rows = {k: v for k, v in verification.ROWS.get(module, {}).items() if k in data}
+    rows = {k: v for k, v in OPTIONAL_TABLES.get(module, {}).items() if k in data}
     return {**FIELDS[module], **extra, **optional}, {**TABLES[module], **rows}
 
 

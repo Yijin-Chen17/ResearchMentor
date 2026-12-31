@@ -4,6 +4,9 @@ import re
 import unicodedata
 
 KINDS = {"transfer": "evidence", "value": "decision"}
+METHOD = {"at": "正文位置", "domain": "来源方向", "purpose": "用途和可检索的关系",
+          "unit": "对象、观测与匹配单位", "operation": "原文操作和输出口径",
+          "assumptions": "成立前提", "limits": "限制和未说明处"}
 TITLES = {"transfer": "跨领域迁移", "value": "查新后的研究价值"}
 FIELDS = {
     "transfer": {"paper": "来源精读卡 ID", "at": "原文位置", "domain": "来源领域",
@@ -135,6 +138,67 @@ def normalize(text):
     return re.sub(r"[\s\-‐‑–—_]+", " ", unicodedata.normalize("NFKC", text).casefold()).strip()
 
 
+def _term_pattern(word):
+    return re.compile(r"(?<![a-z0-9])" + re.escape(normalize(word)) + r"(?![a-z0-9])")
+
+
+def validate_methods(data):
+    body = {row["at"] for row in data["evidence"] if row["level"] == "body"}
+    seen = set()
+    for row in data.get("methods", []):
+        if row["at"] not in body or row["at"].strip() == "?":
+            raise ValueError("A reusable method must cite an exact body evidence location")
+        for key in ("domain", "purpose", "unit", "operation"):
+            if not normalize(row[key]) or row[key].strip() == "?":
+                raise ValueError("A method needs a specific " + key)
+        identity = tuple(row[k].strip() for k in METHOD)
+        if identity in seen:
+            raise ValueError("Repeated method row")
+        seen.add(identity)
+
+
+def methods(notes, check, domain, terms, limit):
+    """Retrieve located operations, never infer applicability or merge paper versions."""
+    target = normalize(domain)
+    if not target or target == "?" or limit < 1 or any(not normalize(t) for t in terms):
+        raise ValueError("Supply a target domain, nonblank search terms and a positive limit")
+    words = {_term_pattern(t): t for t in terms}
+    groups = {key: [] for key in ("same", "other", "legacy", "leads")}
+    excluded = []
+
+    def add(bucket, record, fields):
+        text = normalize("\n".join(fields))
+        matches = [original for term, original in words.items() if term.search(text)]
+        if matches or not words:
+            groups[bucket].append(dict(record, matched=matches))
+
+    for key, note in notes.items():
+        if note.get("card", {}).get("type") != "reading":
+            continue
+        if check(note):
+            excluded.append(key)
+            continue
+        data = note["card"]["data"]
+        ref = dict(id=key, rev=note["rev"], title=data["title"], source=data["source"],
+                   version=data["version"], access=data["access"], bound_files=list(note["files"]))
+        if "methods" in data:
+            for index, row in enumerate(data["methods"], 1):
+                bucket = "same" if normalize(row["domain"]) == target else "other"
+                add(bucket, dict(ref, row=index, method=row), row.values())
+        else:
+            body = [e for e in data["evidence"] if e["level"] == "body"]
+            fields = [data["title"], data["method"]]
+            fields.extend(v for e in data["evidence"] for v in e.values())
+            add("legacy" if body else "leads",
+                dict(ref, locations=[e["at"] for e in body], summary=data["method"]), fields)
+    result = {}
+    for name, rows in groups.items():
+        rows.sort(key=lambda row: (-len(row["matched"]), row["id"]))
+        result[name] = dict(total=len(rows), hits=rows[:limit])
+    return dict(target=domain, groups=result, excluded=excluded,
+                scope="仅本课题有效精读卡。方向按名称匹配，其余按词项召回。逐条回原文核对条件后再选用。")
+
+
 def scout(notes, check, payload, identity):
     """Independent lexical rankings for each query. Never substitute similarity for verification."""
     def valid(s):
@@ -170,8 +234,7 @@ def scout(notes, check, payload, identity):
         if (not isinstance(terms, list) or not terms or
                 not all(isinstance(g, list) and g and all(map(valid, g)) for g in terms)):
             raise ValueError("Use a list of nonempty synonym lists")
-        patterns = [[(word, re.compile(r"(?<![a-z0-9])" + re.escape(normalize(word)) + r"(?![a-z0-9])"))
-                     for word in group] for group in terms]
+        patterns = [[(word, _term_pattern(word)) for word in group] for group in terms]
         hits = []
         for record, text in zip(corpus, texts):
             matched = [[w for w, pattern in group if pattern.search(text)] for group in patterns]

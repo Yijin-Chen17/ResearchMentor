@@ -281,6 +281,11 @@ class Notebook:
             graph = self._index(db)
             return discovery.scout(graph.notes, graph.check, payload, cards.source_identity)
 
+    def methods(self, domain, terms, limit):
+        with self.transaction() as db:
+            graph = self._index(db)
+            return discovery.methods(graph.notes, graph.check, domain, terms, limit)
+
     def evidence_view(self, view, target):
         with self.transaction() as db:
             read = lru_cache(maxsize=None)(lambda key, rev=None: self._read(db, key, rev))
