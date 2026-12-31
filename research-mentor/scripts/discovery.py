@@ -5,7 +5,8 @@ import unicodedata
 
 KINDS = {"transfer": "evidence", "value": "decision"}
 QUERY_FIELDS = {"search_route": "检索路线", "search_domain": "实际检索方向"}
-OPTIONAL = {"transfer": {"return_domain": "回查的目标方向，与检索行使用同一方向名"}}
+OPTIONAL = {"transfer": {"return_domain": "回查的目标方向，与检索行使用同一方向名"},
+            "value": {"value_goal": "本轮投入服务的成果", "inconclusive": "分不开或精度不足时的行动"}}
 METHOD = {"at": "正文位置", "domain": "来源方向", "purpose": "用途和可检索的关系",
           "unit": "对象、观测与匹配单位", "operation": "原文操作和输出口径",
           "assumptions": "成立前提", "limits": "限制和未说明处"}
@@ -28,8 +29,10 @@ TABLES = {
                             "remaining": "剩余贡献或明确撤回的内容", "why": "证据与可改变的判断"}},
 }
 CODES = {"priority": ("core", "secondary"), "search_route": ("direct", "analog", "return", "challenge"),
+         "value_goal": ("method", "replication", "diagnostic", "finding", "other"),
          "treatment": ("retain", "reframe", "replicate", "withdraw", "unresolved")}
 LABELS = {"direct": "本域", "analog": "类比", "return": "回查", "challenge": "反证",
+          "method": "新方法", "replication": "复核", "diagnostic": "诊断", "finding": "实证发现", "other": "其他",
           "core": "核心", "secondary": "次要", "retain": "保留差异", "reframe": "改问新问题",
           "replicate": "独立复核", "withdraw": "撤回", "unresolved": "待补证据"}
 
@@ -79,11 +82,31 @@ def validate(note, read):
         raise ValueError("Specify what changes between outcomes")
     if data["verdict_next"] == "continue":
         core = [r for r in rows if r["priority"] == "core"]
+        if data.get("value_goal") == "method" and not any(r["treatment"] == "retain" for r in core):
+            raise ValueError("Replication alone cannot support continued investment in a new method")
         if not any(r["treatment"] in {"retain", "replicate"}
                    and statuses[r["claim"].strip()] != {"unknown"} for r in core):
             raise ValueError("No supported core remains. Recheck the new question or use a pilot.")
         if any("unknown" in statuses[r["claim"].strip()] for r in core if r["treatment"] == "retain"):
             raise ValueError("Resolve unknown core comparisons before recommending full investment")
+
+
+def conflicts(data):
+    """A single overlap card binds each reading ID at exactly one revision."""
+    groups = defaultdict(list)
+    for row in data["comparisons"]:
+        if row["paper"] != "?" and row["verdict"] != "unknown":
+            groups[row["claim"].strip(), row["paper"]].append(row)
+    result = []
+    for (claim, paper), rows in groups.items():
+        by_location = defaultdict(set)
+        for row in rows:
+            by_location[row["at"]].add(row["verdict"])
+        if any(len(states) > 1 for states in by_location.values()) or (
+                {"same", "different"} <= {r["verdict"] for r in rows}):
+            result.append(dict(claim=claim, paper=paper, locations=[
+                dict(at=at, verdicts=sorted(states)) for at, states in by_location.items()]))
+    return result
 
 
 def assess(key, read, check):
@@ -99,6 +122,8 @@ def assess(key, read, check):
     residuals = {r["claim"].strip(): r for r in value["residuals"]} if value else {}
     comparison = read(value["overlap"], note["depends"][value["overlap"]]) if value else note
     data = comparison["card"]["data"]
+    disputed = conflicts(data)
+    uncertain = {(c["claim"], c["paper"]) for c in disputed}
     groups = defaultdict(list)
     covered = defaultdict(set)
     for row in data["comparisons"]:
@@ -108,20 +133,24 @@ def assess(key, read, check):
             rev = comparison["depends"][paper]
             source = read(paper, rev)["card"]["data"]
             entry.update(rev=rev, title=source["title"], source=source["source"], version=source["version"])
-            if row["verdict"] == "same":
+            if (claim, paper) in uncertain:
+                entry["conflict"] = True
+            elif row["verdict"] == "same":
                 covered[paper].add(claim)
         groups[claim].append(entry)
 
     claims = []
     for claim, rows in groups.items():
-        states = {r["verdict"] for r in rows}
+        states = {"unknown" if r.get("conflict") else r["verdict"] for r in rows}
         strongest = next(v for v in ("same", "partial", "different", "unknown") if v in states)
         claims.append(dict(claim=claim, strongest=strongest, pending="unknown" in states,
                            comparisons=rows, residual=residuals.get(claim)))
     core = {k for k, r in residuals.items() if r["priority"] == "core"} or set(groups)
     matches = sorted(p for p, cs in covered.items() if core <= cs)
     union = set().union(*covered.values())
-    if matches:
+    if any(c["claim"] in core for c in disputed):
+        risk = "同版原文对同一核心主张的判断冲突，先核条件和位置。其他来源单独列出。"
+    elif matches:
         risk = "单篇覆盖所列核心项，优先核查组合与适用条件"
     elif core <= union:
         risk = "多篇分别覆盖，组合本身仍待核对"
@@ -135,7 +164,9 @@ def assess(key, read, check):
                 position=data["position"], finding=note["finding"], next_step=note["next_step"],
                 compared_claims=sorted(core), single_paper_matches=matches,
                 pending=[c["claim"] for c in claims if c["pending"]],
-                decision={k: value[k] for k in FIELDS["value"]} if value else None,
+                conflicts=disputed,
+                decision={k: value[k] for k in (*FIELDS["value"], *OPTIONAL["value"]) if k in value}
+                if value and not disputed else None,
                 limit="按已登记的逐项判断汇总。单篇覆盖各项仍须核组合关系。未见覆盖不能证明首创。")
 
 

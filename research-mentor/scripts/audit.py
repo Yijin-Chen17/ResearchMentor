@@ -2,6 +2,7 @@
 from collections import defaultdict
 
 import cards
+import discovery
 import impact
 import verification
 from guidance import PRACTICE, module
@@ -46,6 +47,9 @@ def inspect(note, parents, warn):
     elif name == "reading" and not any(r["level"] == "body" for r in data["evidence"]):
         warn("no_body", "只有题录或摘要，回查正文与附录再判断机制。")
     elif name == "overlap":
+        disputed = discovery.conflicts(data)
+        if disputed:
+            warn("comparison_conflict", "核对原版本，拆分不同条件或保留未知。", disputed)
         unknown = [r["claim"] for r in data["comparisons"] if r["verdict"] == "unknown"]
         if unknown:
             warn("unknown", "补对应位置或保留查新范围限制。", unknown)

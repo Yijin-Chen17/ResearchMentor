@@ -349,6 +349,7 @@ class Notebook:
                         needs_review = bool(graph.check(n) or impact.holds(changes, child) or candidate["review"]
                                             or any(p["blocking"] for p in related_reviews(sources)))
                         values.append(dict(id=child, rev=n["rev"], review=needs_review, state=n["state"],
+                                           value_goal=n["card"]["data"].get("value_goal"),
                                            advice=None if needs_review else n["card"]["data"]["verdict_next"]))
                     candidate["assessments"] = values
             elif command == "checkpoint":
@@ -356,7 +357,9 @@ class Notebook:
             elif command == "assess":
                 result = discovery.assess(key, read, graph.check)
                 if alerts:
-                    result.update(decision=None, review=[*result["review"], "复核新增证据或回查范围"])
+                    message = ("复核同一来源的矛盾判断" if any(a["reason"] == "comparison_conflict" for a in alerts)
+                               else "复核新增证据或回查范围")
+                    result.update(decision=None, review=[*result["review"], message])
             elif command == "audit":
                 result = audit.audit(key, read, graph.check, evaluate, self.root)
             else:
