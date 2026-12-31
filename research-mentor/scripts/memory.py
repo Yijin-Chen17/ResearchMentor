@@ -19,7 +19,7 @@ import portfolio
 import routes
 from connections import Connections, summary
 from navigation import LIVE, Navigation, stack_ids
-from research_focus import focus_fields, resolve_intent, validate_intent
+from research_focus import bound_plans, focus_fields, resolve_intent, validate_intent
 
 
 class Conflict(Exception):
@@ -395,6 +395,9 @@ class Notebook:
             if note.get("intent", {}).get("inquiries"):
                 intent = note["focus_fields"]["intent"] if rev is None else resolve_intent(note, read)
                 result["inquiry"] = inquiries.inspect(note, intent, read, check)
+            plans = bound_plans(note, read, check)
+            if plans:
+                result["plans"] = plans
             return result
         return self.evidence_view(view, key)
 

@@ -21,8 +21,8 @@ def previous_uses(db, plan, read):
         run = old["card"]["data"]
         p = run["plan"]
         if p != "?" and run["execution"] == "completed":
-            source = read(p, old["depends"][p])["card"]["data"]
-            if source.get("dataset") == dataset:
+            source = read(p, old["depends"][p])
+            if public_work(source) and source["card"]["data"].get("dataset") == dataset:
                 prior[key] = dict(id=key, rev=rev, plan=p)
     return list(prior.values())
 
@@ -84,6 +84,8 @@ def evaluate(key, graph, read, db, root):
         raise ValueError("Use a plan or analysis ID")
     result = dict(id=key, rev=note["rev"], review=flags, route="recheck", blockers=[], numbers=[],
                   scope="按绑定版本、已登记尝试和人工判读核查。核查不能证明独立性、效应或因果关系。")
+    if not public_work(note):
+        return dict(result, blockers=["private_record"])
     if flags:
         return result
     data = note["card"]["data"]
@@ -92,18 +94,23 @@ def evaluate(key, graph, read, db, root):
         for row in data["runs"]:
             run_id = row["run"]
             selected[run_id] = read(run_id, note["depends"][run_id])
+            if not public_work(selected[run_id]):
+                return dict(result, blockers=["private_record"])
         plans = {run["card"]["data"]["plan"] for run in selected.values()}
         result.update(numbers=replay(root, note), unbound_numbers=uncovered(name, data),
                       conclusion=data["conclusion"], quality=data["quality"], judgment=data.get("judgment"))
         if len(plans) != 1 or "?" in plans:
             return dict(result, route="explore", blockers=["unplanned_or_multiple_plans"])
         plan = read(next(iter(plans)))
+        if not public_work(plan):
+            return dict(result, blockers=["private_record"])
     else:
         plan = note
     spec = plan["card"]["data"]
     prior = previous_uses(db, plan, read)
     table = grid(plan, graph, read, selected)
-    result.update(plan=plan["id"], plan_basis=plan["basis"], prediction=spec["hypothesis"],
+    result.update(plan=plan["id"], plan_basis=plan["basis"], hypothesis=spec["hypothesis"],
+                  prediction=spec.get("prediction"), success=spec.get("success"), stop=spec.get("stop"),
                   criterion=spec["criterion"], metric=spec["metric"], exposure=spec.get("exposure", "unknown"),
                   dataset=spec.get("dataset"), prior_uses=prior, cells=table)
     reasons = result["blockers"]

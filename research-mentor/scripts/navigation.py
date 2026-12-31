@@ -2,6 +2,7 @@
 import hashlib
 import json
 
+import criteria
 from research_focus import differences, focus_fields
 
 LIVE = {"open", "waiting"}
@@ -80,6 +81,9 @@ class Navigation:
             return None
         old = self.read(key, rev)
         point = self._position(old)
+        changes = criteria.changes(old, latest)
+        if changes:
+            point["criteria_changes"] = changes
         return dict(point, basis_changed=old["basis"] != latest["basis"],
                     changed_focus=differences(point, self._position(latest)))
 

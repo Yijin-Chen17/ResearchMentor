@@ -4,6 +4,7 @@ import re
 from guidance import module
 
 TITLES, FIELDS, TABLES = {}, {}, {}
+OPTIONAL = {"plan": {"prediction": "该实验的可观察预测", "success": "成功条件", "stop": "停止条件"}}
 EXTRA = {
     "plan": {"dataset": "稳定的评测划分 ID", "exposure": "设计时是否已见结果"},
     "run": {"slot": "方案中的配置或种子 ID"},
@@ -56,6 +57,8 @@ def cells(plan):
 
 
 def validate(name, data, depends, read, files, root):
+    if any(data[k].strip() in {"?", "-"} for k in OPTIONAL.get(name, {}) if k in data):
+        raise ValueError("Omit unknown plan details")
     if name == "plan" and "cells" in data:
         expected = cells(data)
         if len(set(expected)) != len(expected) or {a for a, _ in expected} != {r["arm"] for r in data["arms"]}:

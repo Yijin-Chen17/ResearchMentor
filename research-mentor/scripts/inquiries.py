@@ -1,4 +1,5 @@
 """Sourced research questions. Pointers locate material, never certify a claim."""
+import criteria
 from guidance import module, public_work
 
 
@@ -35,16 +36,18 @@ def _text(value):
 def validate(key, rows, read):
     if not isinstance(rows, dict) or not rows:
         raise ValueError("Name each inquiry or omit inquiries")
-    allowed = {"question", "route", "role", "contribution", "boundary", "rival", "required", "sources"}
+    allowed = {"question", "route", "role", "contribution", "boundary", "rival", "required", "sources", "criteria"}
     for name, row in rows.items():
         if (not _text(name) or name.strip() != name or not isinstance(row, dict)
                 or row.keys() - allowed or not _text(row.get("question"))
-                or any(not _text(row[k]) for k in row.keys() - {"sources"})):
+                or any(not _text(row[k]) for k in row.keys() - {"sources", "criteria"})):
             raise ValueError("Use a named question and only sourced, nonempty inquiry fields")
         if "route" in row and row["route"] not in CHECKS:
             raise ValueError("Omit an unclear route or use one of " + ", ".join(CHECKS))
         if "role" in row and row["role"] not in ("primary", "supporting", "parallel"):
             raise ValueError("Use primary, supporting or parallel only when stated")
+        if "criteria" in row:
+            criteria.validate(key, row["criteria"], read)
         if "sources" not in row:
             continue
         refs = row["sources"]
@@ -90,14 +93,25 @@ def inspect(note, intent, read, check):
     rows = {}
     for name, row in intent.get("inquiries", {}).items():
         sources = {key: _pointer(key, ref, read, check) for key, ref in row.get("sources", {}).items()}
-        item = dict(stated={k: v for k, v in row.items() if k != "sources"}, sources=sources)
+        item = dict(stated={k: v for k, v in row.items() if k not in {"sources", "criteria"}}, sources=sources)
         if "route" in row:
             required, insufficient = CHECKS[row["route"]]
             item["guidance"] = dict(check=required, insufficient=insufficient)
-        if review or changed_parents or any(s["review"] for s in sources.values()):
+        recheck = review or changed_parents or any(s["review"] for s in sources.values())
+        has_pointer = bool(sources)
+        if "criteria" in row:
+            def pointer(ref, at):
+                return _pointer(ref["id"], dict(rev=ref["rev"], at=at), read, check)
+
+            targets = criteria.inspect(row, note, read, pointer, recheck)
+            item["criteria"] = targets
+            for target in targets.values():
+                has_pointer = has_pointer or any("ref" in r for r in target["records"])
+                recheck = recheck or target["conflicts"] or any(r["review"] for r in target["records"])
+        if recheck:
             item["material_state"] = "recheck"
         else:
-            item["material_state"] = "inspect_originals" if sources else "no_pointers"
+            item["material_state"] = "inspect_originals" if has_pointer else "no_pointers"
         rows[name] = item
     return dict(id=note["id"], rev=note["rev"], current_rev=current["rev"], question=note["question"],
                 review=review, changed_parents=changed_parents, context=context, inquiries=rows)

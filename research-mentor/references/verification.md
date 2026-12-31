@@ -19,6 +19,8 @@
 
 ## 如何接回原预测
 
+按[原问题与事前判据](original-criteria.md)先查当时的方案和已见材料。plan 中 hypothesis 是假设，criterion 保留原判读文字。data 可分别增加 prediction（可观察的预测）、success（成功条件）、stop（停止条件），各自独立可选。checkpoint 缺这些字段时返回 null，回查原文，不能用假设填补预测。核对 rules 与文字是否一致。查旧运行用 `M resume 运行ID` 的 plans，不能用当前版替代。时间和来源另看当时的逐问记录。
+
 将 analysis.runs 绑定到实际使用的运行。新增五项判读一起填，依据不足时保留旧结构也可以。
 
 - test_role 选 primary_test 或 exploratory。核对“承诺的比较、实际比较、为何偏离”。同一数据上临时选出的子群只能作为线索。

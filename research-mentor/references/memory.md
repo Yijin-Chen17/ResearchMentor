@@ -68,6 +68,8 @@ targets 只为定位，不消耗预算或绑定证据。带它的卡片改动定
 
 ### 按研究问题接续
 
+涉及原预测、原方案、判据修订或事后发现时，按[原问题与事前判据](original-criteria.md)核对逐问的 criteria 和运行实际绑定的 plans。读取不会改变停点。已有 criteria 的问题保留旧条目，按原名追加新依据。
+
 当同一任务有多条[研究路线](research-routes.md)，或需要保留某项贡献对应的取证条件时，可随实际进展补 `intent.inquiries`。依据仍来自同一 origin 和 at。只记能追溯到本人或本项目原件的内容，缺失就省略。导师的临时判断留在本轮，不能写成学生原意。无须为了识别而建任务。
 
 - 每问用稳定短名做键，question 写要回答的问题。其他项可选。route 取指南中的英文名，未知可留空不传。role 可标 primary 主项、supporting 支撑或 parallel 并列。不同路线分别列出，未定主次就不填。contribution 记预期贡献，rival 记原先提出的另一解释，required 记已说明的必要证据。boundary 记该问的限制，不能用它放宽共同 scope 或覆盖 non_goals。

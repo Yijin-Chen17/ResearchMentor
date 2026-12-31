@@ -116,6 +116,7 @@ def template(module, extended=False):
     data.update({k: [example(v)] for k, v in TABLES[module].items()})
     if extended:
         data.update(example(guidance.OPTIONAL.get(module, {})))
+        data.update(example(verification.OPTIONAL.get(module, {})))
         data.update(example(verification.EXTRA.get(module, {})))
         data.update({k: [example(v)] for k, v in verification.ROWS.get(module, {}).items()})
     return dict(question="要解决的问题", finding="当前判断及边界", next_step="下一步", data=data)
@@ -277,7 +278,7 @@ def _validate_writing(module, data, depends, read, files, root):
 def layout(module, data):
     fields = verification.EXTRA.get(module, {})
     extra = fields if data.keys() & fields.keys() else {}
-    optional = {k: v for k, v in guidance.OPTIONAL.get(module, {}).items() if k in data}
+    optional = {k: v for ext in (guidance, verification) for k, v in ext.OPTIONAL.get(module, {}).items() if k in data}
     rows = {k: v for k, v in verification.ROWS.get(module, {}).items() if k in data}
     return {**FIELDS[module], **extra, **optional}, {**TABLES[module], **rows}
 

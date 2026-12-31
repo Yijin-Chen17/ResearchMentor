@@ -3,8 +3,10 @@
 An intent describes the work. It never grants permissions, chooses a project or
 creates a scientific evidence edge. Only explicit parent revisions inherit scope.
 """
+import criteria
 import inquiries
 import routes
+from guidance import public_work
 from portfolio import bound_ideas, validate_targets
 
 TEXT = {"subject", "purpose", "goal", "non_goals", "audience"}
@@ -61,6 +63,7 @@ def validate_intent(key, note, old, patch, read):
         raise ValueError("Use nonempty text for known intent fields and omit unknowns")
     if "inquiries" in intent:
         inquiries.validate(key, intent["inquiries"], read)
+    criteria.preserve(old.get("intent", {}).get("inquiries", {}), intent.get("inquiries", {}))
     if "targets" in intent:
         if "purpose" not in intent:
             raise ValueError("Describe what this work is for when specifying targets")
@@ -104,7 +107,8 @@ def resolve_intent(note, read):
 FOCUS_FIELDS = {
     "survey": ("scope",), "reading": ("title", "source", "version"),
     "idea": ("hypothesis",), "overlap": ("scope",),
-    "plan": ("hypothesis", "rival", "unit", "split", "metric", "controls", "criterion", "arms"),
+    "plan": ("hypothesis", "prediction", "rival", "unit", "split", "metric", "controls", "criterion",
+             "success", "stop", "dataset", "exposure", "rules", "arms"),
     "analysis": ("contrast", "metric", "test_role"),
     "diagnosis": ("symptom",), "improvement": ("bottleneck", "guardrail"),
     "claim": ("statement",), "paper": ("problem", "boundary", "reader"), "figure": ("purpose",),
@@ -118,9 +122,11 @@ def _run_purpose(run, read):
     data = run["card"]["data"]
     key = data["plan"]
     fields = dict(plan=key, arm=data["arm"])
-    if key == "?" or key not in run["depends"]:
+    if key == "?" or key not in run["depends"] or not public_work(run):
         return fields
     plan = read(key, run["depends"][key])
+    if not public_work(plan):
+        return fields
     detail = plan["card"]["data"]
     for arm in detail["arms"]:
         if arm["arm"] == data["arm"]:
@@ -149,7 +155,40 @@ def _card_focus(note, read, *, compact=False):
     if compact:
         # Do not expand every arm and evidence chain on a multi-task landing.
         fields.pop("arms", None)
+        fields.pop("rules", None)
     return fields
+
+
+def bound_plans(note, read, check):
+    """Expand only plans used by these runs, once per saved plan revision."""
+    name = note.get("card", {}).get("type")
+    if name not in {"analysis", "run"}:
+        return []
+    focus = note.get("focus_fields") or _card_focus(note, read)
+    plans = {}
+    for run in focus.get("run_purposes", [focus]):
+        link = run.get("bound_plan")
+        if not link:
+            continue
+        key, rev = link["id"], link["rev"]
+        if (key, rev) not in plans:
+            plan, latest = read(key, rev), read(key)
+            data = plan["card"]["data"]
+            current = latest["card"]["data"]
+            changed = sorted(k for k in data.keys() | current.keys() if data.get(k) != current.get(k))
+            if plan["question"] != latest["question"]:
+                changed.append("question")
+            if plan.get("intent") != latest.get("intent"):
+                changed.append("intent")
+            review = check(latest) if plan["basis"] == latest["basis"] else [f"{key}: v{rev} -> v{latest['rev']}"]
+            item = dict(id=key, rev=rev, current_rev=latest["rev"], question=plan["question"],
+                        changed=changed, review=review, runs=[], **data)
+            if plan.get("intent", {}).get("inquiries"):
+                item["inquiry"] = inquiries.inspect(plan, resolve_intent(plan, read), read, check)
+            plans[key, rev] = item
+        plans[key, rev]["runs"].append(dict(id=run.get("run", note["id"]), rev=run.get("rev", note["rev"]),
+                                           arm=run["arm"]))
+    return list(plans.values())
 
 
 def focus_fields(note, read, *, compact=False):
