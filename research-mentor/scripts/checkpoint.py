@@ -110,6 +110,8 @@ def evaluate(key, graph, read, db, root):
     prior = previous_uses(db, plan, read)
     table = grid(plan, graph, read, selected)
     result.update(plan=plan["id"], plan_basis=plan["basis"], hypothesis=spec["hypothesis"],
+                  rival=spec["rival"], contrasts=spec.get("contrasts"), unit=spec["unit"],
+                  controls=spec["controls"], uncertainty=spec["uncertainty"], budget=spec["budget"],
                   prediction=spec.get("prediction"), success=spec.get("success"), stop=spec.get("stop"),
                   criterion=spec["criterion"], metric=spec["metric"], exposure=spec.get("exposure", "unknown"),
                   dataset=spec.get("dataset"), prior_uses=prior, cells=table)

@@ -25,7 +25,7 @@ SURFACES = {
     "synthesis": ("grouping", "heterogeneity", "inference", "limitations", "entries"),
     "idea": ("origin", "hypothesis", "rival", "prediction", "test", "falsifier"),
     "plan": ("hypothesis", "rival", "unit", "split", "controls", "metric", "uncertainty",
-             "criterion", "arms", "cells", "rules"),
+             "criterion", "arms", "cells", "rules", "contrasts"),
     "claim": ("statement",),
 }
 ACTIVE = {"attack", "judge", "improve"}

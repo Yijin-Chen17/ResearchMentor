@@ -150,7 +150,7 @@ FOCUS_FIELDS = {
     "survey": ("scope",), "reading": ("title", "source", "version"),
     "idea": ("hypothesis",), "overlap": ("scope",),
     "plan": ("hypothesis", "prediction", "rival", "unit", "split", "metric", "controls", "criterion",
-             "success", "stop", "dataset", "exposure", "rules", "arms"),
+             "success", "stop", "dataset", "exposure", "rules", "arms", "contrasts"),
     "analysis": ("contrast", "metric", "test_role"),
     "diagnosis": ("symptom",), "improvement": ("bottleneck", "guardrail"),
     "claim": ("statement",), "paper": ("problem", "boundary", "reader"), "figure": ("purpose",),
@@ -198,6 +198,7 @@ def _card_focus(note, read, *, compact=False):
         # Do not expand every arm and evidence chain on a multi-task landing.
         fields.pop("arms", None)
         fields.pop("rules", None)
+        fields.pop("contrasts", None)
     return fields
 
 

@@ -75,7 +75,7 @@ management 中 review_due 或 alerts 出现时，结合当前问题按[进度与
 | 新论文或反例出现、更新查新、重估旧结论 | [证据影响](references/impact.md) 查具体受影响的主张，回原件裁决，再按版本传播变化。 |
 | 有没有人做过、撞题、辨别创新性 | [贡献对照](references/overlap.md) 按主张找最强原文反证，随后用[研究价值](references/value.md)说明还剩什么值得做。 |
 | 选题有没有价值、是否值得做 | [研究价值](references/value.md) 查最近工作，明确谁的选择会变、廉价替代与停止条件。 |
-| 从初步 Idea 定对照、指标、预算 | [实验设计](references/experiment-design.md) 把主张变成能区分解释的比较和事前判据。 |
+| 从初步 Idea 定对照、指标、预算 | [实验设计](references/experiment-design.md) 给出现在最有判别力的一项比较、相反预测、未决分支、实际成本与对应图表。先用已有原件完成能做的一步。 |
 | 怎么实现、跑实验、复现代码、检查进度 | [实验实施](references/experiment-run.md) 跟一个样本走通代码与评测，实查产物和运行状态。 |
 | 实验跑完了、带我分析这一批、检查异常、比较 CSV | [结果分析](references/experiment-analysis.md) 按实际用途带做。整批请求先查全各组、失败与缺失，示范从原件到结果，交付主表、保护条件、分层异常和可追的反例。重复测量要查净改善或持平掩盖的局部回退。明确单项就只交该项和必要风险。 |
 | 实验是否跑齐、是否达标、论文数字对不对 | [实验验收与复算](references/verification.md) 对账已计划的比较，核原判据和实际稿件。 |

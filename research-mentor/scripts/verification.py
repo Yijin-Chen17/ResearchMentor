@@ -20,6 +20,9 @@ NUMBERS = {"at": "稿源路径或 - 表示卡内", "excerpt": "含数字的原�
 RESOURCE = {"amount": "非负十进制数", "unit": "计量单位", "at": "原始依据和位置"}
 ROWS = {"run": {"usage": RESOURCE},
         "plan": {"limits": RESOURCE, "cells": {"arm": "组别", "slot": "配置或种子 ID"},
+                 "contrasts": {"control_arm": "参照组", "test_arm": "比较组", "slot": "配置或种子 ID",
+                               "if_main": "主解释成立时的征象", "if_rival": "竞争解释成立时的征象",
+                               "undecided": "分不开时怎样处理", "deliverable": "要交付的表或图及其内容"},
                  "rules": {"control_arm": "基线组", "test_arm": "候选组", "slot": "配置或种子 ID",
                            **{k: NUMBERS[k] for k in ("unit", "metric", "scale", "direction", "match", "count")},
                            "minimum": "改善下限（含等号，比例用百分点）"}},
@@ -76,11 +79,23 @@ def validate(name, data, depends, read, files, root):
         expected = cells(data)
         if len(set(expected)) != len(expected) or {a for a, _ in expected} != {r["arm"] for r in data["arms"]}:
             raise ValueError("Specify unique cells covering every planned arm")
-    for rule in data.get("rules", []):
+    contrasts = data.get("contrasts", [])
+    for rule in contrasts + data.get("rules", []):
         arms = {arm for arm, slot in cells(data) if slot == rule["slot"]}
         pair = {rule["control_arm"], rule["test_arm"]}
         if len(pair) != 2 or not pair <= arms:
             raise ValueError("Choose two planned arms in the same slot")
+    if contrasts:
+        def normalized(text):
+            return " ".join(text.casefold().split())
+        if normalized(data["hypothesis"]) == normalized(data["rival"]):
+            raise ValueError("Name a competing explanation for this comparison")
+        for row in contrasts:
+            if any(v.strip() in {"?", "-"} for k, v in row.items() if k != "slot"):
+                raise ValueError("Omit a contrast until the comparison is specified")
+            if normalized(row["if_main"]) == normalized(row["if_rival"]):
+                raise ValueError("Give distinct observations for competing explanations")
+    for rule in data.get("rules", []):
         if (not re.fullmatch(r"[1-9][0-9]{0,11}", rule["count"]) or len(rule["minimum"]) > 50
                 or not re.fullmatch(r"[+-]?[0-9]+(?:\.[0-9]+)?", rule["minimum"])):
             raise ValueError("Supply paired count and a decimal gain threshold")

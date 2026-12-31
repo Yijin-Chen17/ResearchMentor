@@ -145,7 +145,8 @@ def _plan(plan, graph, read, selected):
                       or any(r["execution"] in ("queued", "running") or r["review"] for r in runs))
     return dict(id=key, rev=plan["rev"], basis=plan["basis"], review=review, split=spec["split"],
                 controls=spec["controls"], arms=spec["arms"], budget=spec["budget"], cells=table,
-                other_versions=other, recorded_statuses=Counter(r["execution"] for r in runs),
+                contrasts=spec.get("contrasts"), other_versions=other,
+                recorded_statuses=Counter(r["execution"] for r in runs),
                 costs=_costs(spec.get("limits", []), runs, incomplete))
 
 

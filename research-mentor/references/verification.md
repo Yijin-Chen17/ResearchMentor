@@ -19,6 +19,16 @@
 {"dataset":"toy-dev","exposure":"seen","cells":[{"arm":"baseline","slot":"42"},{"arm":"rerank","slot":"42"}],"rules":[{"control_arm":"baseline","test_arm":"rerank","slot":"42","unit":"qid","metric":"hit","scale":"fraction","direction":"higher","match":"split,depth,candidates,truth","count":"6","minimum":"16.67"}]}
 ```
 
+## 把两种解释留在同一次对照里
+
+plan 的 contrasts 可省略。已明确判别实验时每项给出 control_arm、test_arm 和相同 slot（没有 cells 时用 `-`），再写两种解释下可观察的区别、无法判别时怎么办和对应交付。沿用 plan 的分组、预算和原判据。同一臂跨条件比较时先把实际条件声明为不同的组。不要给旧方案倒填。
+
+```json
+{"contrasts":[{"control_arm":"baseline","test_arm":"rerank","slot":"42","if_main":"同池首位改善","if_rival":"同池无改善，放宽池才改善","undecided":"同池区间过宽则限为先导，不推断原因","deliverable":"同池逐查询胜负表，列出池外正确答案数"}]}
+```
+
+`M checkpoint 方案ID` 按原组带回两边预测。旧卡缺失返回 null。程序检查组别、配置和明显同文，真正的可区分性由导师核实。这里的预期不会覆盖 prediction 或 rules，也不授予运行权限。
+
 ## 如何接回原预测
 
 按[原问题与事前判据](original-criteria.md)先查当时的方案和已见材料。plan 中 hypothesis 是假设，criterion 保留原判读文字。data 可分别增加 prediction（可观察的预测）、success（成功条件）、stop（停止条件），各自独立可选。checkpoint 缺这些字段时返回 null，回查原文，不能用假设填补预测。核对 rules 与文字是否一致。查旧运行用 `M resume 运行ID` 的 plans，不能用当前版替代。时间和来源另看当时的逐问记录。
