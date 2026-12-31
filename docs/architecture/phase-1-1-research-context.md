@@ -4,6 +4,8 @@
 
 **1.1.1 至 1.1.9 已实现。** 本文依据 D0、D1、D9、D14、D19 细分 1.1。[当前关注点](phase-1-1-1-research-focus.md)、[研究路线与边界](phase-1-1-2-research-routes.md)、[原问题与事前判据](phase-1-1-3-original-criteria.md)、[中途接手与材料回查](phase-1-1-4-project-intake.md)、[还原实际工作与尝试](phase-1-1-5-work-attempts.md)、[还原决定及变更原因](phase-1-1-6-decisions.md)、[还原证据关系](phase-1-1-7-evidence.md)、[区分执行、核验与科学回答](phase-1-1-8-progress.md)和[识别变化与缺口](phase-1-1-9-changes.md)分别维护实现计划与验证记录。下文列出各项职责和验收案例，沿用原有阶段和 Issue。
 
+**后续交接。** 本文保留原职责编号与历史 Issue。当前按[三项里程碑](08-roadmap.md)推进，先在 [A1](https://github.com/Yijin-Chen17/ResearchMentor/issues/10) 使用 1.1 的输出验证导师下一步判断。原阶段任务按[旧项去向](08a-coverage.md)查找。
+
 ## 一、导师接手一项研究时，要弄清什么
 
 学生只说「昨天的实验跑完了」，导师就应能从获准查看的材料里说明这次实验想回答什么、实际做过什么、目前哪些说法有依据、哪一处还看不清。即使学生只带来一个兴趣，或中途拿来一份别人做了一半的项目，也应能开始。

@@ -2,6 +2,8 @@
 
 [设计目录](README.md) · 下一篇 [目标架构](02-target.md)
 
+**历史快照。** 课题内练习和材料归属已有[后续改进](05e-learning-records.md)。当前能力及新增差距见[开发路线图](08-roadmap.md)与[旧项去向](08a-coverage.md)。下文复现结果仅对应当时版本。
+
 本文描述 [7cf3cdd](https://github.com/Yijin-Chen17/ResearchMentor/commit/7cf3cdd93135b9d60556cf65702f5281ac1d76d3) 的行为。旧版 [v0.2 规划](../research-mentor-plan.md)解释设计初衷，当前行为以入口指令、脚本和测试为准。
 
 ## 1. 学生说「继续上次那道题」之后
