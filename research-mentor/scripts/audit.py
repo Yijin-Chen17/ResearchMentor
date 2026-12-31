@@ -162,8 +162,17 @@ def audit(key, read, check, evaluate, root):
                                      concern=issue["concern"], criterion=issue["criterion"],
                                      state=row["response_state"], evidence=row["evidence"], reply=row["reply"],
                                      target=row["target"], at=row["at"], excerpt=row["excerpt"]))
-        records.append(dict(id=name, rev=rev, current_rev=current["rev"], module=module(note),
-                            files=sorted(note["files"]), depends=note["depends"]))
+        record = dict(id=name, rev=rev, current_rev=current["rev"], module=module(note),
+                      files=sorted(note["files"]), depends=note["depends"])
+        if module(note) == "transfer":
+            transfer = note["card"]["data"]
+            survey = parents.get(transfer["backsearch"])
+            if survey:
+                result = impact.return_progress(transfer, survey["card"]["data"])
+                record["return_search"] = result
+                if result["status"] in {"missing_return", "wrong_return_domain"}:
+                    warn(result["status"], "回到指定目标方向核对已有变体，不把外域检索算成本域回查。", [result])
+        records.append(record)
 
     visit(read(key))
     return dict(records=records, findings=findings, receipts=receipts, numbers=numbers, checkpoints=checkpoints,

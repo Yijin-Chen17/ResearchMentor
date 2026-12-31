@@ -1,0 +1,15 @@
+{
+  "scope": "2027-01-01 UTC+8。本次面向检索评测的定向公开网页检索。核对操作定义，未做系统综述。",
+  "gaps": "首组和回查各合并发送两条查询，命中不逐条归因。只追读两份方法原文。未验证对新用户的外推、误选代价或所有近邻。",
+  "queries": [
+    {"date":"2027-01-01","source":"公开网页检索，首组","query":"web search evaluation accuracy averaging per query per user query-weighted user-weighted search engine evaluation frequent users metrics","search_route":"direct","search_domain":"检索评测","search_state":"searched","outcome":"同组找到检索原文，核对第 3.9 节。"},
+    {"date":"2027-01-01","source":"公开网页检索，首组","query":"equal cluster weight individual weight informative cluster size independent estimation means unequal sizes estimands open access","search_route":"analog","search_domain":"分组统计","search_state":"searched","outcome":"同组找到组权重原文，第 2.3 节区分两种估计目标。"},
+    {"date":"2027-01-01","source":"公开网页检索，回查组","query":"\"informative cluster size\" \"search\" online evaluation \"queries\" search engine experiment query weighted","search_route":"return","search_domain":"检索评测","search_state":"searched","outcome":"该组混有其他统计文献，未认定检索领域采用相同术语。"},
+    {"date":"2027-01-01","source":"公开网页检索，回查组","query":"\"double-averaging\" \"heavy users\" \"information retrieval\" query per user metric","search_route":"return","search_domain":"检索评测","search_state":"searched","outcome":"回到检索综述的用户内平均再用户间等权。镜像不算独立研究。"},
+    {"date":"2027-01-01","source":"公开网页检索","query":"\"per-query\" \"per-user\" \"variance\" online evaluation search query user metric bootstrap click metrics correlated data independent heavy searchers","search_route":"challenge","search_domain":"检索评测","search_state":"searched","outcome":"出现相关综述、通用重抽资料。未从这些线索核实本例可作独立推断。"}
+  ],
+  "papers": [
+    {"title":"Online Evaluation for Information Retrieval","source":"https://www.microsoft.com/en-us/research/wp-content/uploads/2016/06/ftir-online-evaluation-final-journal.pdf#page=52","decision":"keep","reason":"第 3.9 节，活跃使用者对请求等权平均的影响与双重平均。"},
+    {"title":"Demystifying estimands in cluster-randomised trials","source":"https://discovery.ucl.ac.uk/id/eprint/10193812/1/kahan-et-al-2024-demystifying-estimands-in-cluster-randomised-trials.pdf#page=6","decision":"keep","reason":"第 2.3 节，只借用估计目标和权重的区别。"}
+  ]
+}

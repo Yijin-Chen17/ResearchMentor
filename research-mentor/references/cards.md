@@ -13,6 +13,7 @@
 | [benchmark](benchmark.md) | 用不同实体数定分层配额。绑定清单指纹。预测试算为只读，引用时另存文件指纹。 |
 | [systematic、screen、synthesis](systematic.md) | 协议绑定调查，后台批次绑定协议及纳入精读，综合绑定协议和所用批次。改目标、假设、抽样、计分或筛选协议，以及按新协议复筛，都在顶层 reason 说明本次改动。 |
 | survey | 每个查询写日期 YYYY-MM-DD、渠道、检索式、search_state 和 outcome。[执行状态](impact.md)区分计划、失败、部分执行、已查和未知。papers 可为空，decision 选 keep、exclude 或 pending。合并同 DOI 或 arXiv 版本，在 reason 标差异。 |
+| 跨域 survey 和 transfer | [回查](transfer.md)用扩展模板。每条新查询的 search_route、search_domain 成对记录，旧行不猜。transfer 的 return_domain 标明要回查的方向，未设时按 target 匹配。 |
 | contract | [研究契约](portfolio.md)按一个决策问题保存主选、备选、累计预算和改判依据。默认 decision。 |
 | signal | [影响复核](impact.md)绑定来源与目标的具体版本，说明支持、反驳、取代、无关或待核。默认 evidence。 |
 | reading | access 选 metadata、abstract、excerpt、full。evidence 每一项 level 选 metadata、abstract 或 body。body 只用于亲自看过的正文、图表或明确的正文片段。at 写稳定位置。只有摘要就写摘要，不补推测。claim 只写原作者表达的主张或规则，observation 写原件内容，自己复算要标明。跨文献比较和「与我方等价」属于导师分析，放到 finding 或对照卡。 |

@@ -118,6 +118,9 @@ def template(module, extended=False):
     data.update({k: [example(v)] for k, v in TABLES[module].items()})
     if extended:
         data.update(example(guidance.OPTIONAL.get(module, {})))
+        data.update(example(discovery.OPTIONAL.get(module, {})))
+        if module == "survey":
+            data["queries"][0].update(example(discovery.QUERY_FIELDS))
         data.update(example(verification.OPTIONAL.get(module, {})))
         data.update(example(verification.EXTRA.get(module, {})))
         data.update({k: [example(v)] for k, v in OPTIONAL_TABLES.get(module, {}).items()})
@@ -155,8 +158,15 @@ def validate(card, depends, read, files, root):
         if not isinstance(rows, list) or (not rows and table not in {"papers", "issues", "assumptions", "entries"}):
             raise ValueError(f"Invalid or missing {table}")
         for row in rows:
-            if table == "queries" and isinstance(row, dict) and "search_state" not in row:
-                row = dict(row, search_state="unknown")
+            if table == "queries" and isinstance(row, dict):
+                row = dict({"search_state": "unknown"}, **row)
+                if not row.keys() & discovery.QUERY_FIELDS.keys():
+                    _fields(row, TABLES["survey"]["queries"])
+                    continue
+                _fields(row, {**TABLES["survey"]["queries"], **discovery.QUERY_FIELDS})
+                if discovery.normalize(row["search_domain"]) in {"", "?"}:
+                    raise ValueError("Search routes need the actual search domain")
+                continue
             _fields(row, fields)
     verification.validate(module, data, depends, read, files, root)
     if module in {"plan", "run", "analysis", "diagnosis", "improvement"}:
@@ -281,7 +291,8 @@ def _validate_writing(module, data, depends, read, files, root):
 def layout(module, data):
     fields = verification.EXTRA.get(module, {})
     extra = fields if data.keys() & fields.keys() else {}
-    optional = {k: v for ext in (guidance, verification) for k, v in ext.OPTIONAL.get(module, {}).items() if k in data}
+    optional = {k: v for ext in (guidance, verification, discovery)
+                for k, v in ext.OPTIONAL.get(module, {}).items() if k in data}
     rows = {k: v for k, v in OPTIONAL_TABLES.get(module, {}).items() if k in data}
     return {**FIELDS[module], **extra, **optional}, {**TABLES[module], **rows}
 
@@ -300,6 +311,8 @@ def report(note, read_version):
         value = LABELS[data[field]] if field in CODES else data[field]
         lines.append(f"- **{label}** {value}")
     for name, columns in tables.items():
+        if name == "queries" and any("search_route" in q for q in data[name]):
+            columns = {**columns, **discovery.QUERY_FIELDS}
         if not data[name]:
             empty = {"papers": "本轮未登记候选文献。", "issues": "本轮未发现可定位问题。",
                      "assumptions": "没有单列假设，复查定义域与隐含条件。",
@@ -308,8 +321,8 @@ def report(note, read_version):
             continue
         lines += ["", "| " + " | ".join(columns.values()) + " |", "|" + "---|" * len(columns)]
         for row in data[name]:
-            if name == "queries" and "search_state" not in row:
-                row = dict(row, search_state="unknown")
+            if name == "queries":
+                row = {"search_state": "unknown", "search_route": "unknown", "search_domain": "未标注", **row}
             cells = [LABELS[row[k]] if k in CODES else row[k].replace("|", r"\|").replace("\n", " ")
                      for k in columns]
             lines.append("| " + " | ".join(cells) + " |")

@@ -4,6 +4,8 @@ import re
 import unicodedata
 
 KINDS = {"transfer": "evidence", "value": "decision"}
+QUERY_FIELDS = {"search_route": "检索路线", "search_domain": "实际检索方向"}
+OPTIONAL = {"transfer": {"return_domain": "回查的目标方向，与检索行使用同一方向名"}}
 METHOD = {"at": "正文位置", "domain": "来源方向", "purpose": "用途和可检索的关系",
           "unit": "对象、观测与匹配单位", "operation": "原文操作和输出口径",
           "assumptions": "成立前提", "limits": "限制和未说明处"}
@@ -25,9 +27,10 @@ TABLES = {
     "value": {"residuals": {"claim": "对照卡原主张", "priority": "重要性", "treatment": "如何处理",
                             "remaining": "剩余贡献或明确撤回的内容", "why": "证据与可改变的判断"}},
 }
-CODES = {"priority": ("core", "secondary"),
+CODES = {"priority": ("core", "secondary"), "search_route": ("direct", "analog", "return", "challenge"),
          "treatment": ("retain", "reframe", "replicate", "withdraw", "unresolved")}
-LABELS = {"core": "核心", "secondary": "次要", "retain": "保留差异", "reframe": "改问新问题",
+LABELS = {"direct": "本域", "analog": "类比", "return": "回查", "challenge": "反证",
+          "core": "核心", "secondary": "次要", "retain": "保留差异", "reframe": "改问新问题",
           "replicate": "独立复核", "withdraw": "撤回", "unresolved": "待补证据"}
 
 
@@ -45,6 +48,8 @@ def validate(note, read):
         raise ValueError(f"Bind {expected} {key} in depends")
 
     if name == "transfer":
+        if "return_domain" in data and normalize(data["return_domain"]) in {"", "?"}:
+            raise ValueError("Supply the target field for the return search")
         source = linked(data["paper"], "reading")["card"]["data"]
         if not any(row["at"] == data["at"] and row["level"] == "body" for row in source["evidence"]):
             raise ValueError("A transfer needs a located method from body evidence. Keep leads in survey.")
@@ -228,7 +233,7 @@ def scout(notes, check, payload, identity):
     results = []
     for query in queries:
         if (not isinstance(query, dict) or set(query) != {"route", "domain", "terms"}
-                or query["route"] not in ("direct", "analog", "return", "challenge") or not valid(query["domain"])):
+                or query["route"] not in CODES["search_route"] or not valid(query["domain"])):
             raise ValueError("Each query needs route (direct/analog/return/challenge), domain and terms")
         terms = query["terms"]
         if (not isinstance(terms, list) or not terms or
