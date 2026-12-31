@@ -147,6 +147,19 @@ def source_identity(source):
     return "arxiv:" + arxiv[1] if arxiv else source
 
 
+def revision_anchor(path, text, excerpt):
+    """Conservative source hints only. Never infer that a reader can see a change."""
+    lower = path.lower()
+    if lower.endswith((".md", ".markdown", ".html", ".htm")):
+        text = re.sub(r"<!--.*?(?:-->|\Z)|<del\b[^>]*>.*?</del\s*>", "\x00", text, flags=re.S | re.I)
+    if lower.endswith((".md", ".markdown")):
+        text = re.sub(r"~~[^\n]*?~~", "\x00", text)
+    if lower.endswith(".tex"):
+        text = re.sub(r"(?<!\\)%[^\n]*", "\x00", text)
+    count = text.count(excerpt.strip())
+    return "missing_or_hidden" if not count else "source_only" if count == 1 else "ambiguous"
+
+
 def validate(card, depends, read, files, root):
     module, data = card["type"], card["data"]
     if not isinstance(data, dict):
@@ -284,7 +297,7 @@ def _validate_writing(module, data, depends, read, files, root):
                 raise ValueError("Bind the revised text file for verified changes")
             if path not in drafts:
                 drafts[path] = (root / path).read_text(encoding="utf-8")
-            if row["excerpt"].strip() not in drafts[path]:
+            if revision_anchor(path, drafts[path], row["excerpt"]) == "missing_or_hidden":
                 raise ValueError(f"Revised excerpt for {row['issue']} missing in {path}")
 
 

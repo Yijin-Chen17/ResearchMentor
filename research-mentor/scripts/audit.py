@@ -159,12 +159,24 @@ def audit(key, read, check, evaluate, root):
             data = note["card"]["data"]
             original = parents[data["review_id"]]
             issues = {r["issue"]: r for r in original["card"]["data"]["issues"]}
+            drafts = {}
             for row in data["responses"]:
                 issue = issues[row["issue"]]
+                anchor = "not_verified"
+                if row["response_state"] == "verified":
+                    anchor = "stale_basis"
+                    if valid:
+                        path = row["target"]
+                        if path not in drafts:
+                            drafts[path] = (root / path).read_text(encoding="utf-8")
+                        anchor = cards.revision_anchor(path, drafts[path], row["excerpt"])
+                    if anchor != "source_only":
+                        warn("revision_anchor", "按原验收条件核定当前清稿的唯一位置和上游依据。",
+                             [row["issue"], anchor])
                 receipts.append(dict(id=name, rev=rev, review_id=original["id"], review_rev=original["rev"],
                                      issue=row["issue"], severity=issue["severity"], original=issue["at"],
                                      concern=issue["concern"], criterion=issue["criterion"],
-                                     state=row["response_state"], evidence=row["evidence"], reply=row["reply"],
+                                     state=row["response_state"], anchor_check=anchor, evidence=row["evidence"], reply=row["reply"],
                                      target=row["target"], at=row["at"], excerpt=row["excerpt"]))
         record = dict(id=name, rev=rev, current_rev=current["rev"], module=module(note),
                       files=sorted(note["files"]), depends=note["depends"])
