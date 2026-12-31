@@ -13,6 +13,8 @@
 
 ## 记录与恢复
 
+追问当初谁选的、为何改线，或准备采用旧选择时，先按[决策归属](decisions.md)核 `M resume 契约ID --decisions`。portfolio 的 timeline 包含资源和证据更新，不能按行数计算改题次数。新契约有原始依据时在卡片顶层同步记录 decision，日后核对主选项及其当时的版本。
+
 用 `M schema contract`，按[卡片约定](cards.md)保存。下例假设 IA、IB 各有第一版。一张契约对应一笔资源，其他限制写在候选理由里。cost 是未来一次行动的成本，spent 是累计实际投入，cap、spent、cost 用同一单位的非负整数字符串。可用分钟表达部分小时。超支也要如实记录。
 
 ```json

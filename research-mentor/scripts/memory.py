@@ -170,8 +170,9 @@ class Notebook:
                 patch.setdefault("kind", cards.DEFAULT_KINDS[patch["card"]["type"]])
             note = dict(question="", finding="", next_step="", state="open",
                         depends={}, related=[], files={}, reason="", location="", kind="task", card={})
-            if "intent" in patch or "intent" in old:
-                note["intent"] = {}
+            for field in ("intent", "decision"):
+                if field in patch or field in old:
+                    note[field] = {}
             if not patch or patch.keys() - note.keys():
                 raise ValueError("Provide valid fields to save")
             for field, default in note.items():
@@ -187,6 +188,8 @@ class Notebook:
                 raise ValueError("Invalid kind")
             if current and old["kind"] != note["kind"]:
                 raise ValueError("Keep the original record type or use a distinct ID")
+            if "decision" in note and note["decision"] != old.get("decision") and "reason" not in patch:
+                note["reason"] = ""
             if any(type(v) is not int or v < 1 for v in note["depends"].values()):
                 raise ValueError("Dependencies require positive revisions")
             if key in note["depends"]:
@@ -198,8 +201,8 @@ class Notebook:
             for item in links:
                 self._read(db, item)
             flags = self._check(db, dict(id=key, **note), {})
-            material = ("question", "finding", "depends", "files", "reason", "kind")
-            changed = (any(note[k] != old.get(k) for k in material)
+            material = ("question", "finding", "depends", "files", "reason", "kind", "decision")
+            changed = (any(note.get(k) != old.get(k) for k in material)
                        or note["card"] != old.get("card", {}))
             if flags and (changed or "card" in patch):
                 raise Conflict(flags)
@@ -222,6 +225,9 @@ class Notebook:
                 discovery.validate(note, lambda key, rev: self._read(db, key, rev))
             if guidance.module(note) in portfolio.KINDS:
                 portfolio.validate(note, old, lambda key, rev: self._read(db, key, rev))
+            if "decision" in note:
+                import decisions
+                decisions.validate(key, note, old, patch, self._navigation(db).read)
             if guidance.module(note) in guidance.KINDS:
                 read = self._navigation(db).read
                 def review_exercise(exercise):
@@ -385,6 +391,11 @@ class Notebook:
         with self.transaction() as db:
             progress = guidance.Progress(db, self._index(db))
             return dict(settings=progress.prefs, **progress.coach(topic, area))
+
+    def decisions(self, key):
+        from decisions import recover
+        with self.transaction() as db:
+            return recover(key, self._index(db), self._navigation(db).read)
 
     def attempts(self, key):
         from attempts import recover

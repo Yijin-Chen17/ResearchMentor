@@ -8,6 +8,7 @@
 - `M resume` 给出窗口返回栈 stack、当前问题 active、工作线概览 options 和偏好 profiles。窗口取自 CODEX_THREAD_ID 或 CODEX_SESSION_ID。若 window_bound 为 false，在本对话生成一次随机值（例如用 Python uuid4），本窗口后续统一用 `M --window <该值> …`。新窗口不要复用。各窗口读取同一组问题。
 - active_source 给出定位依据。window 是本窗口的有效停点，only_task 是仅有一个开放或等待任务，multiple_tasks 是无窗口定位且有多项可接，none 是暂无可接任务。后两种 active 为空。前两种也要核本轮指代，不能从任务数推断主线。
 - active 和多任务待选项的 focus_fields 提取范围或目标线索。运行的 bound_plan 只来自绑定版本和对应组，分析卡的 run_purposes 按每次运行回查。普通任务可以为空。按[研究方向、目标与当前关注点](research-context.md)辨认用途，需要原文时读完整记录。
+- 还原选择与改动依据用 `M resume ID --decisions`，按[决策归属](decisions.md)核旧版、当前版和原始出处。实际形成决定且允许记录时，普通 decision 可传 `--decision`，contract 和 direction 可带同名顶层字段。只问经过不新建记录。
 - 还原进展用 `M resume ID --attempts`。它只读目标科研记录、绑定的上游版本以及相关方案尝试或同标识的精读卡，不改变焦点。按[实际工作与尝试](work-attempts.md)与项目原件对照。排队、失败和重复尝试也要看，不能以窗口栈或某个最新文件替代。
 - recorded_running 列出最近一次被记为运行中的尝试，含方案、组别、产物和记录时间。它不是实时监控。询问实验进展时先查原任务与日志，核实后再更新 run。其他工作期间不要仅因它存在就切换任务或重启进程。
 - `M focus ID` 进入 open 或 waiting 任务。`M back` 回上一层，跳过已关闭或搁置的任务。保存当前任务只刷新当前层。A → B → A 保留两处 A 的版本。结束临时任务用 `M save ID --rev N --state closed --next '重启条件…'`，再 resume 确认已露出的上一项。stack 是保存路径，active 排除 closed 和 parked，待复核不等于重启。恢复停放的任务先核对后按最新版本改为 open。

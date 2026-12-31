@@ -2,7 +2,7 @@
 
 仅在开启的项目内持久化。M 为 SKILL.md 指定的命令。先 `M resume` 和 `M search 关键词` 查已有 ID。默认返回概览，按 ID 读取完整卡。用 `M schema reading` 等查看对应 JSON 样式，选项字符串只能取一个值。用 `M card reading P1 --rev 0` 从标准输入读一个完整 JSON 对象。使用安全引用的 heredoc 或文件重定向，不在 shell 中展开论文文本。每次更新前 `M resume P1` 读最新版本，用实际 rev 和完整 data 提交。并发冲突按[记忆操作](memory.md)处理。
 
-- 通用必填 question、finding、next_step、data。另可传 location、reason、kind、state、depends、files、related。task 还可在顶层附[任务意图](memory.md#保存任务意图)，不放入 data。只有实际材料才绑定文件指纹，使用 `M fingerprint` 的 files 对象。缺失的资料具体说明缺口，不拿示例占位。
+- 通用必填 question、finding、next_step、data。另可传 location、reason、kind、state、depends、files、related。contract 和 direction 可在顶层传 [decision](decisions.md#何时保留记录) 说明来源和范围。task 还可在顶层附[任务意图](memory.md#保存任务意图)，不放入 data。只有实际材料才绑定文件指纹，使用 `M fingerprint` 的 files 对象。缺失的资料具体说明缺口，不拿示例占位。
 - 默认建 task，能跨窗口聚焦和返回。为某项对照临时读的论文，可建 `"kind":"evidence"`，不抢焦点。用 `--background` 保存非当前任务。改现有卡要保留类型，勿将同一 ID 从精读改成查新。进度更新仅传 next、location、state 或导航用的 related。已有卡的 finding、reason、files 和 depends 等实质内容通过同类型完整 card 修订。只改待办时用 `M save ID --rev N --next '下一步'`。
 - 数据来源版本用 `"depends":{"P1":1}` 等绑定。调查引用精读时不要反向让精读又依赖同一调查。若一项想法来自某论文，可沿「精读 → 想法 → 对照」引用。对照卡还要直接绑定所比较的精读卡。引用替换整组时保留其他依赖。
 - `M report ID` 输出 Markdown。回复时给出原文链接或路径、证据位置、scope 边界和具体动作。若用户要求可编辑文件，将报告保存到约定的新文件并核对。存储通过只说明格式和依赖可用，作者身份、检索真实性和判断仍由导师核对。

@@ -103,6 +103,25 @@ def resolve_intent(note, read):
     return dict(intent, scope={**_inherit(parents), **intent.get("scope", {})}, lineage=chain)
 
 
+def inquiry_review(bound, name, read, check):
+    """Check the bound question and shared scope without pulling in unrelated siblings."""
+    def relevant(intent):
+        if not name:
+            return intent
+        row = intent.get("inquiries", {}).get(name)
+        return dict(intent, inquiries={name: row})
+
+    if relevant(bound.get("intent", {})) != relevant(read(bound["id"]).get("intent", {})):
+        return ["inquiry_changed"]
+    if bound.get("intent"):
+        focused = relevant(resolve_intent(bound, read))
+        view = inquiries.inspect(bound, focused, read, check)
+        if view["changed_parents"] or any(row["material_state"] == "recheck"
+                                          for row in view["inquiries"].values()):
+            return ["inquiry_needs_review"]
+    return []
+
+
 def participation(note, read, check):
     """Resume one private decision without publishing the student's answer."""
     data = note["card"]["data"]
@@ -110,22 +129,7 @@ def participation(note, read, check):
     rev = note["depends"][task]
     name = data.get("inquiry")
     review = list(check(note))
-    bound = read(task, rev)
-
-    def relevant(intent):
-        if not name:
-            return intent
-        row = intent.get("inquiries", {}).get(name)
-        return dict(intent, inquiries={name: row})
-
-    if relevant(bound.get("intent", {})) != relevant(read(task).get("intent", {})):
-        review.append("inquiry_changed")
-    elif bound.get("intent"):
-        focused = relevant(resolve_intent(bound, read))
-        view = inquiries.inspect(bound, focused, read, check)
-        if view["changed_parents"] or any(row["material_state"] == "recheck"
-                                          for row in view["inquiries"].values()):
-            review.append("inquiry_needs_review")
+    review.extend(inquiry_review(read(task, rev), name, read, check))
     if review:
         turn = "recheck"
     elif data["answer_shown"] == "shown":

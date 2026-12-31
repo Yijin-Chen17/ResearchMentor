@@ -1,5 +1,7 @@
 # 模板和实现来源
 
+[决定与变更回查](references/decisions.md)采用并调整了 ARIS 的[研究契约](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/d2d74840ad3f5937f4c7b0a16492a1438b5d6a49/templates/RESEARCH_CONTRACT_TEMPLATE.md#L7-L51)和[研究流程恢复记录](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/d2d74840ad3f5937f4c7b0a16492a1438b5d6a49/skills/research-pipeline/SKILL.md#L302-L311)中的取舍与边界字段。
+
 [还原实际工作与尝试](references/work-attempts.md)复用并调整了 ARIS 的[运行跟踪表](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/d2d74840ad3f5937f4c7b0a16492a1438b5d6a49/skills/experiment-plan/SKILL.md#L186-L198)和[实验日志模板](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/d2d74840ad3f5937f4c7b0a16492a1438b5d6a49/templates/EXPERIMENT_LOG_TEMPLATE.md#L3-L43)中的字段。
 
 [接手盘点脚本](scripts/intake.py)改编自 PaperSpine 的 [material_inventory.py](https://github.com/WUBING2023/PaperSpine/blob/fc38fab29c0f744c601fa41a07bd665c8ca8b4be/dist/codex/skills/paper-spine/scripts/material_inventory.py#L12-L98)，沿用文件类型和用途提示，改为显式范围内只读分页。

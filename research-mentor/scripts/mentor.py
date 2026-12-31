@@ -46,6 +46,7 @@ def parser():
     resume = sub.add_parser("resume")
     resume.add_argument("key", nargs="?")
     resume.add_argument("--attempts", action="store_true", help="Recover recorded work for a research ID")
+    resume.add_argument("--decisions", action="store_true", help="Inspect decision provenance for a research ID")
     resume.add_argument("--materials", nargs="+", help="List file hints under project-relative paths")
     resume.add_argument("--offset", type=int, help="Continue a materials listing")
     sub.add_parser("focus").add_argument("key")
@@ -100,6 +101,8 @@ def parser():
     save.add_argument("--next", dest="next_step")
     save.add_argument("--files", type=json.loads, help="JSON object of file:sha256")
     save.add_argument("--related", type=json.loads, help="JSON list of navigational links, not evidence")
+    save.add_argument("--decision", type=json.loads, default=argparse.SUPPRESS,
+                      help="Optional decision provenance as JSON, separate from authority to act")
     save.add_argument("--depends", type=json.loads, help="JSON object of id:revision")
     save.add_argument("--intent", type=json.loads, default=argparse.SUPPRESS,
                       help="Optional sourced task intent as JSON. Replace in full, {} to clear")
@@ -156,7 +159,8 @@ def execute(args):
     elif cmd == "card":
         payload = json.load(sys.stdin)
         required = {"question", "finding", "next_step", "data"}
-        allowed = required | {"location", "reason", "kind", "state", "depends", "files", "related", "intent"}
+        allowed = required | {"location", "reason", "kind", "state", "depends", "files", "related",
+                              "intent", "decision"}
         if not isinstance(payload, dict) or not required <= payload.keys() <= allowed:
             raise ValueError("Check JSON keys with schema " + args.module)
         payload["card"] = {"type": args.module, "data": payload.pop("data")}
@@ -166,12 +170,17 @@ def execute(args):
         fields = ("question", "finding", "reason", "next_step", "location", "state",
                   "kind", "files", "depends", "related")
         patch = {field: getattr(args, field) for field in fields if getattr(args, field) is not None}
-        if hasattr(args, "intent"):
-            patch["intent"] = args.intent
+        for field in ("intent", "decision"):
+            if hasattr(args, field):
+                patch[field] = getattr(args, field)
         rev = book.save(args.key, args.rev, background=args.background, **patch)
         result.update(id=args.key, rev=rev)
     elif cmd == "resume":
-        if args.attempts:
+        if args.decisions:
+            if not args.key or args.attempts or args.materials is not None or args.offset is not None:
+                raise ValueError("Use resume ID --decisions without other views")
+            result["decisions"] = book.decisions(args.key)
+        elif args.attempts:
             if not args.key or args.materials is not None or args.offset is not None:
                 raise ValueError("Use resume ID --attempts without listing options")
             result["attempts"] = book.attempts(args.key)
