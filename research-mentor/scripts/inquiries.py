@@ -36,13 +36,20 @@ def _text(value):
 def _validate_materials(items, refs):
     if not isinstance(items, list) or not items:
         raise ValueError("List located materials or omit materials")
+    usage = {"use", "use_at", "claim"}
     for item in items:
-        if (not isinstance(item, dict) or item.keys() - {"origin", "at", "detail", "limit", "source"}
+        if (not isinstance(item, dict) or item.keys() - {"origin", "at", "detail", "limit", "source"} - usage
                 or item.get("origin") not in ("reported", "document", "observed", "inference", "pending")
                 or not all(_text(item.get(k)) for k in ("at", "detail", "limit"))):
             raise ValueError("Give the material's origin, location, detail and limit")
         if "source" in item and (not _text(item["source"]) or item["source"] not in refs):
             raise ValueError("Use a source pinned to this inquiry")
+        # A located use can be recorded without judging whether it is persuasive.
+        if item.keys() & usage and (
+                item["origin"] not in ("document", "observed") or "source" not in item
+                or item.get("use") not in ("inspired_by", "tested_by", "uses")
+                or not _text(item.get("use_at")) or not _text(item.get("claim"))):
+            raise ValueError("Locate the claim and its use in a document or observation with a pinned source")
 
 
 def validate(key, rows, read):

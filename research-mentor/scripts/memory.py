@@ -37,6 +37,18 @@ def fingerprint(root, relative):
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
+def file_state(root, relative, expected, digests):
+    """Compare each historical binding to the same observed bytes within a view."""
+    if relative not in digests:
+        try:
+            digests[relative] = fingerprint(root, relative)
+        except (OSError, ValueError, RuntimeError):
+            digests[relative] = None
+    if digests[relative] is None:
+        return "unavailable"
+    return "matches" if digests[relative] == expected else "changed"
+
+
 def encode(data):
     return json.dumps(data, ensure_ascii=False)
 
@@ -114,15 +126,9 @@ class Notebook:
         if digests is None:
             digests = {}
         for relative, expected in note["files"].items():
-            if relative not in digests:
-                try:
-                    digests[relative] = fingerprint(self.root, relative)
-                except (OSError, ValueError, RuntimeError):
-                    digests[relative] = None
-            if digests[relative] is None:
-                flags.append(f"{relative}: unavailable")
-            elif digests[relative] != expected:
-                flags.append(f"{relative}: changed")
+            state = file_state(self.root, relative, expected, digests)
+            if state != "matches":
+                flags.append(f"{relative}: {state}")
         for dependency, expected in note["depends"].items():
             parent = self._read(db, dependency)
             previous = self._read(db, dependency, expected)
@@ -401,6 +407,14 @@ class Notebook:
         from attempts import recover
         with self.transaction() as db:
             return recover(key, self._index(db), self._navigation(db).read)
+
+    def evidence(self, key, rev=None):
+        from evidence import recover
+        with self.transaction() as db:
+            read = self._navigation(db).read
+            digests = {}
+            return recover(read(key, rev), self._index(db), read,
+                           lambda path, expected: file_state(self.root, path, expected, digests))
 
     def detail(self, key, rev=None):
         """Keep derived research guidance separate from the original record."""

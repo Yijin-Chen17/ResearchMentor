@@ -169,14 +169,28 @@ def run(root):
         ("X", "unverified_numbers", ["1412", "9"])]
     assert len(check["receipts"]) == 3 and not check["alerts"]
     assert len(check["numbers"]) == 5 and all(r["matches"] for r in check["numbers"])
+    # The manuscript claim and the figure use one analysis, not two replications.
+    evidence = m("resume", "X", "--evidence")["evidence"]
+    shared = next(row for row in evidence["shared_inputs"] if row["id"] == "A")
+    assert {r["id"] for r in shared["references"]} == {"C", "F"}
+    bound = {r["id"]: r for r in evidence["records"]}
+    assert bound["C"]["recorded"]["basis"] == "A"
+    assert bound["A"]["recorded"]["runs"] == [
+        dict(run=k, role=k, observed=str(d[k + "_hits"])) for k in ("base", "aug")]
+    assert bound["aug"]["recorded"]["artifact"] == files[1]
+    assert bound["X"]["recorded"]["responses"][0]["at"] == "§3.1"
+    assert "revision/diagonal-diaglib.csv" not in bound["A"]["files"]
     assert m("resume")["stack"] == []
     # Change only a disposable copy and make sure the revision no longer looks current.
     source = root / files[1]
     original = source.read_bytes()
     source.write_bytes(original + b"\n")
+    changed = m("history", "X", "1", "--evidence")["evidence"]
+    assert {r["id"] for r in changed["records"] if r["files"].get(files[1]) == "changed"} == {"aug", "A"}
     flags = {f["id"] for f in m("audit", "X")["findings"] if f["code"] == "stale"}
     assert flags == {"aug", "A", "C", "W", "V", "F", "X"}
     source.write_bytes(original)
+    assert m("resume", "X", "--evidence")["evidence"] == evidence
     assert m("audit", "X") == check
     assert resume_window("writing")["active"]["id"] == "P"
     assert m("back")["note"]["id"] == "V"

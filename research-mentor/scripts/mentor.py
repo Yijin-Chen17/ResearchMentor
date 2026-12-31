@@ -47,6 +47,7 @@ def parser():
     resume.add_argument("key", nargs="?")
     resume.add_argument("--attempts", action="store_true", help="Recover recorded work for a research ID")
     resume.add_argument("--decisions", action="store_true", help="Inspect decision provenance for a research ID")
+    resume.add_argument("--evidence", action="store_true", help="Trace recorded uses and their exact sources")
     resume.add_argument("--materials", nargs="+", help="List file hints under project-relative paths")
     resume.add_argument("--offset", type=int, help="Continue a materials listing")
     sub.add_parser("focus").add_argument("key")
@@ -93,6 +94,7 @@ def parser():
     history = sub.add_parser("history")
     history.add_argument("key")
     history.add_argument("rev", type=int)
+    history.add_argument("--evidence", action="store_true", help="Trace the sources cited by this revision")
     save = sub.add_parser("save")
     save.add_argument("key")
     save.add_argument("--rev", type=int, required=True)
@@ -176,7 +178,11 @@ def execute(args):
         rev = book.save(args.key, args.rev, background=args.background, **patch)
         result.update(id=args.key, rev=rev)
     elif cmd == "resume":
-        if args.decisions:
+        if args.evidence:
+            if not args.key or args.decisions or args.attempts or args.materials is not None or args.offset is not None:
+                raise ValueError("Use resume ID --evidence without other views")
+            result["evidence"] = book.evidence(args.key)
+        elif args.decisions:
             if not args.key or args.attempts or args.materials is not None or args.offset is not None:
                 raise ValueError("Use resume ID --decisions without other views")
             result["decisions"] = book.decisions(args.key)
@@ -199,7 +205,10 @@ def execute(args):
     elif cmd == "trace":
         result.update(book.trace(args.key))
     elif cmd == "history":
-        result.update(book.detail(args.key, args.rev))
+        if args.evidence:
+            result["evidence"] = book.evidence(args.key, args.rev)
+        else:
+            result.update(book.detail(args.key, args.rev))
     elif cmd == "search":
         result["matches"] = book.search(args.query)
     elif cmd == "trails":
