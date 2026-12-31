@@ -1,0 +1,11 @@
+qid,batch,status,ms,first_hit
+1,T,ok,100,1
+2,T,ok,200,1
+3,T,ok,181,1
+4,T,ok,184,1
+5,T,ok,155,0
+6,T,ok,188,0
+7,T,timeout,221,
+8,T,ok,202,1
+9,T,ok,170,1
+10,T,ok,199,1

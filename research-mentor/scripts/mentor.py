@@ -78,6 +78,15 @@ def parser():
     settings.add_argument("--rev", type=int)
     settings.add_argument("--learning", choices=("on", "off"))
     settings.add_argument("--review-days", type=int)
+    deadline = sub.add_parser("score-deadline", help="Check binary hits against a fixed time limit and manifest")
+    deadline.add_argument("file")
+    deadline.add_argument("--id", dest="unit", required=True)
+    for flag in ("manifest", "status", "ms", "hit", "limit-ms"):
+        deadline.add_argument("--" + flag, required=True)
+    deadline.add_argument("--match", nargs="+", default=[], help="Required matching roster and log columns")
+    deadline.add_argument("--carry", nargs="+", default=[], help="Additional verified roster columns to retain")
+    deadline.add_argument("--probe", action="store_true", help="Check ordering, boundaries and corrupted copies in memory")
+    deadline.add_argument("--out", help="Export scores and a receipt to a new folder, otherwise preview only")
     scan = sub.add_parser("scan-table", help="Inspect one raw CSV or TSV before computing results")
     scan.add_argument("file")
     scan.add_argument("--key", nargs="+", default=[], help="Columns identifying one expected observation")
@@ -175,6 +184,9 @@ def execute(args):
         result["settings"] = book.configure(args.rev, args.learning, args.review_days)
     elif cmd == "board":
         result.update(book.board(args.since))
+    elif cmd == "score-deadline":
+        from deadline import score
+        result.update(score(root, args))
     elif cmd == "scan-table":
         from table_scan import scan
         result.update(scan(root, args.file, key=args.key, numbers=args.number,
