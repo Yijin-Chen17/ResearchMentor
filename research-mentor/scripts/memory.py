@@ -289,7 +289,7 @@ class Notebook:
         with self.transaction(write=action not in {"show", "packet"}) as db:
             return panel.run(self, db, key, action, expected, data)
 
-    def research_view(self, command, key, predictions=None, split="test"):
+    def research_view(self, command, key, predictions=None, split="test", *, rev=None):
         """One read transaction for evidence, candidate alerts and the exact versions cited."""
         with self.transaction() as db:
             graph = self._index(db)
@@ -312,6 +312,9 @@ class Notebook:
                             result["route"] = "recheck"
                 return result
 
+            if command == "progress":
+                from progress import recover
+                return recover(read(key, rev), graph, read, evaluate, db, self.root, historical=rev is not None)
             if key is not None:
                 read(key)
             changes = impact.scan(graph)

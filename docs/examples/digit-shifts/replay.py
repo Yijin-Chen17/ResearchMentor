@@ -116,6 +116,9 @@ def run(root):
         card("run", arm, "斜移评测", "已完成", "逐图复算", dict(plan="P", arm=arm, execution="completed",
              command="python3 study.py primary", environment="本机 CPU", inputs="load_digits, seed 42",
              artifact=path, checks="首图逐方向核对"), ["P"], [path,"study.py"], kind="evidence")
+    finished = m("resume", "P", "--progress")["progress"]
+    assert finished["current_work"]["covered"] == 2 and not finished["current_work"]["analyses"]
+    assert finished["records"][0]["answer"]["state"] == "unestablished"
     recipe = dict(at="-", excerpt="+35.11 pp", baseline=files[0], candidate=files[1], unit="view",
                   metric="hit", direction="higher", scale="fraction", match="truth,image,offset",
                   count="1800", stat="change", expected="+35.11")
@@ -126,6 +129,12 @@ def run(root):
          runs=[dict(run=k,role=k,observed=str(d[k+"_hits"])) for k in ("base","aug")]),
          ["base","aug"], ["primary/summary.json", *files], kind="evidence")
     assert m("checkpoint", "A")["route"] == "review_support"
+    analyzed = m("resume", "P", "--progress")["progress"]
+    assert analyzed["current_work"]["analyses"] == ["A"]
+    assessment = next(r for r in analyzed["records"] if r["id"] == "A")
+    assert assessment["verification"]["numbers"][0]["calculated"] == "35.11"
+    assert assessment["answer"]["state"] == "review_support"
+    assert assessment["answer"]["limit"] == "仅本切分"
     assert m("portfolio", "K")["primary"] == "I"
     resume_window("writing")
     m("focus", "P")
@@ -180,6 +189,9 @@ def run(root):
     assert bound["aug"]["recorded"]["artifact"] == files[1]
     assert bound["X"]["recorded"]["responses"][0]["at"] == "§3.1"
     assert "revision/diagonal-diaglib.csv" not in bound["A"]["files"]
+    progress = m("resume", "X", "--progress")["progress"]
+    assert progress["records"][0]["execution"]["responses"] == dict.fromkeys(("R1","R2","R3"), "verified")
+    assert progress["records"][0]["answer"]["state"] == "unestablished"
     assert m("resume")["stack"] == []
     # Change only a disposable copy and make sure the revision no longer looks current.
     source = root / files[1]
@@ -187,10 +199,14 @@ def run(root):
     source.write_bytes(original + b"\n")
     changed = m("history", "X", "1", "--evidence")["evidence"]
     assert {r["id"] for r in changed["records"] if r["files"].get(files[1]) == "changed"} == {"aug", "A"}
+    old = m("resume", "A", "--progress")["progress"]["records"][0]
+    assert all(r["state"] == "completed" for r in old["execution"]["runs"])
+    assert old["verification"]["state"] == "recheck" and old["answer"]["state"] == "withhold"
     flags = {f["id"] for f in m("audit", "X")["findings"] if f["code"] == "stale"}
     assert flags == {"aug", "A", "C", "W", "V", "F", "X"}
     source.write_bytes(original)
     assert m("resume", "X", "--evidence")["evidence"] == evidence
+    assert m("resume", "X", "--progress")["progress"] == progress
     assert m("audit", "X") == check
     assert resume_window("writing")["active"]["id"] == "P"
     assert m("back")["note"]["id"] == "V"

@@ -2,7 +2,7 @@
 
 [设计目录](README.md) · [Phase 1 路线图](08-roadmap.md#phase-1) · [Issue #3](https://github.com/Yijin-Chen17/ResearchMentor/issues/3) · [验收场景](07-validation.md)
 
-**1.1.1 至 1.1.7 已实现，其余两项待逐项讨论。** 本文依据 D0、D1、D9、D14、D19 细分 1.1。[当前关注点](phase-1-1-1-research-focus.md)、[研究路线与边界](phase-1-1-2-research-routes.md)、[原问题与事前判据](phase-1-1-3-original-criteria.md)、[中途接手与材料回查](phase-1-1-4-project-intake.md)、[还原实际工作与尝试](phase-1-1-5-work-attempts.md)、[还原决定及变更原因](phase-1-1-6-decisions.md)和[还原证据关系](phase-1-1-7-evidence.md)分别维护实现计划与验证记录。下文其余内容为拟议职责和验收案例，沿用原有阶段和 Issue。
+**1.1.1 至 1.1.8 已实现，1.1.9 待讨论。** 本文依据 D0、D1、D9、D14、D19 细分 1.1。[当前关注点](phase-1-1-1-research-focus.md)、[研究路线与边界](phase-1-1-2-research-routes.md)、[原问题与事前判据](phase-1-1-3-original-criteria.md)、[中途接手与材料回查](phase-1-1-4-project-intake.md)、[还原实际工作与尝试](phase-1-1-5-work-attempts.md)、[还原决定及变更原因](phase-1-1-6-decisions.md)、[还原证据关系](phase-1-1-7-evidence.md)和[区分执行、核验与科学回答](phase-1-1-8-progress.md)分别维护实现计划与验证记录。下文其余内容为拟议职责和验收案例，沿用原有阶段和 Issue。
 
 ## 一、导师接手一项研究时，要弄清什么
 
@@ -53,7 +53,7 @@ flowchart TD
 | 小点 | 参考实现与取舍 | ResearchMentor 拟议行为 |
 |---|---|---|
 | [**1.1.7 还原证据关系**](phase-1-1-7-evidence.md) | [ARIS · research-wiki 的实体和关系][aris-wiki] 区分启发、检验、支持和反驳。[PaperSpine · 恢复时的缺件处理][ps-missing] 回查旧版和实际产物。 | [由导师独立回查](../../research-mentor/references/evidence.md)问题对应的主张、实验或论据及其原件。注明用途、版本与位置。区分「有联系」「实际用作依据」「已有人做出支持或反驳的判断」。不把相关链接当证明，也不因缺文件断言从未做过。 |
-| **1.1.8 区分执行、核验与科学回答** | [ARIS · run_state.resume_point][aris-state] 和[对应测试][aris-state-test] 保留已完成但未验收的环节。另据[阶段判断][aris-prediction]区分作业结束与研究问题得到回答。 | 对每条研究问题分别说明工作做到了哪里、依据核到什么程度、已有分析回答到哪里。允许实验已跑完但尚未核验，也允许可信负结果已经回答复现问题。保留并行状态，不照搬整条流水线的单一恢复顺序。 |
+| [**1.1.8 区分执行、核验与科学回答**](phase-1-1-8-progress.md) | [ARIS · run_state.resume_point][aris-state] 和[对应测试][aris-state-test] 保留已完成但未验收的环节。另据[阶段判断][aris-prediction]区分作业结束与研究问题得到回答。 | [导师逐问核对](../../research-mentor/references/progress-check.md)工作做到了哪里、依据核到什么程度、已有分析回答到哪里。允许实验已跑完但尚未核验，也允许可信负结果已经回答复现问题。保留并行状态，不照搬整条流水线的单一恢复顺序。 |
 | **1.1.9 识别变化并说明当前缺口** | [ARS-Codex · run_ledger.build_report][ars-report] 与[输入变化测试][ars-test] 复查旧记录的输入条件。[PaperSpine · resume][ps-resume] 优先恢复仍有效的选择。 | 比较原停点和当前材料，只标记受影响的说法。输入改变时保留历史执行事实，旧验收对新版暂不可沿用。明确当前可用信息、冲突证据和缺口，保留原任务位置，不自行切换方向、重跑或重置预算。 |
 
 ## 三、如何在现有项目里落地

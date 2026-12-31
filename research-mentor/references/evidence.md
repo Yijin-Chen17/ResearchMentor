@@ -28,7 +28,7 @@
 - shared_inputs 只标多个入口指向同一版本，可能同时含分问指针和依赖。shared_sources 标相同文献标识，shared_files 标登记时相同字节。全部只提示核查，不能由组数计算独立证据数。
 - current_consumers 列当前直接依赖、使用该来源的分问指针和已注明的用途。逐处看 same_basis，区分后来引用别版的工作。current_signals 是针对所见记录的当前复核意见。**两项都是另附的现有线索，历史查询也一样，不能归给旧作者。** same_target_basis 为假时另查目标版本。source_basis_changed 只比较登记依据，source_files 只比来源直接绑定的文件，仍要按 source_id、source_rev 和 at 核原始记录及其上游。compare_signals 只找同一目标依据上并存的支持与反驳意见，同义主张、不同版本和混合结果另核。没有提醒不能推断无反例。
 
-查实际尝试用[还原工作](work-attempts.md)，查执行前的判据用[原问题](original-criteria.md)。要核结论能否沿用、影响哪些稿件或数字是否正确，再按[工作衔接](handoffs.md)、[影响复核](impact.md)及[验收与复算](verification.md)处理。
+查实际尝试用[还原工作](work-attempts.md)，查执行前的判据用[原问题](original-criteria.md)。问哪些问题已回答时，按[完成程度](progress-check.md)逐问复核。要核结论能否沿用、影响哪些稿件或数字是否正确，再按[工作衔接](handoffs.md)、[影响复核](impact.md)及[验收与复算](verification.md)处理。
 
 ## 只在另有实质进展且允许保存时
 
