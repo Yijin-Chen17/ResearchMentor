@@ -33,14 +33,27 @@ def _text(value):
     return isinstance(value, str) and value.strip() not in {"", "?", "-"}
 
 
+def _validate_materials(items, refs):
+    if not isinstance(items, list) or not items:
+        raise ValueError("List located materials or omit materials")
+    for item in items:
+        if (not isinstance(item, dict) or item.keys() - {"origin", "at", "detail", "limit", "source"}
+                or item.get("origin") not in ("reported", "document", "observed", "inference", "pending")
+                or not all(_text(item.get(k)) for k in ("at", "detail", "limit"))):
+            raise ValueError("Give the material's origin, location, detail and limit")
+        if "source" in item and (not _text(item["source"]) or item["source"] not in refs):
+            raise ValueError("Use a source pinned to this inquiry")
+
+
 def validate(key, rows, read):
     if not isinstance(rows, dict) or not rows:
         raise ValueError("Name each inquiry or omit inquiries")
-    allowed = {"question", "route", "role", "contribution", "boundary", "rival", "required", "sources", "criteria"}
+    structured = {"sources", "criteria", "materials"}
+    allowed = {"question", "route", "role", "contribution", "boundary", "rival", "required"} | structured
     for name, row in rows.items():
         if (not _text(name) or name.strip() != name or not isinstance(row, dict)
                 or row.keys() - allowed or not _text(row.get("question"))
-                or any(not _text(row[k]) for k in row.keys() - {"sources", "criteria"})):
+                or any(not _text(row[k]) for k in row.keys() - structured)):
             raise ValueError("Use a named question and only sourced, nonempty inquiry fields")
         if "route" in row and row["route"] not in CHECKS:
             raise ValueError("Omit an unclear route or use one of " + ", ".join(CHECKS))
@@ -48,11 +61,11 @@ def validate(key, rows, read):
             raise ValueError("Use primary, supporting or parallel only when stated")
         if "criteria" in row:
             criteria.validate(key, row["criteria"], read)
-        if "sources" not in row:
-            continue
-        refs = row["sources"]
-        if not isinstance(refs, dict) or not refs:
+        refs = row.get("sources", {})
+        if "sources" in row and (not isinstance(refs, dict) or not refs):
             raise ValueError("Omit sources if no material has been located")
+        if "materials" in row:
+            _validate_materials(row["materials"], refs)
         for source, ref in refs.items():
             if (source == key or not isinstance(ref, dict) or ref.keys() != {"rev", "at"}
                     or type(ref["rev"]) is not int or not 0 < ref["rev"] < 2**63 or not _text(ref["at"])):
@@ -93,12 +106,18 @@ def inspect(note, intent, read, check):
     rows = {}
     for name, row in intent.get("inquiries", {}).items():
         sources = {key: _pointer(key, ref, read, check) for key, ref in row.get("sources", {}).items()}
-        item = dict(stated={k: v for k, v in row.items() if k not in {"sources", "criteria"}}, sources=sources)
+        item = dict(stated={k: v for k, v in row.items() if k not in {"sources", "criteria", "materials"}},
+                    sources=sources)
+        if "materials" in row:
+            item["materials"] = [
+                dict(m, review=sources[m["source"]]["review"] if "source" in m else [])
+                for m in row["materials"]]
         if "route" in row:
             required, insufficient = CHECKS[row["route"]]
             item["guidance"] = dict(check=required, insufficient=insufficient)
         recheck = review or changed_parents or any(s["review"] for s in sources.values())
-        has_pointer = bool(sources)
+        has_pointer = bool(sources) or any(m["origin"] in ("observed", "document")
+                                           for m in row.get("materials", []))
         if "criteria" in row:
             def pointer(ref, at):
                 return _pointer(ref["id"], dict(rev=ref["rev"], at=at), read, check)

@@ -89,7 +89,22 @@ M history T 1
 | 状态 | 怎样用 |
 |---|---|
 | no_pointers | 没有另挂材料，不能断言没有证据。读获准的正文、已有卡片或本轮材料。 |
-| inspect_originals | 用 sources 中的 ID、rev、at 回原件，核是否真的回答此问。脚本没有读懂内容或验收主张。 |
+| inspect_originals | 用 sources 中的 ID、rev、at 或 materials 中的位置回原件，核是否真的回答此问。脚本没有读懂内容或验收主张。 |
 | recheck | 对照 review、changed_parents 及该问各来源的 review。用 `M history ID 版本` 核旧意图、`M resume ID` 查新材料。共享条件改变要逐问复核，单独材料变化只回查用到它的判断。 |
 
 rev 与 current_rev 不同时分开讲当时与现在。旧版的研究意图没有自动改成新版。缺少 inquiry 时仍按学生原话和已有证据工作。要核证明、基准或综述实际进度，用 `M route 专项ID`。
+
+### 接手时保存材料位置
+
+[盘点与回查](project-intake.md)后，若需要后续接力，在原分问下可选加 materials 列表。问题仍须有原出处。材料各自注明来源，和 stated 的原意分开。每条只记可复核的定位、内容和局限，不存聊天、学生练习或敏感原文。例如上面「算法」一问已有 F@1 时，可在该问加以下字段。
+
+```json
+{"materials":[
+  {"origin":"document","at":"草稿第 2 段","detail":"声称跨年表现更好","limit":"缺年份分组结果"},
+  {"origin":"observed","source":"F","at":"表 1 的两行","detail":"列出两组 F1","limit":"年份不同"},
+  {"origin":"inference","at":"表 1 的年份列","detail":"差异可能来自年份","limit":"待同年复核"},
+  {"origin":"pending","at":"稿件指向的附录 B","detail":"逐年分数","limit":"本次未取得"}
+]}
+```
+
+reported 限本人对**研究事实**的陈述，document 是材料说法，observed 是实际查见，inference 是有出处的推测，pending 标待查。source 可选，只能指向同一问 sources 的公共科研记录。逐条 review 提醒关联来源变化，整问还要看 material_state、父条件和原任务。纯文字位置不会监控文件，也不产生证据边。需检查变化时把获准原件的 `M fingerprint` 结果绑定到对应记录的 files。重新保存时保留仍有效的其他分问和 criteria，勿回写派生字段。

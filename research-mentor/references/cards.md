@@ -73,14 +73,26 @@ JSON
 
 ### 保存一道待答题
 
-先读原任务及现有 exercises，避免重复出题。同一任务的其他窗口仍可修改 next_step。以下假定 I 是已存在的第 2 版 task。
+先读原任务及现有 exercises，避免重复出题。同一任务的其他窗口仍可修改 next_step。
 
 练习和观察各自支持可选字段，用 `M schema exercise --extended` 与 `M schema learning --extended` 查看。仅填能核实的字段，其余省略。改卡要在原 data 上修订，保留仍适用的字段。
 
+**共同判断的停点。** 需要续接时，exercise 的 data 加 participation（joint 共同判断或 hint_only 只提示），同时记 answer_shown 和 hint_level，不明填 unknown。原任务有对应分问时加 inquiry，填 depends 绑定版本中的分问名。学生已经给出依据才加 student_attempt，简记本人说法。不把答案、能力评价或学生原话放进科研进度、题面或对外材料。复查材料时优先绑定版本或文件指纹。例中 T@1 有「排序」分问。
+
+```sh
+M card exercise E2 --rev 0 <<'JSON'
+{"question":"哪一列会影响摘要这句归因？","finding":"已看配置两行","next_step":"听学生解释这列怎样影响比较","depends":{"T":1},"data":{"task":"T","inquiry":"排序","topic":"对照归因","material":"配置两行","criterion":"能否排除另一种解释","participation":"joint","hint_level":"pointer","answer_shown":"unshown"}}
+JSON
+```
+
+在 resume.exercises 看 turn，再对 `M resume E2` 的 participation 和原题。recheck 时先看旧任务和新材料，复核后才能评价，不把变动算成学生错误。clarify 表示帮助不明，先核旧记录。invite 给一次判断机会，compare 接着已有理由反馈，hint_only 保留答案，revisit 表示已经讲过。当前消息已经作答或改变要求就按新请求处理。旧题没有这些字段时仍按已有记录核对。不同问题另开练习。原任务待办与窗口路径不变。
+
 - area 用项目里一致的方向名称。material_key 用稳定来源、位置和判断动作，如 `digits-grouping/unit`。同一份原数据换文件名、图表或窗口仍用同一标识。另一个来源的同名表用不同标识。没有足够依据不补造；原来用材料名识别时，先核实再统一补键。
 - hint_level 只针对本题要判断的那一步。按[分步带教](mentoring.md)记真实给过的最强提示。no_hint 表示未给针对性线索，pointer 指明检查位置，contrast 给出区分性对照，scaffold 搭出留空步骤或做了能帮助本题的相邻示范。未发出的备选提示、澄清需求和无关教学不算。拿不准用 unknown。旧卡缺失时摘要也显示 unknown，回查原件，别猜成无提示。
-- answer_shown 单独记关键答案。明确未给解法用 unshown，已给用 shown，不明用 unknown 或省略。给出关键解法后即使没有说最终数字也算 shown，保留之前实际给过的提示。不能据此记学生答对或答错。不要将答案放进 question。
+- answer_shown 单独记关键答案。明确未给解法用 unshown，已给用 shown，不明用 unknown，未使用 participation 时也可省略。给出关键解法后即使没有说最终数字也算 shown，保留之前实际给过的提示。不能据此记学生答对或答错。不要将答案放进 question。
 - 换窗口先 `M resume E1` 复核，核实新帮助后按最新 rev 修原题，保留原 data、文件和依赖。只在允许记录时写入。更正误标降低提示或撤回展示状态须用新的 reason 说明事实依据。后续少讲、给出更轻的提示或改成直接交付都不清除已给帮助。新材料或不同判断另建题。
+
+下例假定 I 是已存在的第 2 版 task。旧题没有 participation 时，按题面和当时的明确约定接续。
 
 ```sh
 M card exercise E1 --rev 0 <<'JSON'

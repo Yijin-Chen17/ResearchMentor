@@ -103,6 +103,44 @@ def resolve_intent(note, read):
     return dict(intent, scope={**_inherit(parents), **intent.get("scope", {})}, lineage=chain)
 
 
+def participation(note, read, check):
+    """Resume one private decision without publishing the student's answer."""
+    data = note["card"]["data"]
+    task = data["task"]
+    rev = note["depends"][task]
+    name = data.get("inquiry")
+    review = list(check(note))
+    bound = read(task, rev)
+
+    def relevant(intent):
+        if not name:
+            return intent
+        row = intent.get("inquiries", {}).get(name)
+        return dict(intent, inquiries={name: row})
+
+    if relevant(bound.get("intent", {})) != relevant(read(task).get("intent", {})):
+        review.append("inquiry_changed")
+    elif bound.get("intent"):
+        focused = relevant(resolve_intent(bound, read))
+        view = inquiries.inspect(bound, focused, read, check)
+        if view["changed_parents"] or any(row["material_state"] == "recheck"
+                                          for row in view["inquiries"].values()):
+            review.append("inquiry_needs_review")
+    if review:
+        turn = "recheck"
+    elif data["answer_shown"] == "shown":
+        turn = "revisit"
+    elif "unknown" in (data["answer_shown"], data["hint_level"]):
+        turn = "clarify"
+    elif data["participation"] == "hint_only":
+        turn = "hint_only"
+    elif "student_attempt" in data:
+        turn = "compare"
+    else:
+        turn = "invite"
+    return dict(task_rev=rev, inquiry=name, participation=data["participation"], turn=turn, review=review)
+
+
 # Keep the card's own terms. A hypothesis or a figure's purpose is not a user decision.
 FOCUS_FIELDS = {
     "survey": ("scope",), "reading": ("title", "source", "version"),

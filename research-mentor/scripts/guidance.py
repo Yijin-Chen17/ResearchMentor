@@ -28,7 +28,9 @@ FIELDS = {
 CONTEXT = {"area": "研究方向", "material_key": "同一材料和判断机会的稳定标识"}
 HINTS = ("no_hint", "pointer", "contrast", "scaffold")
 OPTIONAL = {
-    "exercise": {**CONTEXT, "answer_shown": "关键解法是否已展示", "hint_level": "本题已给的最强提示"},
+    "exercise": {**CONTEXT, "answer_shown": "关键解法是否已展示", "hint_level": "本题已给的最强提示",
+                 "participation": "当时的参与约定", "inquiry": "关联任务该版本的分问名",
+                 "student_attempt": "学生已给的判断与依据，未作答时省略"},
     "learning": {**CONTEXT, "exercise_ref": "练习 ID@当时版本", "help_given": "实际帮助",
                  "implication": "下次可以少讲或仍要核对的内容及适用条件"},
 }
@@ -42,11 +44,13 @@ TABLES = {
 }
 CODES = {"performance": ("independent", "guided", "miss", "self_report", "habit"),
          "answer_shown": ("shown", "unshown", "unknown"),
+         "participation": ("joint", "hint_only"),
          "hint_level": (*HINTS, "unknown"),
          "help_given": ("unaided", "prompted", "worked_step", "solution", "prior_attempt", "unknown"),
          "verdict_next": ("continue", "pilot", "narrow", "pivot", "pause", "stop"),
          "authority": ("advice", "researcher", "delegated")}
 LABELS = {"independent": "独立完成", "guided": "提示后完成", "miss": "本次偏差",
+          "joint": "共同判断", "hint_only": "只给提示",
           "shown": "已展示关键解法", "unshown": "尚未展示关键解法", "unaided": "未给帮助",
           "prompted": "给过提示", "worked_step": "示范过关键步骤", "solution": "已给解法",
           "no_hint": "未给针对性提示", "pointer": "指明检查位置", "contrast": "给出区分性对照",
@@ -105,7 +109,7 @@ def _check_other_exercises(data, notes, linked=None):
             raise ValueError("Check help already given on the same material before crediting independence")
 
 
-def _validate_learning(note, previous, read, notes):
+def _validate_learning(note, previous, read, notes, review_exercise):
     data = note["card"]["data"]
     performance = data["performance"]
     if (performance == "miss") == (data["slip"].strip() == "-"):
@@ -133,6 +137,8 @@ def _validate_learning(note, previous, read, notes):
     question = exercise["card"]["data"]
     if _skill(data) != _skill(question) or _material(data) != _material(question):
         raise ValueError("Match the exercise topic, area and material")
+    if not same_attempt and "participation" in question and review_exercise(exercise):
+        raise ValueError("Recheck the original question and materials before evaluating this attempt")
     if performance != "independent" or help_given == "prior_attempt":
         return
     if help_given != "unaided" or not _allows_unaided(question):
@@ -144,7 +150,7 @@ def _validate_learning(note, previous, read, notes):
         _check_other_exercises(data, notes, key)
 
 
-def validate(note, read, old, notes):
+def validate(note, read, old, notes, review_exercise):
     name = module(note)
     if name not in KINDS:
         return
@@ -163,6 +169,15 @@ def validate(note, read, old, notes):
         task = data["task"]
         if task not in note["depends"] or read(task, note["depends"][task])["kind"] != "task":
             raise ValueError("Bind the exercise to a task revision in depends")
+        if {"participation", "inquiry", "student_attempt"} & data.keys() or "participation" in previous:
+            if not {"participation", "answer_shown", "hint_level"} <= data.keys():
+                raise ValueError("Record participation, exposure and hints for a joint decision")
+            bound = read(task, note["depends"][task])
+            if "inquiry" in data and data["inquiry"] not in bound.get("intent", {}).get("inquiries", {}):
+                raise ValueError("Choose an inquiry on the bound task revision")
+            if previous and (task != previous["task"] or
+                             "inquiry" in previous and data.get("inquiry") != previous["inquiry"]):
+                raise ValueError("Start a separate exercise for a different task or inquiry")
         old_hint, hint = previous.get("hint_level"), data.get("hint_level")
         reduced = old_hint in HINTS[1:] and (hint not in HINTS or HINTS.index(hint) < HINTS.index(old_hint))
         lost_unknown = old_hint == "unknown" and hint in (None, "no_hint")
@@ -172,7 +187,7 @@ def validate(note, read, old, notes):
             if reason in {"", "-", "?", old["reason"].strip()}:
                 raise ValueError("Keep prior hints and exposure or document a correction in reason")
     if name == "learning":
-        _validate_learning(note, previous, read, notes)
+        _validate_learning(note, previous, read, notes, review_exercise)
     if name == "milestone" and note["state"] == "closed" and not grounded:
         raise ValueError("Bind the actual deliverable or evidence before closing. Use parked for a suspended goal.")
     if name == "reflection" and data["cursor"] != "-":

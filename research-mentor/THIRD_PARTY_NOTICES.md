@@ -1,4 +1,8 @@
-# 研究路线和原判据指南中的模板来源
+# 模板和实现来源
+
+[接手盘点脚本](scripts/intake.py)改编自 PaperSpine 的 [material_inventory.py](https://github.com/WUBING2023/PaperSpine/blob/fc38fab29c0f744c601fa41a07bd665c8ca8b4be/dist/codex/skills/paper-spine/scripts/material_inventory.py#L12-L98)，沿用文件类型和用途提示，改为显式范围内只读分页。
+
+[共同判断](references/mentoring.md)与[练习接续](references/cards.md#保存一道待答题)参考并调整了 GitHub 的 [mentoring-juniors](https://github.com/github/awesome-copilot/blob/ea868734db309b254d2aad21a2e6bc04b71f2304/skills/mentoring-juniors/SKILL.md) 提示方法和 Matt Pocock 的 [teach 学习记录](https://github.com/mattpocock/skills/blob/558baad362af1352fb24c7998d758ba15ed8d581/skills/productivity/teach/LEARNING-RECORD-FORMAT.md)。
 
 [研究路线与边界](references/research-routes.md)选用并改写了下列 MIT 模板中的主张映射表、证据分类和边界检查项。
 
@@ -12,6 +16,8 @@ MIT License
 Copyright (c) 2026 wanshuiyin
 Copyright (c) 2026 PaperSpine contributors
 Copyright (c) 2025 K-Dense Inc.
+Copyright GitHub, Inc.
+Copyright (c) 2026 Matt Pocock
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

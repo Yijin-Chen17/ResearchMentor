@@ -43,7 +43,10 @@ def parser():
                        choices=("show", "open", "packet", "attack", "judge", "revise", "recheck", "reopen",
                                 "pause", "continue", "stop"))
     panel.add_argument("--rev", type=int, help="Required current panel revision, or historical version for show")
-    sub.add_parser("resume").add_argument("key", nargs="?")
+    resume = sub.add_parser("resume")
+    resume.add_argument("key", nargs="?")
+    resume.add_argument("--materials", nargs="+", help="List file hints under project-relative paths")
+    resume.add_argument("--offset", type=int, help="Continue a materials listing")
     sub.add_parser("focus").add_argument("key")
     sub.add_parser("search").add_argument("query", nargs="?", default="")
     sub.add_parser("fingerprint").add_argument("files", nargs="+")
@@ -167,7 +170,12 @@ def execute(args):
         rev = book.save(args.key, args.rev, background=args.background, **patch)
         result.update(id=args.key, rev=rev)
     elif cmd == "resume":
-        if args.key:
+        if args.materials is not None or args.offset is not None:
+            from intake import inventory
+            if args.key or not args.materials or (args.offset or 0) < 0:
+                raise ValueError("Use resume --materials PATH... [--offset N] without a task ID, N >= 0")
+            result["materials"] = inventory(root, args.materials, args.offset or 0)
+        elif args.key:
             result.update(book.detail(args.key))
         else:
             result.update(book.resume())

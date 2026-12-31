@@ -19,7 +19,7 @@ import portfolio
 import routes
 from connections import Connections, summary
 from navigation import LIVE, Navigation, stack_ids
-from research_focus import bound_plans, focus_fields, resolve_intent, validate_intent
+from research_focus import bound_plans, focus_fields, participation, resolve_intent, validate_intent
 
 
 class Conflict(Exception):
@@ -223,7 +223,11 @@ class Notebook:
             if guidance.module(note) in portfolio.KINDS:
                 portfolio.validate(note, old, lambda key, rev: self._read(db, key, rev))
             if guidance.module(note) in guidance.KINDS:
-                guidance.validate(note, self._navigation(db).read, old, lambda: self._index(db).notes.values())
+                read = self._navigation(db).read
+                def review_exercise(exercise):
+                    return participation(exercise, read, lambda n: self._check(db, n, {}))["review"]
+
+                guidance.validate(note, read, old, lambda: self._index(db).notes.values(), review_exercise)
                 if guidance.module(note) == "milestone" and note["state"] == "closed" and flags:
                     raise ValueError("Review changed evidence before closing this milestone")
             if note["card"].get("type") == "revision" and note["state"] == "closed":
@@ -390,6 +394,8 @@ class Notebook:
                 if note["kind"] == "task" or guidance.module(note) in {"run", "analysis"}:
                     note = dict(note, focus_fields=focus_fields(note, read))
                 result = dict(note=dict(note, review=check(note)))
+                if guidance.module(note) == "exercise" and "participation" in note["card"]["data"]:
+                    result["participation"] = participation(note, read, check)
             else:
                 result = dict(historical=note)
             if note.get("intent", {}).get("inquiries"):
@@ -419,11 +425,13 @@ class Notebook:
                     if (card["type"] == "exercise" and note["state"] in LIVE
                             and progress.prefs["learning"] == "on"):
                         data = card["data"]
-                        exercises.append(dict(id=note["id"], rev=note["rev"], task=data["task"],
-                                              area=data.get("area"), answer_shown=data.get("answer_shown", "unknown"),
-                                              hint_level=data.get("hint_level", "unknown"),
-                                              topic=data["topic"], review=flags,
-                                              question=None if flags else note["question"]))
+                        item = dict(id=note["id"], rev=note["rev"], task=data["task"],
+                                    area=data.get("area"), answer_shown=data.get("answer_shown", "unknown"),
+                                    hint_level=data.get("hint_level", "unknown"), topic=data["topic"], review=flags)
+                        if "participation" in data:
+                            item.update(participation(note, nav.read, graph.check))
+                        item["question"] = None if item["review"] else note["question"]
+                        exercises.append(item)
                     continue
                 if card.get("type") == "run" and card["data"]["execution"] == "running":
                     data = card["data"]
