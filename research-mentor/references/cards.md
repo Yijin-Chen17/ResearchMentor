@@ -37,7 +37,7 @@ JSON
 | 类型 | 怎么保留依据 |
 |---|---|
 | plan | 每个 arms 组名唯一，写清变化与判别目的。依赖已选的 idea 或上轮 improvement 版本。看过结果后补的方案标回顾性。 |
-| run | 每次尝试单独 ID。plan 填方案 ID，depends 绑定具体版本，arm 使用原组名。无方案的旧记录填 ? 并标缺口。execution 取 running、interrupted、failed 或 completed。前三种留日志位置、最后有效步和偏差。完成时 artifact 必须是 files 中已核对的项目相对结果路径。别绑定持续增长的日志，使用稳定快照。 |
+| run | 每次独立尝试单独 ID，同一作业更新原 ID。作业号、计划限额和实耗见[工作还原](work-attempts.md#保留实际用量)。plan 填方案 ID，depends 绑定具体版本，arm 使用原组名。无方案的旧记录填 ? 并标缺口。execution 取 queued、running、interrupted、failed、finished_unverified 或 completed。只报结束却拿不到可绑定结果用 finished_unverified。按状态留凭据、最后有效步和偏差。完成时 artifact 必须是 files 中已核对的项目相对结果路径。别绑定持续增长的日志，使用稳定快照。 |
 | analysis | runs 逐行写 run ID、用途与观察位置，depends 绑定每项。可比 comparable 要求这些运行已完成。混杂 confounded 或资料不全 incomplete 只能选 undetermined。可比仍可能无法判定。其余选 supports、mixed 或 against，写清针对的预测。方案、运行、分析和定量图文可用 `M schema 类型 --extended`，按[验收与复算](verification.md)记录可重放的检查。 |
 | diagnosis | 可从一条报错起步。checks 写竞争原因、预期征象、最小检查和实际结果，未查明确写待查。已有运行或分析时关联版本。 |
 | improvement | depends 至少绑定一项 analysis 或 diagnosis。options 留下选项、预测、验证和成本。choice 区分导师建议和已决定，记录保护指标与回退条件。 |

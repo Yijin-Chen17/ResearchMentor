@@ -4,7 +4,8 @@ import re
 from guidance import module
 
 TITLES, FIELDS, TABLES = {}, {}, {}
-OPTIONAL = {"plan": {"prediction": "该实验的可观察预测", "success": "成功条件", "stop": "停止条件"}}
+OPTIONAL = {"plan": {"prediction": "该实验的可观察预测", "success": "成功条件", "stop": "停止条件"},
+            "run": {"job_id": "带来源范围的作业标识"}}
 EXTRA = {
     "plan": {"dataset": "稳定的评测划分 ID", "exposure": "设计时是否已见结果"},
     "run": {"slot": "方案中的配置或种子 ID"},
@@ -16,7 +17,9 @@ NUMBERS = {"at": "稿源路径或 - 表示卡内", "excerpt": "含数字的原�
            "candidate": "候选 CSV", "unit": "配对 ID 列", "metric": "指标列", "scale": "量纲",
            "direction": "偏好", "match": "必须相同的列，逗号分隔，无则 -", "count": "预计配对行数",
            "stat": "重算量", "expected": "原文差值或命中分数"}
-ROWS = {"plan": {"cells": {"arm": "组别", "slot": "配置或种子 ID"},
+RESOURCE = {"amount": "非负十进制数", "unit": "计量单位", "at": "原始依据和位置"}
+ROWS = {"run": {"usage": RESOURCE},
+        "plan": {"limits": RESOURCE, "cells": {"arm": "组别", "slot": "配置或种子 ID"},
                  "rules": {"control_arm": "基线组", "test_arm": "候选组", "slot": "配置或种子 ID",
                            **{k: NUMBERS[k] for k in ("unit", "metric", "scale", "direction", "match", "count")},
                            "minimum": "改善下限（含等号，比例用百分点）"}},
@@ -58,7 +61,17 @@ def cells(plan):
 
 def validate(name, data, depends, read, files, root):
     if any(data[k].strip() in {"?", "-"} for k in OPTIONAL.get(name, {}) if k in data):
-        raise ValueError("Omit unknown plan details")
+        raise ValueError("Omit unknown optional details")
+    if name in ("run", "plan"):
+        if "job_id" in data and data["job_id"] != data["job_id"].strip():
+            raise ValueError("Use a stable job ID without padding")
+        units = set()
+        for row in data.get("usage" if name == "run" else "limits", []):
+            unit = row["unit"]
+            if (unit in units or unit.strip() != unit or unit in {"?", "-"} or row["at"].strip() in {"?", "-"}
+                    or not re.fullmatch(r"[0-9]{1,12}(?:\.[0-9]{1,9})?", row["amount"])):
+                raise ValueError("Give one located, nonnegative decimal amount per exact unit")
+            units.add(unit)
     if name == "plan" and "cells" in data:
         expected = cells(data)
         if len(set(expected)) != len(expected) or {a for a, _ in expected} != {r["arm"] for r in data["arms"]}:

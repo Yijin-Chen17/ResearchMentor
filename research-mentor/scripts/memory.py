@@ -386,6 +386,11 @@ class Notebook:
             progress = guidance.Progress(db, self._index(db))
             return dict(settings=progress.prefs, **progress.coach(topic, area))
 
+    def attempts(self, key):
+        from attempts import recover
+        with self.transaction() as db:
+            return recover(key, self._index(db), self._navigation(db).read)
+
     def detail(self, key, rev=None):
         """Keep derived research guidance separate from the original record."""
         def view(target, read, check):

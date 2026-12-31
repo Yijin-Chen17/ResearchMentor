@@ -2,7 +2,7 @@
 
 [设计目录](README.md) · [Phase 1 路线图](08-roadmap.md#phase-1) · [Issue #3](https://github.com/Yijin-Chen17/ResearchMentor/issues/3) · [验收场景](07-validation.md)
 
-**1.1.1 至 1.1.4 已实现，其余五项待逐项讨论。** 本文依据 D0、D1、D9、D14、D19 细分 1.1。[当前关注点](phase-1-1-1-research-focus.md)、[研究路线与边界](phase-1-1-2-research-routes.md)、[原问题与事前判据](phase-1-1-3-original-criteria.md)和[中途接手与材料回查](phase-1-1-4-project-intake.md)分别维护实现计划与验证记录。下文其余内容为拟议职责和验收案例，沿用原有阶段和 Issue。
+**1.1.1 至 1.1.5 已实现，其余四项待逐项讨论。** 本文依据 D0、D1、D9、D14、D19 细分 1.1。[当前关注点](phase-1-1-1-research-focus.md)、[研究路线与边界](phase-1-1-2-research-routes.md)、[原问题与事前判据](phase-1-1-3-original-criteria.md)、[中途接手与材料回查](phase-1-1-4-project-intake.md)和[还原实际工作与尝试](phase-1-1-5-work-attempts.md)分别维护实现计划与验证记录。下文其余内容为拟议职责和验收案例，沿用原有阶段和 Issue。
 
 ## 一、导师接手一项研究时，要弄清什么
 
@@ -45,7 +45,7 @@ flowchart TD
 | 小点 | 参考实现与取舍 | ResearchMentor 拟议行为 |
 |---|---|---|
 | [**1.1.4 中途接手和还原材料**](phase-1-1-4-project-intake.md) | [ARIS · research-review 第 1 步][aris-context] 从文稿、笔记和实验史提取主张与弱点。[Ducktor · duck-learn 收集步骤][duck-collect] 结合决策、报告、实际文件和提交记录，标明从产物推得的内容。 | 首次全面接手按范围读原件，主动核主要结论。分清自述、文档、观察、推断与待查。按[接手指南](../../research-mentor/references/project-intake.md)保留一次学生能参与的真实判断，分开科研待办与学习停点。 |
-| **1.1.5 还原实际工作与尝试** | [ARIS · experiment-bridge][aris-plan] 提取预定组别、设置和判据。[result-to-claim 第 1 步][aris-results] 与[experiment-audit 第 1 步][aris-audit] 查运行记录、配置和产物。 | 把计划项与实际尝试一一对应，区分未找到记录、排队、运行、失败、完成、缺产物。保留失败与重复尝试、实际用量和剩余约束。文献任务同样区分检索命中、取得全文和核过具体主张。 |
+| [**1.1.5 还原实际工作与尝试**](phase-1-1-5-work-attempts.md) | [ARIS · experiment-bridge][aris-plan] 提取预定组别、设置和判据。[result-to-claim 第 1 步][aris-results] 与[experiment-audit 第 1 步][aris-audit] 查运行记录、配置和产物。 | [由导师独立核对](../../research-mentor/references/work-attempts.md)计划项与实际尝试，区分未找到记录、排队、运行、失败、完成、缺产物。保留失败与重复尝试、实际用量和剩余约束。文献任务同样区分检索命中、取得全文和核过具体主张。 |
 | **1.1.6 还原决定及变更原因** | [ARS-Codex · Checkpoint decision provenance][ars-consent] 区分本人决定与机器摘要。[ARIS · 阶段恢复记录][aris-recover] 保留原目标、备选、成本与待处理事项。 | 对关键分歧说明谁提出、谁确认、依据是什么、后来为何变化。导师建议、学生意向、限范围委托与正式决定分开。找不到原始决定时保留待确认。只读取必要依据，不复制整段会话。 |
 
 ### 研究状态
@@ -63,7 +63,7 @@ flowchart TD
 | 改动范围 | 可复用的实现 | 拟议改动 |
 |---|---|---|
 | 入口与带教 · 1.1.1–1.1.3 | [导师入口](../../research-mentor/SKILL.md)、[研究契约摘要](../../research-mentor/scripts/portfolio.py#L112-L149) | 已接入[当前关注点](../../research-mentor/references/research-context.md)、[路线与取证要求](../../research-mentor/references/research-routes.md)和[原问题与事前判据](../../research-mentor/references/original-criteria.md)。 |
-| 工作与决定 · 1.1.4–1.1.6 | [任务恢复](../../research-mentor/scripts/memory.py#L384-L461)、[计划与实际尝试](../../research-mentor/scripts/checkpoint.py#L30-L52)、[任务交接](../../research-mentor/references/handoffs.md) | 优先组合现有记录与真实原件。普通接手无需先建卡。记录缺失时按材料恢复能证实的部分。保留来源、冲突和需核实项。 |
+| 工作与决定 · 1.1.4–1.1.6 | [任务恢复](../../research-mentor/scripts/memory.py#L384-L461)、[计划与实际尝试](../../research-mentor/scripts/checkpoint.py#L30-L52)、[任务交接](../../research-mentor/references/handoffs.md) | [只读工作还原](../../research-mentor/scripts/attempts.py)复用计划、运行版本和文献记录。普通接手无需先建卡。记录缺失时按材料恢复能证实的部分。保留来源、冲突和需核实项。 |
 | 依据与变化 · 1.1.7–1.1.9 | [证据追踪](../../research-mentor/scripts/connections.py#L38-L62)、[窗口路径](../../research-mentor/scripts/navigation.py)、[影响提醒](../../research-mentor/scripts/impact.py#L51)、[核验范围](../../research-mentor/scripts/checkpoint.py#L80-L99) | 复用已有依赖和版本关系。摘要只作定位线索，核实具体原件后再描述状态。若现有输出确实缺少可重复计算的事实，再单独提出最小只读脚本改动。 |
 
 **信息怎样传递。** 先按问题整理「当前对象与原目标 → 原判据 → 实际尝试与决定 → 证据位置与版本 → 变化和未决项」。各项允许未知或不适用。承载信息的是当轮材料和已有记录，初版不新增命令、数据库、全局状态或第二套任务栈。只读还原不写入课题、不改变焦点。临时咨询只用本轮允许的材料，禁止跨项目取证。
