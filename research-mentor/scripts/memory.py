@@ -262,12 +262,14 @@ class Notebook:
         with self.transaction() as db:
             return self._read(db, key, rev)
 
-    def _index(self, db):
+    def _index(self, db, *, digests=None):
         rows = db.execute("""SELECT n.id,n.rev,n.saved,n.body FROM notes AS n
             JOIN (SELECT id, MAX(rev) AS rev FROM notes GROUP BY id) AS latest
             USING (id,rev) ORDER BY n.id""")
         notes = {k: dict(id=k, rev=v, saved=t, **json.loads(body)) for k, v, t, body in rows}
-        cache, digests = {}, {}
+        cache = {}
+        if digests is None:
+            digests = {}
         return Connections(notes, lambda note: self._check(db, note, cache, digests))
 
     def trace(self, key):
@@ -417,6 +419,14 @@ class Notebook:
             read = self._navigation(db).read
             digests = {}
             return recover(read(key, rev), self._index(db), read,
+                           lambda path, expected: file_state(self.root, path, expected, digests))
+
+    def changes(self, key, rev=None):
+        from changes import compare
+        with self.transaction() as db:
+            nav = self._navigation(db)
+            digests = {}
+            return compare(key, rev, nav, self._index(db, digests=digests), db,
                            lambda path, expected: file_state(self.root, path, expected, digests))
 
     def detail(self, key, rev=None):

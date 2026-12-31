@@ -192,6 +192,9 @@ def run(root):
     progress = m("resume", "X", "--progress")["progress"]
     assert progress["records"][0]["execution"]["responses"] == dict.fromkeys(("R1","R2","R3"), "verified")
     assert progress["records"][0]["answer"]["state"] == "unestablished"
+    original_view = m("resume", "X", "--changes")["changes"]
+    assert original_view["baseline"] == "bindings_only"
+    assert not original_view["current"]["shared_review"]
     assert m("resume")["stack"] == []
     # Change only a disposable copy and make sure the revision no longer looks current.
     source = root / files[1]
@@ -202,11 +205,17 @@ def run(root):
     old = m("resume", "A", "--progress")["progress"]["records"][0]
     assert all(r["state"] == "completed" for r in old["execution"]["runs"])
     assert old["verification"]["state"] == "recheck" and old["answer"]["state"] == "withhold"
+    drift = m("history", "X", "1", "--changes")["changes"]
+    assert set(drift["current"]["shared_review"]) == {"A@1", "aug@1"}
+    assert drift["records"]["aug@1"]["execution"] == "completed"
+    assert drift["records"]["A@1"]["files"][files[1]] == "changed"
+    assert drift["records"]["base@1"]["files"][files[0]] == "matches"
     flags = {f["id"] for f in m("audit", "X")["findings"] if f["code"] == "stale"}
     assert flags == {"aug", "A", "C", "W", "V", "F", "X"}
     source.write_bytes(original)
     assert m("resume", "X", "--evidence")["evidence"] == evidence
     assert m("resume", "X", "--progress")["progress"] == progress
+    assert m("resume", "X", "--changes")["changes"] == original_view
     assert m("audit", "X") == check
     assert resume_window("writing")["active"]["id"] == "P"
     assert m("back")["note"]["id"] == "V"

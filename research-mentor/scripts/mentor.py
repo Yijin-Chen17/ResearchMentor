@@ -49,6 +49,7 @@ def parser():
     resume.add_argument("--decisions", action="store_true", help="Inspect decision provenance for a research ID")
     resume.add_argument("--evidence", action="store_true", help="Trace recorded uses and their exact sources")
     resume.add_argument("--progress", action="store_true", help="Separate execution, checks and answers by question")
+    resume.add_argument("--changes", action="store_true", help="Compare this window's saved position with current inputs")
     resume.add_argument("--materials", nargs="+", help="List file hints under project-relative paths")
     resume.add_argument("--offset", type=int, help="Continue a materials listing")
     sub.add_parser("focus").add_argument("key")
@@ -97,6 +98,7 @@ def parser():
     history.add_argument("rev", type=int)
     history.add_argument("--evidence", action="store_true", help="Trace the sources cited by this revision")
     history.add_argument("--progress", action="store_true", help="Inspect recorded progress without later work")
+    history.add_argument("--changes", action="store_true", help="Compare this revision with the current record and files")
     save = sub.add_parser("save")
     save.add_argument("key")
     save.add_argument("--rev", type=int, required=True)
@@ -180,7 +182,12 @@ def execute(args):
         rev = book.save(args.key, args.rev, background=args.background, **patch)
         result.update(id=args.key, rev=rev)
     elif cmd == "resume":
-        if args.progress:
+        if args.changes:
+            if (not args.key or args.progress or args.evidence or args.attempts or args.decisions
+                    or args.materials is not None or args.offset is not None):
+                raise ValueError("Use resume ID --changes without other views")
+            result["changes"] = book.changes(args.key)
+        elif args.progress:
             if (not args.key or args.evidence or args.attempts or args.decisions
                     or args.materials is not None or args.offset is not None):
                 raise ValueError("Use resume ID --progress without other views")
@@ -212,7 +219,11 @@ def execute(args):
     elif cmd == "trace":
         result.update(book.trace(args.key))
     elif cmd == "history":
-        if args.progress:
+        if args.changes:
+            if args.progress or args.evidence or not 0 < args.rev < 2**63:
+                raise ValueError("Use history ID REV --changes with a positive revision and no other views")
+            result["changes"] = book.changes(args.key, args.rev)
+        elif args.progress:
             if args.evidence:
                 raise ValueError("Use history ID REV --progress without other views")
             result["progress"] = book.research_view("progress", args.key, rev=args.rev)

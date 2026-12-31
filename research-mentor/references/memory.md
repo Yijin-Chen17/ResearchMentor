@@ -8,6 +8,7 @@
 - `M resume` 给出窗口返回栈 stack、当前问题 active、工作线概览 options 和偏好 profiles。窗口取自 CODEX_THREAD_ID 或 CODEX_SESSION_ID。若 window_bound 为 false，在本对话生成一次随机值（例如用 Python uuid4），本窗口后续统一用 `M --window <该值> …`。新窗口不要复用。各窗口读取同一组问题。
 - active_source 给出定位依据。window 是本窗口的有效停点，only_task 是仅有一个开放或等待任务，multiple_tasks 是无窗口定位且有多项可接，none 是暂无可接任务。后两种 active 为空。前两种也要核本轮指代，不能从任务数推断主线。
 - active 和多任务待选项的 focus_fields 提取范围或目标线索。运行的 bound_plan 只来自绑定版本和对应组，分析卡的 run_purposes 按每次运行回查。普通任务可以为空。按[研究方向、目标与当前关注点](research-context.md)辨认用途，需要原文时读完整记录。
+- 切回时用 `M resume ID --changes` 比对本窗口最近一次同任务停点和当前依据。其他窗口的停点先从 trails 定位，选定后用 `M history ID N --changes`。这是[和当前材料做对照](changes.md)，不移动焦点，不把当前信息写进历史。缺停点时不以最新版本冒充上次进度。
 - 问工作完成到哪一级，用 `M resume ID --progress`，回查旧版用 `M history ID N --progress`。按[完成程度](progress-check.md)分开运行、可核对的结果与各问题的回答。旧版不会补进后来完成的分析。
 - 追原句与依据用 `M resume ID --evidence`，只查当时版本用 `M history ID N --evidence`。按[还原证据关系](evidence.md)回查分问资料、实际用途与复核意见。两者均不会把来源指针或相关链接转为证据依赖。
 - 还原选择与改动依据用 `M resume ID --decisions`，按[决策归属](decisions.md)核旧版、当前版和原始出处。实际形成决定且允许记录时，普通 decision 可传 `--decision`，contract 和 direction 可带同名顶层字段。只问经过不新建记录。
