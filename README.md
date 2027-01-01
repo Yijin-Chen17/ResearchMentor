@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/research-mentor.svg" width="100%" alt="ResearchMentor · 学生和机器人导师在 iMac 上分析手写数字的平移实验">
+  <img src="docs/assets/research-mentor.svg" width="100%" alt="ResearchMentor · 未来城市研究室里的学生、银色 MacBook 背盖与悬浮的机器人导师">
 </p>
 
 <p align="center">

@@ -2,14 +2,14 @@
      width="1440" height="348" viewBox="0 0 480 116" shape-rendering="crispEdges"
      role="img" aria-labelledby="title desc">
   <title id="title">Research Mentor</title>
-  <desc id="desc">阳光照进研究室。学生记下实验结果，机器人导师指着银色 iMac 屏幕上向四个斜向平移的手写数字。</desc>
+  <desc id="desc">未来城市上空的研究室里，学生坐在打开的银色 MacBook 后，背盖上的苹果标志朝向读者。机器人导师悬在桌边，透明面板演示手写数字平移实验。</desc>
   <style>
     @media (prefers-reduced-motion: no-preference) {
       .digit { animation: shift 6s steps(1) infinite }
       .tutor { animation: hover 2.8s steps(3) infinite alternate }
       .eyes { animation: blink 4.7s steps(1) infinite }
-      .steam { animation: rise 3.6s steps(7) infinite }
-      .cloud { animation: drift 28s steps(24) infinite alternate }
+      .express { animation: ride 18s linear infinite }
+      .signal { animation: pulse 2s steps(6) infinite alternate }
     }
     @keyframes shift {
       0% { transform: translate(-2px,-2px) }
@@ -19,54 +19,60 @@
     }
     @keyframes hover { to { transform: translateY(-3px) } }
     @keyframes blink { 0%, 95% { opacity: 1 } 92% { opacity: 0 } }
-    @keyframes rise {
-      0%, 100% { opacity: 0 }
-      35%, 65% { opacity: .8 }
-      100% { transform: translateY(-7px) }
+    @keyframes ride {
+      0% { transform: translateX(-112px) }
+      72%, 100% { transform: translateX(490px) }
     }
-    @keyframes drift { to { transform: translateX(-24px) } }
+    @keyframes pulse { from { opacity: .4 } to { opacity: 1 } }
   </style>
   <defs>
-    <linearGradient id="day" x2="0" y2="1">
-      <stop stop-color="#69c7da"/><stop offset=".8" stop-color="#fff5c7"/>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#171e52"/><stop offset=".32" stop-color="#464899"/>
+      <stop offset=".56" stop-color="#ab79ce"/><stop offset=".76" stop-color="#ff98ad"/>
+      <stop offset="1" stop-color="#ffdb9b"/>
     </linearGradient>
-    <linearGradient id="board" x2=".9" y2=".5">
-      <stop stop-color="#417c70"/><stop offset=".55" stop-color="#265957"/>
-      <stop offset="1" stop-color="#1b4146"/>
+    <radialGradient id="sunlight">
+      <stop stop-color="#ffdf9f"/><stop offset="1" stop-color="#ff8577" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glazing">
+      <stop stop-color="#679de4"/><stop offset=".55" stop-color="#544794"/>
+      <stop offset="1" stop-color="#32336c"/>
     </linearGradient>
-    <linearGradient id="oak">
-      <stop stop-color="#ffe5ae"/><stop offset=".65" stop-color="#efb67d"/>
-      <stop offset="1" stop-color="#c8845a"/>
+    <linearGradient id="silver" x2=".85" y2="1">
+      <stop stop-color="#f7ffff"/><stop offset=".52" stop-color="#c6dbef"/>
+      <stop offset="1" stop-color="#9cabc9"/>
     </linearGradient>
-    <linearGradient id="aluminium">
-      <stop stop-color="#edf6fa"/><stop offset=".58" stop-color="#cddae7"/>
-      <stop offset="1" stop-color="#a6b7cd"/>
+    <linearGradient id="desk">
+      <stop stop-color="#323580"/><stop offset=".32" stop-color="#658ac4"/>
+      <stop offset=".55" stop-color="#4f609c"/><stop offset=".81" stop-color="#8062ac"/>
+      <stop offset="1" stop-color="#413973"/>
     </linearGradient>
-    <linearGradient id="wallpaper" x2=".7" y2="1">
-      <stop stop-color="#72deff"/><stop offset=".48" stop-color="#477bf9"/>
-      <stop offset="1" stop-color="#5338b6"/>
+    <linearGradient id="glass" x2="1" y2="1">
+      <stop stop-color="#236593"/><stop offset="1" stop-color="#131e4e"/>
     </linearGradient>
-    <clipPath id="window"><rect width="80" height="79"/></clipPath>
-    <g id="books">
-      <path fill="#34273b" d="M0 1h32v6h3v7h-2v7H0v-7h2V7H0z"/>
-      <path fill="#e2754c" d="M1 2h30v4H1z"/>
-      <path fill="#539b94" d="M3 8h31v5H3z"/>
-      <path fill="#ecad51" d="M1 15h31v5H1z"/>
-      <path fill="#fff0bf" d="M5 3h26v2H5zM7 9h26v3H7zM4 16h28v3H4z"/>
-      <path fill="#c47c5a" d="M16 10h17v1H16zM4 17h13v1H4z"/>
+    <pattern id="office" width="7" height="6" patternUnits="userSpaceOnUse">
+      <path fill="#8cb9ff" d="M0 0h2v1H0zM4 3h2v1H4z"/>
+    </pattern>
+    <g id="tower">
+      <path fill="#30326d" d="M0 5h4V0h10v5h3v48H0z"/>
+      <path fill="url(#glazing)" d="M1 6h7v46H1z"/>
+      <path fill="#a6ddff" d="M0 5h1v40H0zM4 0h1v5H4z"/>
+      <path fill="url(#office)" d="M9 7h7v40H9z"/>
+      <path fill="#ffabb2" d="M2 12h3v1H2zM11 17h4v1h-4zM2 26h3v1H2zM10 36h4v1h-4z"/>
     </g>
-    <g id="volumes">
-      <path fill="#49778a" d="M0 3h6v19H0z"/>
-      <path fill="#f3a050" d="M7 0h5v22H7z"/>
-      <path fill="#c35342" d="M13 5h4v17h-4zM18 5h3v17h-3z"/>
-      <path fill="#77b6a2" d="M22 1h7v21h-7z"/>
-      <path fill="#fee4a2" d="M1 6h4v2H1zM8 2h3v4H8zM14 9h2v1h-2zM19 9h1v1h-1zM23 5h5v2h-5zM23 17h5v2h-5zM1 18h4v1H1z"/>
+    <g id="skyline">
+      <path d="M0 39V17h6v-6h6v3h3v6h5V9h4V7h4v9h6v6h4v-7h4V3h2V0h1v3h3v12h4v-5h8v7h5v-5h9v8h5v-5h5V9h6v5h4v25z"/>
     </g>
-    <g id="leaf">
-      <path fill="#204842" d="M0 0h5v2h3v6H3V6H1V3H0z"/>
-      <path fill="#5fa064" d="M1 1h4v2h2v4H5V5H3V3H1z"/>
+    <g id="arch">
+      <path fill="#141d42" d="M0 0h88L65 19H52L21 81v14H0z"/>
+      <path fill="#344477" d="M0 0h82L63 15H48L16 79H0z"/>
+      <path fill="#5365a4" d="M0 13h34L6 69H0z"/>
+      <path fill="#121a3d" d="M0 0h62L50 10H0zM4 17h21L4 59z"/>
+      <path fill="#4776ab" d="M0 4h49l-4 4H0zM37 21h6L20 67h-6z"/>
+      <path fill="#94f9ff" d="M0 5h42l-2 2H0zM37 24h3L22 60h-3z"/>
+      <path fill="#7589bc" d="M28 80l29-58h2L30 80z"/>
+      <path fill="#c1ebff" d="M44 48l13-26h1L45 48z"/>
     </g>
-    <!-- Pixel lettering, independent of installed fonts. -->
     <g id="wordmark" fill-rule="evenodd">
       <path d="M0 0h5v1h1v3H4v1h1v1h1v1H4V6H3V5H2V4H1v3H0zM1 1v2h4V1z"/>
       <path id="e" d="M1 2h3v1h1v2H1v1h4v1H1V6H0V3h1zM1 3v1h3V3z" transform="translate(7)"/>
@@ -85,200 +91,143 @@
     </g>
   </defs>
 
-  <!-- Daylight, the campus and the window frame. -->
-  <rect width="480" height="116" fill="#744239"/>
-  <g clip-path="url(#window)">
-    <rect width="80" height="79" fill="url(#day)"/>
-    <path class="cloud" fill="#fff9d8" d="M-5 22h9v-4h7v-4h14v3h5v4h8v3H-5zM48 37h9v-3h8v-5h8v-4h20v5h9v10H48z"/>
-    <path fill="#a4c5b7" d="M0 45h15v-6h5v-5h7v5h4v13h24V41h12v5h15v29H0z"/>
-    <path fill="#75a6a5" d="M0 51h29v9h16v-7h10v-5h19v19H0z"/>
-    <path fill="#fae6a5" d="M3 54h3v4H3zM10 54h3v4h-3zM17 54h3v4h-3zM58 51h4v5h-4zM65 51h4v5h-4z"/>
-    <path fill="#9fc763" d="M0 49h8v-3h6v5h4v4h5v4h6v-2h8v7h12v-4h8v-3h8v4h6v-8h11v31H0z"/>
-    <path fill="#4c9768" d="M0 58h9v-3h5v4h10v5h7v3h15v-5h4v4h10v-3h8v-4h13v20H0z"/>
-    <path fill="#f9d490" d="M0 28h80v4H0zM34 0h5v77h-5zM74 0h5v77h-5z"/>
-    <path fill="#a76142" d="M0 30h80v2H0zM37 0h3v77h-3zM77 0h3v77h-3z"/>
-    <path fill="#fff5c7" opacity=".37" d="M0 0h24L0 40zM6 73l44-73h9L15 73zM19 73L63 0h4L23 73z"/>
-    <path fill="#743d35" d="M0 0h80v4H0zM0 6h80v3H0zM0 11h80v3H0zM64 8h1v16h-1zM63 23h3v4h-3z"/>
-    <path fill="#df9755" d="M0 0h80v2H0zM0 6h80v1H0zM0 11h80v1H0z"/>
+  <!-- A panoramic window above the elevated rail line. -->
+  <rect width="480" height="116" fill="#101932"/>
+  <rect width="480" height="84" fill="url(#sky)"/>
+  <ellipse cx="397" cy="53" rx="78" ry="53" fill="url(#sunlight)"/>
+  <circle cx="397" cy="53" r="18" fill="#ffedb6"/>
+  <path fill="#ffb397" d="M377 51h40v1h-40zM378 55h40v2h-40zM379 60h38v2h-38zM380 65h34v3h-34z"/>
+  <path fill="#fec4db" opacity=".52" d="M13 42h24v-2h15v-2h13v3h11v1h15v1H13zM85 50h10v-2h18v1h12v2H85zM160 40h10v-2h19v1h13v2h-42zM329 42h16v-2h20v2h11v1h-47zM342 52h12v-2h11v1h18v2h-41zM411 46h12v-2h18v3h-30z"/>
+  <g fill="#8767b1" opacity=".65">
+    <use xlink:href="#skyline" x="12" y="45"/>
+    <use xlink:href="#skyline" x="105" y="48"/>
+    <use xlink:href="#skyline" x="198" y="51"/>
+    <use xlink:href="#skyline" x="291" y="42"/>
+    <use xlink:href="#skyline" x="384" y="46"/>
   </g>
-  <path fill="#efaa64" d="M0 76h81v3H0zM80 0h4v84h-4z"/>
-  <path fill="#b9613f" d="M0 79h81v4H0zM0 85h83v12H0z"/>
+  <g fill="#57498e">
+    <use xlink:href="#skyline" x="-10" y="53"/>
+    <use xlink:href="#skyline" x="83" y="50"/>
+    <use xlink:href="#skyline" x="176" y="56"/>
+    <use xlink:href="#skyline" x="269" y="56"/>
+    <use xlink:href="#skyline" x="362" y="54"/>
+  </g>
+  <use xlink:href="#tower" x="33" y="48"/>
+  <use xlink:href="#tower" x="89" y="43"/>
+  <use xlink:href="#tower" x="111" y="57"/>
+  <use xlink:href="#tower" x="179" y="54"/>
+  <use xlink:href="#tower" x="263" y="53"/>
+  <use xlink:href="#tower" x="346" y="49"/>
+  <use xlink:href="#tower" x="369" y="60"/>
+  <use xlink:href="#tower" transform="translate(430 38) scale(-1 1)"/>
+  <path fill="#272b63" d="M50 85V57h6v-5h6v-8h4V30h4V19h1V9h1v10h1v11h4v13h3v15h6v27z"/>
+  <path fill="#647ed1" d="M63 58V45h4V32h3v26h-2v15h-5zM75 35h1v16h-1z"/>
+  <path fill="#262961" d="M60 33h23v3h-2v3h-5v2H66v-2h-4v-3h-2z"/>
+  <path fill="#81fbff" d="M60 34h23v1H60zM65 39h13v1H65zM64 49h1v16h-1z"/>
+  <path class="signal" fill="#ff859b" d="M70 8h3v2h-3zM421 36h2v2h-2zM351 47h2v2h-2z"/>
+  <path fill="#bfa4f4" opacity=".15" d="M92 0h8L55 84h-8zM106 0h3L64 84h-3zM422 0h11l-44 84h-11z"/>
+  <path fill="#21295a" d="M0 76h480v9H0z"/>
+  <path fill="#68abef" d="M0 77h480v1H0z"/>
+  <g class="express">
+    <path fill="#c4d9ff" d="M0 76v-3h4v-2h6v-2h86v1h5v2h5v2h3v2z"/>
+    <path fill="#394584" d="M7 73v-1h4v-1h16v2zM30 71h21v2H30zM54 71h21v2H54zM78 71h22v1h3v1H78z"/>
+    <path fill="#ff799d" d="M3 74h100v1H3z"/>
+  </g>
+  <use xlink:href="#arch"/>
+  <use xlink:href="#arch" transform="translate(480) scale(-1 1)"/>
+  <path fill="#0e1736" d="M0 81h480v13H0z"/>
+  <path fill="#46568b" d="M0 82h480v3H0zM0 89h480v1H0z"/>
+  <path fill="#77e4fc" d="M0 82h96v1H0zM384 82h96v1h-96z"/>
 
-  <!-- Library shelves and a trailing vine. -->
-  <path fill="#432d39" d="M395 0h85v97h-85z"/>
-  <use xlink:href="#volumes" x="403" y="3"/>
-  <use xlink:href="#volumes" x="451" y="3"/>
-  <path fill="#bf6955" d="M434 5h5v4h1v4h1v4h1v4h1v4h-6v-4h-1v-5h-1v-5h-1z"/>
-  <use xlink:href="#books" x="401" y="33"/>
-  <use xlink:href="#volumes" transform="translate(468 32) scale(-1 1)"/>
-  <use xlink:href="#volumes" x="402" y="61"/>
-  <use xlink:href="#books" x="438" y="62"/>
-  <path fill="#9c503b" d="M396 25h84v5h-84zM396 54h84v5h-84zM396 83h84v5h-84zM396 0h5v94h-5z"/>
-  <path fill="#df9050" d="M396 25h84v2h-84zM396 54h84v2h-84zM396 83h84v2h-84z"/>
-  <path fill="#214942" d="M444 0h36v15h-6v13h-3v18h-2V24h2V10h-11v9h-3v14h-2V16h2V6h-13z"/>
-  <g>
-    <use xlink:href="#leaf" x="443" y="1"/>
-    <use xlink:href="#leaf" x="451" y="5"/>
-    <use xlink:href="#leaf" transform="translate(458 12) scale(-1 1)"/>
-    <use xlink:href="#leaf" x="458" y="13"/>
-    <use xlink:href="#leaf" x="456" y="22"/>
-    <use xlink:href="#leaf" transform="translate(456 29) scale(-1 1)"/>
-    <use xlink:href="#leaf" x="462" y="2"/>
-    <use xlink:href="#leaf" x="471" y="9"/>
-    <use xlink:href="#leaf" transform="translate(472 20) scale(-1 1)"/>
-    <use xlink:href="#leaf" x="471" y="25"/>
-    <use xlink:href="#leaf" transform="translate(471 35) scale(-1 1)"/>
-    <use xlink:href="#leaf" x="470" y="42"/>
-  </g>
+  <!-- Project name. -->
+  <use xlink:href="#wordmark" transform="translate(107 12) scale(3)" fill="#121944"/>
+  <use xlink:href="#wordmark" transform="translate(107 10) scale(3)" fill="#57c9e4"/>
+  <use xlink:href="#wordmark" transform="translate(107 9) scale(3)" fill="#efffff"/>
 
-  <!-- The chalkboard and the two pinned plots. -->
-  <rect x="85" width="311" height="92" fill="#472e33"/>
-  <rect x="87" y="2" width="307" height="84" fill="#c67748"/>
-  <rect x="90" y="5" width="301" height="78" fill="#17383e"/>
-  <rect x="92" y="7" width="299" height="76" fill="url(#board)"/>
-  <path fill="#ffe2a0" opacity=".09" d="M92 7h74l-47 76H92zM178 7h12l-47 76h-12z"/>
-  <path fill="#f7b865" d="M87 2h307v1H87zM84 84h314v2H84z"/>
-  <path fill="#874433" d="M85 86h311v3H85zM91 92h302v6H91z"/>
-  <path fill="#f4f0cc" d="M103 81h9v2h-9zM374 81h7v2h-7z"/>
-  <path fill="#ffb471" d="M114 81h6v2h-6z"/>
-  <use xlink:href="#wordmark" transform="translate(107 22) scale(3)" fill="#102f37"/>
-  <use xlink:href="#wordmark" transform="translate(107 20) scale(3)" fill="#75c8ac"/>
-  <use xlink:href="#wordmark" transform="translate(107 19) scale(3)" fill="#fff4cd"/>
-  <g transform="translate(105 50)">
-    <path fill="#9acdbc" d="M0 0h1v23h31v1H0zM4 19h5v-2h5v-3h4v-3h4V8h4V5h4v1h-3v3h-4v3h-4v3h-4v3H9v2H4z"/>
-    <path fill="#ffce76" d="M4 14h2v2H4zM8 18h2v2H8zM13 10h2v2h-2zM18 14h2v2h-2zM22 5h2v2h-2zM28 1h2v2h-2zM26 11h2v2h-2z"/>
-  </g>
-  <g transform="translate(352 49)">
-    <path fill="#11373c" d="M2 2h21v26H2zM26 8h10v11H26z"/>
-    <path fill="#ffe6b7" d="M0 0h21v26H0z"/>
-    <path fill="#e57a50" d="M9-1h3v3H9zM9 11h3v7H9z"/>
-    <path fill="#508785" d="M4 14h3v4H4zM14 7h3v11h-3zM4 20h13v1H4zM4 22h9v1H4z"/>
-    <path fill="#ffc461" d="M24 6h11v10H24z"/>
-    <path fill="#b96746" d="M26 9h7v1h-7zM26 12h4v1h-4z"/>
+  <!-- Transparent display with the four diagonal offsets from the README. -->
+  <g transform="translate(118 43)">
+    <path fill="url(#glass)" opacity=".88" d="M0 3h3V0h65v2h4v31h-3v3H3v-3H0z"/>
+    <path fill="#85faff" d="M0 2h2V0h66v1H3v2H1v28H0zM68 1h2v2h2v30h-2v2h-2v1H4v-1h64v-2h3V3h-3z"/>
+    <path fill="#5299cb" d="M3 6h66v1H3zM34 10h1v21h-1zM40 12h25v3H40zM40 18h25v3H40zM40 24h25v3H40z"/>
+    <path fill="#89efff" d="M4 3h11v1H4zM17 3h4v1h-4zM63 3h4v1h-4zM6 10h5v1H7v4H6zM23 10h5v5h-1v-4h-4zM6 26h1v4h4v1H6zM27 26h1v5h-5v-1h4zM40 12h23v3H40z"/>
+    <path class="digit" fill="#e1ffff" d="M11 14h12v3h-2v3h-2v4h-2v3h-4v-3h3v-4h2v-3h-7z"/>
+    <path fill="#b9a6ff" d="M40 18h15v3H40z"/>
+    <path fill="#ffac9d" d="M40 24h9v3h-9z"/>
+    <path fill="#8bffff" opacity=".11" d="M1 3h24L6 34H1zM29 3h4L14 34h-4z"/>
   </g>
 
-  <!-- A broad oak workbench. -->
-  <path fill="#382737" d="M0 93h480v23H0z"/>
-  <rect y="95" width="480" height="15" fill="url(#oak)"/>
-  <path fill="#ffdc92" d="M0 109h480v2H0zM109 99h30v1h-30zM85 106h44v1H85zM295 105h46v1h-46zM378 106h24v1h-24z"/>
-  <path fill="#944937" d="M0 111h480v5H0z"/>
-  <path fill="#65313a" d="M0 114h480v2H0zM36 111h2v4h-2zM365 111h3v5h-3z"/>
-  <path fill="#954837" opacity=".68" d="M7 96h86v5H7zM130 95h53v7h-53zM288 96h47v3h-47zM336 98h34v5h-34zM396 96h84v7h-84z"/>
-
-  <!-- Potted plant and a slim LED task light. -->
-  <g transform="translate(0 47)">
-    <path fill="#214143" d="M15 33V20H8v-4H3v-6H0V3h8v2h6v5h3V0h6v5h2v11h4v-4h7v7h-3v5h-5v3h-6v6z"/>
-    <path fill="#39835a" d="M16 24v-6h-5v-3H5V9H2V5h6v2h4v4h3v5h3V2h3v5h2v12h-2v4h4v-5h5v-4h5v4h-4v4h-5v3h-5v6h-4v-7z"/>
-    <path fill="#a4c956" d="M1 5h7v2H1zM8 7h4v3H8zM18 2h3v10h-3zM30 14h5v2h-5zM25 18h4v2h-4z"/>
-    <path fill="#382836" d="M6 28h25v8h-2v7h-2v9H10v-9H8v-7H6z"/>
-    <path fill="#d56740" d="M8 30h21v4H8zM10 36h17v7h-2v7H12v-7h-2z"/>
-    <path fill="#ffb564" d="M8 30h15v3H8zM11 36h4v7h1v6h-3v-6h-2z"/>
+  <!-- Student facing the laptop, with over-ear headphones. -->
+  <g transform="translate(240 35)">
+    <path fill="#121730" d="M-35 57V42h3v-5h7v-5h-3V19h3v-8h4V7h5V4h6V1H8v2h7v3h4v4h4v6h3v16h-4v3h-3v2h8v3h5v4h3v13z"/>
+    <path fill="#31315e" d="M-21 24V13h3V9h4V6h6V3H7v2h7v3h3v5h4v12z"/>
+    <path fill="#57518a" d="M-17 13V9h4V7h6V4H6v2H0v2h-7v2h-6v3zM9 8h4v2h-4z"/>
+    <path fill="#ffd0ac" d="M-16 22h5v-4h4v-3h4v4h5v-4h4v3h6v-2h2v5h3v9h-3v5h-5v3H-9v-3h-5v-4h-2z"/>
+    <path fill="#ed8d81" d="M-16 22h5v2h-3v6h2v4h5v2h-6v-3h-3zM-11 31h5v2h-5zM7 31h5v2H7zM-1 33h4v1h-4z"/>
+    <path fill="#211e40" d="M-17 23h34v2h-2v5h-2v1H3v-1H2v-4h-4v4h-1v1h-10v-1h-2v-5h-2zM-2 33h5v1h-5z"/>
+    <path fill="#ffdfa9" d="M-13 25h9v4h-9zM4 25h9v4H4z"/>
+    <path fill="#282346" d="M-9 25h3v4h-3zM6 25h3v4H6z"/>
+    <path fill="#effaff" d="M-13 25h3v1h-3zM10 25h3v1h-3z"/>
+    <path fill="#7a87cd" d="M-24 20V12h3V8h4V5h5V3h5v2h-5v2h-4v3h-4v4h-2v6zM9 4h5v2h4v3h3v4h2v7h-2v-6h-2v-4h-3V7h-3V6H9z"/>
+    <path fill="#273057" d="M-26 21h3v-3h4v14h-5v-2h-2zM19 18h4v3h2v9h-2v2h-4z"/>
+    <path fill="#91f4ff" d="M-25 22h2v7h-2zM22 22h2v7h-2zM-20 11h2v3h-2z"/>
+    <path fill="#101931" d="M-42 60V49h3v-7h5v-5h9v-4h9v4h32v-4h9v4h9v5h5v7h3v11z"/>
+    <path fill="#e05c61" d="M-35 52v-9h4v-4h8v-4h6v3h4v5h-9v9zM35 52v-9h-4v-4h-8v-4h-6v3h-4v5h9v9z"/>
+    <path fill="#ffac74" d="M-32 45v-5h11v-5h4v5h-2v2h-10v3zM32 45v-5H21v-5h-4v5h2v2h10v3z"/>
+    <path fill="#748ccb" d="M-40 58v-8h3v-6h5v3h4v11zM40 58v-8h-3v-6h-5v3h-4v11z"/>
+    <path fill="#b0ecff" d="M-40 54v-4h3v-6h3v7h-3v3zM40 54v-4h-3v-6h-3v7h3v3z"/>
+    <path fill="#34447e" d="M-37 56v-2h5v-5h3v7zM37 56v-2h-5v-5h-3v7z"/>
   </g>
-  <g transform="translate(41 48)">
-    <path fill="#fff6be" opacity=".22" d="M22 6h32l16 42H9z"/>
-    <path fill="#303448" d="M0 48h3v-2h7V2h2V0h44v5h-2v2H19V5h-4v41h9v2h3v3H0z"/>
-    <path fill="url(#aluminium)" d="M12 2h2v44h-2zM13 1h42v3H13zM3 47h21v2H3z"/>
-    <path fill="#fbfeff" d="M14 1h40v1H14zM4 47h18v1H4z"/>
-    <path fill="#fff7b4" d="M21 4h32v2H21z"/>
-    <path fill="#54758c" d="M17 47h3v1h-3z"/>
+
+  <!-- Reflective desk and illuminated front edge. -->
+  <path fill="#222952" d="M0 91h480v25H0z"/>
+  <path fill="url(#desk)" d="M0 92h480v13H0z"/>
+  <path fill="#9eacfb" d="M0 92h480v1H0z"/>
+  <path fill="#151b3d" d="M0 104h480v12H0z"/>
+  <path fill="#384878" d="M0 105h105l6 6h258l6-6h105v11H0z"/>
+  <path fill="#101834" d="M0 108h92l7 8H0zM480 108h-92l-7 8h99z"/>
+  <path fill="#4ac9ed" d="M101 105h278l-4 4H105z"/>
+  <path fill="#b0ffff" d="M104 105h272l-2 2H106z"/>
+  <path fill="#7179ba" d="M0 111h78v1H0zM402 111h78v1h-78z"/>
+  <path fill="#171d46" opacity=".76" d="M183 99h109v3H183zM122 97h63v2h-63zM291 98h47v2h-47zM367 99h41v2h-41z"/>
+
+  <!-- Open MacBook viewed from behind. The lid hides the display and keyboard. -->
+  <g transform="translate(240 72)">
+    <path fill="#111731" d="M-30 2h2V0h56v2h2v9h-1v10h-1v5h5v3h-3v1h-60v-1h-3v-3h5v-5h-1V11h-1z"/>
+    <path fill="url(#silver)" d="M-28 3h1V2h54v1h1v8h-1v10h-1v5h-52v-5h-1V11h-1z"/>
+    <path fill="#faffff" d="M-27 2h54v1h-54zM-28 3h1v8h-1zM-27 11h1v9h-1z"/>
+    <path fill="#90a1c4" d="M-26 25h52v1h-52z"/>
+    <path fill="#18213b" d="M0 10V8h1V7h3v1H3v1H2v1zM-4 11h3v1h2v-1h3v1h1v1H4v1H3v3h1v1h1v1H4v2H3v1H1v-1h-3v1h-2v-1h-1v-2h-1v-6h1v-1h1z"/>
+    <path fill="#b3c7df" d="M-31 27h62v1h-2v1h-58v-1h-2z"/>
+    <path fill="#eefaff" d="M-31 27h62v1h-62z"/>
+    <path fill="#7383a9" d="M-25 26h50v1h-50z"/>
   </g>
-  <use xlink:href="#books" x="78" y="81"/>
 
-  <!-- The student taking notes, in profile. -->
-  <g transform="translate(137 47)">
-    <path fill="#2a2838" d="M2 44h3V36h6v-4H7v-4H4v-6H1v-9h3V8h4V5h6V2h11V0h7v4h6v3h4v6h-2v5h-2v8h2v3h-4v4h-6v5h4v4h7v9H2z"/>
-    <path fill="#483649" d="M6 22H4v-9h3V9h4V7h5V4h11V2h3v4h6v3h4v3h-3v3h-6v-3h-4v6h-4v4h-3v5h-5v4h-3v-5H8v-4z"/>
-    <path fill="#905561" d="M7 15v-4h4V8h5V5h10v2h-8v3h-6v3h-2v2zM16 13h5v2h-5zM30 8h5v2h-5z"/>
-    <path fill="#ffca89" d="M28 15h3v2h5v9h2v1h-4v4h-5v4H19v-8h-3v-5h5v3h3v-5h4z"/>
-    <path fill="#ea8865" d="M23 27h3v4h3v3h-9v-7zM17 23h2v3h-2zM29 26h3v2h-3z"/>
-    <path fill="#2b2534" d="M21 19h18v2H21zM27 21h2v4h-2zM29 25h8v1h-8zM36 20h2v5h-2zM33 21h2v3h-2z"/>
-    <path fill="#fff1bd" d="M29 21h2v2h-2z"/>
-    <path fill="#30777a" d="M5 46h2v-8h5v-4h14v3h4v4h2v8H5z"/>
-    <path fill="#6ac5ac" d="M8 39h7v3h-4v6H8zM18 39h7v2h3v4h-6v-3h-4z"/>
-    <path fill="#da4939" d="M10 31h9v2h10v5H14v-2h-4zM4 34h7v4H4v3H0v-5h4z"/>
-    <path fill="#ff9353" d="M11 31h7v2h8v2h-9v-2h-6zM3 35h6v2H3z"/>
-  </g>
-  <path fill="#62353b" d="M159 98h42v7h-42z"/>
-  <path fill="#fff0be" d="M160 96h14v1h6v-1h18v2h3v5h-20v1h-5v-1h-17z"/>
-  <path fill="#c38863" d="M178 98h1v5h-1zM182 99h12v1h-12zM182 101h8v1h-8z"/>
-  <path fill="#2b2639" d="M152 90h5v3h8v-2h5v-3h-2v-4h4v4h2v5h2v6h-10v2h-12v-2h-2z"/>
-  <path fill="#58bda3" d="M154 93h3v2h8v4h-10z"/>
-  <path fill="#ffc581" d="M166 94h3v-2h3v2h2v3h-8z"/>
-  <path fill="#e46838" d="M169 85h2v4h-2zM171 89h2v4h-2zM174 96h2v3h-2z"/>
-
-  <!-- Silver iMac, stand and desk mat. -->
-  <path fill="#374052" d="M207 97h77v2h2v7h-2v2h-79v-9h2z"/>
-  <path fill="#586678" d="M207 97h77v2h1v6h-79v-6h1z"/>
-  <g transform="translate(197 47)">
-    <path fill="#25283a" d="M31 41h16v8h4v4H27v-4h4z"/>
-    <path fill="url(#aluminium)" d="M32 44h14v5h2v1H30v-1h2z"/>
-    <path fill="#8494ab" d="M32 44h14v2H32z"/>
-    <path fill="#edf5ff" d="M28 50h22v2H28z"/>
-    <path fill="#202638" d="M0 2h2V0h74v2h2v41h-2v2H2v-2H0z"/>
-    <path fill="#f9fcff" d="M1 3h1V2h1V1h72v1h1v1h1v38H1z"/>
-    <path fill="url(#aluminium)" d="M1 36h76v6h-1v1H2v-1H1z"/>
-    <path fill="#363c50" d="M38 2h2v1h-2z"/>
-    <path fill="#3b4253" transform="translate(36 36) scale(.5)"
-          d="M6 3V1h2V0h2v2H8v1zM2 4h3v1h2V4h3v1h1v1H9v3h2v2h-1v2H8v-1H4v1H2v-2H1V9H0V6h1V5h1z"/>
-    <rect x="3" y="4" width="72" height="31" fill="url(#wallpaper)"/>
-    <path fill="#91e5ff" d="M3 4h10v4h4v4h4v5h4v7h-6v-5h-5v-4H9v-3H3z"/>
-    <path fill="#944de6" d="M3 27h6v-4h6v-3h9v12h27V12h8V9h7V6h9v29H3z"/>
-    <path fill="#fa709b" d="M75 8v27H45v-3h9v-4h6v-6h4v-6h5v-5h3V8z"/>
-    <path fill="#ffb572" d="M75 19v16H56v-2h6v-3h5v-5h5v-6z"/>
-
-    <!-- The experiment window replays the four diagonal offsets. -->
-    <path fill="#18243d" d="M12 8h2V6h50v2h2v21h-2v1H14v-1h-2z"/>
-    <path fill="#394661" d="M12 8h2V6h50v2h2v3H12z"/>
-    <path fill="#ff665f" d="M15 8h2v2h-2z"/>
-    <path fill="#ffca52" d="M19 8h2v2h-2z"/>
-    <path fill="#59df89" d="M23 8h2v2h-2z"/>
-    <path fill="#92afce" d="M15 12h3v1h-2v2h-1zM15 25h1v2h2v1h-3zM35 12h3v3h-1v-2h-2zM37 25h1v3h-3v-1h2z"/>
-    <g class="digit">
-      <path fill="#adffdf" d="M21 14h11v3h-2v3h-2v3h-2v3h-3v-3h2v-3h2v-3h-6z"/>
-    </g>
-    <path fill="#384766" d="M41 14h20v3H41zM41 19h20v3H41zM41 24h20v3H41z"/>
-    <path fill="#66dbc7" d="M41 14h18v3H41z"/>
-    <path fill="#84baff" d="M41 19h12v3H41z"/>
-    <path fill="#ffb96d" d="M41 24h7v3h-7z"/>
-    <path fill="#fff" opacity=".45" d="M26 31h26v4H26z"/>
-    <path fill="#7cf5ff" d="M28 32h3v2h-3zM44 32h3v2h-3z"/>
-    <path fill="#fff" d="M32 32h3v2h-3zM48 32h2v2h-2z"/>
-    <path fill="#ff804c" d="M36 32h3v2h-3z"/>
-    <path fill="#64ea8d" d="M40 32h3v2h-3z"/>
-  </g>
-  <path fill="#a7bdd0" d="M211 101h50v2h1v3h-52v-3h1zM269 102h10v3h-10z"/>
-  <path fill="#f8ffff" d="M211 101h50v3h-50zM271 100h6v1h2v3h-10v-3h2z"/>
-  <path fill="#92a1b8" d="M214 102h4v1h-4zM220 102h3v1h-3zM225 102h3v1h-3zM230 102h12v1h-12zM244 102h3v1h-3zM249 102h3v1h-3zM254 102h4v1h-4z"/>
-
-  <!-- The tutor points to the measurement. -->
-  <g transform="translate(279 47)">
+  <!-- The floating mentor and its induction dock. -->
+  <g transform="translate(289 44)">
+    <path fill="#142146" d="M0 53h4v-2h34v2h4v2H0z"/>
+    <path fill="#62edff" d="M5 52h32v1H5z"/>
+    <path fill="#57e4ff" opacity=".25" d="M13 39h15l6 13H7z"/>
+    <path class="signal" fill="#8affff" d="M14 47h13v1H14zM10 50h21v1H10z"/>
     <g class="tutor">
-      <path fill="#22263b" d="M30 6h4v6h13v3h4v5h4v12h-5v3h-6v4h4v8h-5v3H25v-3h-4v-6h-6v-4H9v-3H2v-4H0v-4h9v2h6v5h6v2h4v-1h-7v-3h-4V17h3v-4h4v-2h9z"/>
-      <path fill="#26283b" d="M28 1h8v7h-8z"/>
-      <path fill="#ffb24e" d="M30 2h4v4h-4zM31 7h2v4h-2zM51 22h2v8h-2z"/>
-      <path fill="#42b1ab" d="M16 18h3v-4h4v-1h22v3h4v15h-4v2H21v-2h-5zM23 38h4v-3h13v3h4v8h-3v2H27v-3h-4z"/>
-      <path fill="#b3eee0" d="M16 18h3v-4h24v2h3v12h-3v3H20v-2h-4zM26 37h12v8H26zM2 28h6v2h5v4H9v-2H4v-2H2zM15 35h4v1h4v3h-6v-2h-2z"/>
-      <path fill="#ffface" d="M19 14h21v2H22v2h-3v7h-3v-7h3zM26 37h12v2H26z"/>
-      <path fill="#102d3b" d="M19 20h2v-2h17v2h2v8H19zM41 37h6v3h3v5h-3v3h-6z"/>
-      <path fill="#63dccc" d="M43 39h3v2h2v3h-2v2h-3zM23 23h3v2h-3zM33 23h3v2h-3z"/>
-      <path class="eyes" fill="#92ffda" d="M23 20h3v6h-3zM33 20h3v6h-3z"/>
-      <path fill="#fa8143" d="M29 40h5v3h-5zM45 21h3v7h-3z"/>
+      <path fill="#121c42" d="M20 1h6v6h-2v3h10v3h5v4h3v12h-3v4h-6v2h3v3h2v6h-4v2h-5v-2h-2v2H15v-2h-3v-6H6v-2H1v-3h-4v-4h7V16h3v-4h4V9h11V7h-2z"/>
+      <path fill="#65faff" d="M21 2h4v4h-4zM22 7h1v3h-1zM38 19h2v8h-2z"/>
+      <path fill="#81a8df" d="M6 17h2v-3h4v-3h20v3h5v15h-3v2H10v-2H6zM15 34h13v2h2v5h-4v3H16v-2h-2v-6h1zM31 36h3v3h2v4h-4z"/>
+      <path fill="#dffbff" d="M6 17h2v-3h4v-3h18v3h3v13h-3v2H8v-2H6zM15 34h10v6h-8v-2h-2zM0 30h5v2h4v2h5v2H7v-2H3v-2H0zM31 36h2v4h-2z"/>
+      <path fill="#101c39" d="M8 19h2v-3h17v2h3v9H9v-2H8zM16 36h8v4h-8z"/>
+      <path fill="#43dfe9" d="M12 22h3v1h-3zM22 22h3v1h-3zM18 37h4v2h-4zM34 19h2v7h-2z"/>
+      <path class="eyes" fill="#6bfffa" d="M12 19h3v6h-3zM22 19h3v6h-3z"/>
+      <path fill="#ff947e" d="M10 25h4v1h-4zM23 25h4v1h-4z"/>
     </g>
   </g>
-  <!-- Coffee, reference books and a pencil cup. -->
-  <g transform="translate(337 82)">
-    <path class="steam" fill="#fff1ce" d="M4-1v-3H2v-4h2v3h2v4zM11-3v-4H9v-4h2v3h2v5z"/>
-    <path fill="#3b2937" d="M0 0h19v3h6v11h-6v3h-3v2H3v-2H0z"/>
-    <path fill="#ce5a3e" d="M2 2h15v13h-2v2H4v-2H2zM19 5h4v7h-4v-2h2V7h-2z"/>
-    <path fill="#ff9460" d="M3 4h8v12H5v-2H3z"/>
-    <path fill="#ffe5a4" d="M2 1h15v2H2zM6 7h2v1h2V7h2v3h-1v1h-1v1H8v-1H7v-1H6z"/>
+  <g transform="translate(119 80)">
+    <path fill="#56eaff" opacity=".16" d="M0 0h70L47 14H22z"/>
+    <path fill="#293566" d="M18 15h34v3H18z"/>
+    <path fill="#b6faff" d="M21 14h28v2H21zM27 11h16v1H27z"/>
   </g>
-  <use xlink:href="#books" transform="translate(430 77) scale(-1.15 1.2)"/>
-  <g transform="translate(441 69)">
-    <path fill="#252538" d="M0 13h5V9H3V2h5v6h2v5h2V0h5v13h2V8h2V4h5v6h-2v4h-2v16h-2v3H2v-3H0z"/>
-    <path fill="#ef9f42" d="M5 4h2v5H5zM7 9h2v4H7zM14 2h2v11h-2z"/>
-    <path fill="#dc5042" d="M22 6h2v4h-2zM20 10h2v4h-2z"/>
-    <path fill="#3a777e" d="M2 15h18v14h-2v2H4v-2H2z"/>
-    <path fill="#78c6ae" d="M2 15h18v2H2zM4 18h6v12H4z"/>
+  <g transform="translate(362 78)">
+    <path fill="#152041" d="M0 0h20v3h6v12h-6v4h-3v2H3v-2H0z"/>
+    <path fill="url(#silver)" d="M2 2h16v15h-2v2H4v-2H2zM20 5h4v8h-4v-2h2V7h-2z"/>
+    <path fill="#636ea7" d="M4 2h12v1H4zM3 15h14v1H3z"/>
+    <path fill="#3a6294" d="M7 8h2v1h2V8h2v3h-2v2H9v-2H7z"/>
   </g>
 </svg>
