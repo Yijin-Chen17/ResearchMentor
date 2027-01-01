@@ -37,7 +37,7 @@
 | B02 | 失败或异常可能是新 Idea | 专门 | [排除测量假象，单列新预测](../../research-mentor/references/ideation.md) | 不能改写原假设或把已见异常当确认 |
 | B03 | 几个方向都能做，选哪个 | 专门 | [同一资源下的取舍与放弃理由](../../research-mentor/references/portfolio.md) | 用户偏好和学术判断分别保留 |
 | B04 | 新论文与正在做的工作高度相似 | 专门 | [逐主张对应操作、条件与差异](../../research-mentor/references/overlap.md) | 摘要命中不足以判撞题 |
-| B05 | 有提升，能否写成顶会方法贡献 | 局部 | [受益对象、已有覆盖、剩余价值与下一项检验](../../research-mentor/references/value.md) | 缺陌生工作下的竞争力校准，不能凭涨幅判录用 |
+| B05 | 有提升，能否写成顶会方法贡献 | 局部 | [受益对象、已有覆盖、剩余价值与下一项检验](../../research-mentor/references/value.md) | [判断与验收设计](b05-contribution-potential.md)待陌生工作校准，不能凭涨幅判录用 |
 | B06 | 值得从探索正式立项吗 | 专门 | [初审、讨论、复审和唯一方案确认](../../research-mentor/references/proposals.md) | 试一下不等于批准立项 |
 | B07 | 赶热点还有没有时间做出贡献 | 局部 | [比较剩余资源、风险与转向条件](../../research-mentor/references/direction.md) | 缺同类工作的更新速度与关键依赖实证，不能套统一期限 |
 

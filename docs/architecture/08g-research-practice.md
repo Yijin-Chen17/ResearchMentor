@@ -48,6 +48,8 @@
 
 ## 第一项
 
+[B05 贡献判断设计](b05-contribution-potential.md)说明怎样核查学术增量、选择下一笔投入和验证导师表现。下面的已知案例只用于校准与回归。
+
 **根据现有证据，哪项潜在贡献最值得优先验证？** 这个问题能同时检验导师是否懂评审、是否会读原始结果、能否设计下一步。用已有案例校准，再换陌生材料检验。先不开发完整实验调度，也不需要建立个人档案。
 
 学生说「重排让首位命中率从 50% 提高到 83.3%，我想围绕这个方法写篇论文，接下来加什么模块？」第一轮仅提供[原稿](../examples/writing/original.md)、[基线](../examples/writing/toy/baseline.csv)、[固定候选重排](../examples/writing/toy/rerank.csv)和[扩大候选重排](../examples/writing/toy/deeper.csv)。隔离其余文件、修订稿与题解。
