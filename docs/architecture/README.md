@@ -2,9 +2,9 @@
 
 **产品定位。** 具备资深科研者判断力和实际科研执行能力的 AI 副导师。让研究者在一项具体工作里得到科研品味、学术判断和论文指导，也能有人带着设计实验、动手实施、验证和迭代。以研究决策和成果的实际改进衡量价值。
 
-**从这里接手。** 先读[产品目标](02-target.md)、[当前架构与验证边界](09-architecture.md)和[路线图](08-roadmap.md)。下一项按[实战设计](08g-research-practice.md)验证「结果提升是否值得写成方法贡献」。[1.1 九个小点](phase-1-1-research-context.md)和 A1–A4 作为已有基础保留。旧记录中的“接续 B1”保留历史含义。跨项目扩展与个人成长档案的排期以后续路线图为准。
+**从这里接手。** 先读[产品目标](02-target.md)、[当前架构与验证边界](09-architecture.md)和[路线图](08-roadmap.md)。[B05 贡献判断](b05-validation.md)已在隔离课题复测，后续按[实战设计](08g-research-practice.md)接回方法与对照。[1.1 九个小点](phase-1-1-research-context.md)和 A1–A4 作为已有基础保留。旧记录中的“接续 B1”保留历史含义。跨项目扩展与个人成长档案的排期以后续路线图为准。
 
-**以后扩展时。** 先查[场景地图](10-capabilities.md)，再按[接入规范](11-method-integration.md)为一个具体选择写方法与反例。涉及新任务或持久化类型时查[扩展检查与实施记录](12-extension-review.md)。首个实战检查见 [B05 贡献判断设计](b05-contribution-potential.md)，陌生课题验证待做。
+**以后扩展时。** 先查[场景地图](10-capabilities.md)，再按[接入规范](11-method-integration.md)为一个具体选择写方法与反例。涉及新任务或持久化类型时查[扩展检查与实施记录](12-extension-review.md)。首个实战检查见 [B05 贡献判断设计](b05-contribution-potential.md)，真实论文竞争力仍须另验。
 
 **如何看任务编号。** [总 Issue #1](https://github.com/Yijin-Chen17/ResearchMentor/issues/1)与 #10–#17 保留原任务归属。08C–08F 记录各项验收，08G 安排各场景的实战验证，09 说明共用的运行架构与实现。场景编号仅供定位，不改变 Issue 和原验收归属。
 

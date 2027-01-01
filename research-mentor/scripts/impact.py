@@ -2,7 +2,7 @@
 import re
 from collections import defaultdict
 
-from discovery import conflicts, normalize
+from discovery import comparison_sources, normalize
 from guidance import module, public_work
 
 
@@ -111,7 +111,7 @@ def scan(graph):
         if module(note) not in {"overlap", "transfer"} or not public_work(note) or graph.check(note):
             continue
         if module(note) == "overlap":
-            disputed = conflicts(note["card"]["data"])
+            disputed, _ = comparison_sources(note["card"]["data"], graph.notes)
             if disputed:
                 add(key, key, "comparison_conflict", conflicts=disputed)
             for source, evidence in matches(note, papers, source_identity):

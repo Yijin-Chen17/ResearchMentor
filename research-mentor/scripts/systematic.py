@@ -34,13 +34,7 @@ LABELS = {"single": "单人筛选", "dual": "双人筛选", "title": "题摘起�
 
 def identity(source):
     from cards import source_identity
-    key = source_identity(source)
-    # Do not collapse different arXiv versions into one screening decision.
-    if key.startswith("arxiv:"):
-        version = re.search(r"v\d+(?:\.pdf)?$", source.strip(), re.I)
-        if version:
-            key += version[0].split(".")[0].lower()
-    return key
+    return source_identity(source, keep_version=True)
 
 
 def parents(note, read):

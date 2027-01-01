@@ -154,14 +154,17 @@ def _fields(obj, expected, codes):
             raise ValueError(f"{key}: choose one of {codes[key]}")
 
 
-def source_identity(source):
+def source_identity(source, *, keep_version=False):
     """Flag duplicate identifiers without merging different versions automatically."""
     source = re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", source.strip(), flags=re.I)
     if source.lower().startswith("10."):
         return source.casefold()
     arxiv = re.fullmatch(r"(?:https?://arxiv\.org/(?:abs|pdf)/|arxiv:\s*)"
-                         r"(\d{4}\.\d{4,5})(?:v\d+)?(?:\.pdf)?", source, re.I)
-    return "arxiv:" + arxiv[1] if arxiv else source
+                         r"(\d{4}\.\d{4,5})(v\d+)?(?:\.pdf)?", source, re.I)
+    if not arxiv:
+        return source
+    suffix = (arxiv[2] or "").lower() if keep_version else ""
+    return "arxiv:" + arxiv[1] + suffix
 
 
 def revision_anchor(path, text, excerpt):

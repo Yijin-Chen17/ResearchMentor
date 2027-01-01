@@ -47,7 +47,7 @@ def inspect(note, parents, warn):
     elif name == "reading" and not any(r["level"] == "body" for r in data["evidence"]):
         warn("no_body", "只有题录或摘要，回查正文与附录再判断机制。")
     elif name == "overlap":
-        disputed = discovery.conflicts(data)
+        disputed, _ = discovery.comparison_sources(data, parents)
         if disputed:
             warn("comparison_conflict", "核对原版本，拆分不同条件或保留未知。", disputed)
         unknown = [r["claim"] for r in data["comparisons"] if r["verdict"] == "unknown"]

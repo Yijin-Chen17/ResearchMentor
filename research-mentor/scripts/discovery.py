@@ -91,22 +91,38 @@ def validate(note, read):
             raise ValueError("Resolve unknown core comparisons before recommending full investment")
 
 
-def conflicts(data):
-    """A single overlap card binds each reading ID at exactly one revision."""
+def comparison_sources(data, parents):
+    """Check judgments at the cited edition. Shared identifiers alone never prove coverage."""
+    from cards import source_identity
+
+    missing = {"?", "-", "未知", "待核", "unknown", "n/a"}
+    editions = {}
+    sources = defaultdict(list)
+    for key in sorted({r["paper"] for r in data["comparisons"]} - {"?"}):
+        reading = parents[key]["card"]["data"]
+        source, version = reading["source"].strip(), reading["version"].strip()
+        editions[key] = (key,)
+        if source.casefold() in missing:
+            continue
+        sources[source_identity(source)].append(key)
+        if version.casefold() not in missing:
+            editions[key] = (source_identity(source, keep_version=True), version)
+
     groups = defaultdict(list)
     for row in data["comparisons"]:
         if row["paper"] != "?" and row["verdict"] != "unknown":
-            groups[row["claim"].strip(), row["paper"]].append(row)
+            groups[row["claim"].strip(), editions[row["paper"]]].append(row)
     result = []
-    for (claim, paper), rows in groups.items():
+    for (claim, _), rows in groups.items():
         by_location = defaultdict(set)
         for row in rows:
-            by_location[row["at"]].add(row["verdict"])
+            by_location[row["at"].strip()].add(row["verdict"])
         if any(len(states) > 1 for states in by_location.values()) or (
                 {"same", "different"} <= {r["verdict"] for r in rows}):
-            result.append(dict(claim=claim, paper=paper, locations=[
+            papers = sorted({row["paper"] for row in rows})
+            result.append(dict(claim=claim, paper=papers[0], papers=papers, locations=[
                 dict(at=at, verdicts=sorted(states)) for at, states in by_location.items()]))
-    return result
+    return result, [ids for ids in sources.values() if len(ids) > 1]
 
 
 def assess(key, read, check):
@@ -122,8 +138,10 @@ def assess(key, read, check):
     residuals = {r["claim"].strip(): r for r in value["residuals"]} if value else {}
     comparison = read(value["overlap"], note["depends"][value["overlap"]]) if value else note
     data = comparison["card"]["data"]
-    disputed = conflicts(data)
-    uncertain = {(c["claim"], c["paper"]) for c in disputed}
+    readings = {k: read(k, comparison["depends"][k])
+                for k in {r["paper"] for r in data["comparisons"]} - {"?"}}
+    disputed, shared = comparison_sources(data, readings)
+    uncertain = {(c["claim"], k) for c in disputed for k in c["papers"]}
     groups = defaultdict(list)
     covered = defaultdict(set)
     for row in data["comparisons"]:
@@ -131,7 +149,7 @@ def assess(key, read, check):
         entry = dict(row)
         if paper != "?":
             rev = comparison["depends"][paper]
-            source = read(paper, rev)["card"]["data"]
+            source = readings[paper]["card"]["data"]
             entry.update(rev=rev, title=source["title"], source=source["source"], version=source["version"])
             if (claim, paper) in uncertain:
                 entry["conflict"] = True
@@ -152,6 +170,8 @@ def assess(key, read, check):
         risk = "同版原文对同一核心主张的判断冲突，先核条件和位置。其他来源单独列出。"
     elif matches:
         risk = "单篇覆盖所列核心项，优先核查组合与适用条件"
+    elif any(core <= {c for k in ids for c in covered.get(k, ())} for ids in shared):
+        risk = "同源精读记录合计覆盖核心项，先核版本及组合是否在同一原文中成立"
     elif core <= union:
         risk = "多篇分别覆盖，组合本身仍待核对"
     elif core & union:
@@ -164,7 +184,7 @@ def assess(key, read, check):
                 position=data["position"], finding=note["finding"], next_step=note["next_step"],
                 compared_claims=sorted(core), single_paper_matches=matches,
                 pending=[c["claim"] for c in claims if c["pending"]],
-                conflicts=disputed,
+                conflicts=disputed, shared_sources=shared,
                 decision={k: value[k] for k in (*FIELDS["value"], *OPTIONAL["value"]) if k in value}
                 if value and not disputed else None,
                 limit="按已登记的逐项判断汇总。单篇覆盖各项仍须核组合关系。未见覆盖不能证明首创。")
