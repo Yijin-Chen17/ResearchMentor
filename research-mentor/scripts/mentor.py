@@ -14,7 +14,7 @@ import guidance
 import proposals
 from paired import compare
 from memory import Conflict, Notebook, encode, fingerprint
-from project import discover, status, toggle
+from project import discover, start, status, toggle
 
 
 def parser():
@@ -24,6 +24,7 @@ def parser():
     sub = cli.add_subparsers(dest="command", required=True)
     for name in ("on", "off", "status", "back"):
         sub.add_parser(name)
+    sub.add_parser("start", help="First explicit use: enable a new project and resume, respecting prior off")
     sub.add_parser("trails", help="Find resumable paths, optionally containing a task").add_argument("key", nargs="?")
     sub.add_parser("restore", help="Copy a path from trails into this window").add_argument("token")
     sub.add_parser("trace", help="Show sources, affected records and informal links").add_argument("key")
@@ -162,9 +163,16 @@ def execute(args):
     if cmd == "on":
         return dict(root=str(root), **toggle(root, True))
     book = Notebook(root, window=args.window)
-    info = toggle(root, False) if cmd == "off" and book.path.exists() else status(book)
+    if cmd == "start":
+        info = start(book)
+    elif cmd == "off" and book.path.exists():
+        info = toggle(root, False)
+    else:
+        info = status(book)
     result = dict(root=str(root), window_bound=bool(args.window), **info)
-    if cmd in ("status", "off"):
+    if cmd == "start" and info["enabled"]:
+        result.update(book.resume())
+    if cmd in ("status", "off", "start"):
         return result
     if not info["enabled"]:
         if cmd == "resume":

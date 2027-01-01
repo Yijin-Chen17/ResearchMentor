@@ -3,6 +3,7 @@ import hashlib
 import json
 import re
 import sqlite3
+import tempfile
 from contextlib import closing, contextmanager
 from functools import lru_cache
 from pathlib import Path
@@ -65,26 +66,43 @@ class Notebook:
         if folder.is_symlink() or self.path.is_symlink():
             raise ValueError("Refusing a linked memory directory or database")
         if create:
-            folder.mkdir(mode=0o700, exist_ok=True)
-            ignore = folder / ".gitignore"
-            if ignore.is_symlink():
-                raise ValueError("Linked ignore file")
-            if not ignore.exists():
-                ignore.write_text("*\n", encoding="utf-8")
-            elif ignore.read_text(encoding="utf-8").strip() != "*":
-                raise ValueError("Check .research-mentor/.gitignore before enabling")
-            with self.transaction(write=True, control=True, init=True) as db:
-                db.execute("""CREATE TABLE IF NOT EXISTS project (
-                    singleton INTEGER PRIMARY KEY CHECK(singleton=1), root TEXT,
-                    enabled INTEGER DEFAULT 0, entry TEXT, created INTEGER)""")
-                db.execute("INSERT OR IGNORE INTO project(singleton,root) VALUES(1,?)",
-                           (str(self.root),))
-                db.execute("""CREATE TABLE IF NOT EXISTS notes (
-                    id TEXT NOT NULL, rev INTEGER NOT NULL,
-                    saved TEXT DEFAULT CURRENT_TIMESTAMP,
-                    body TEXT NOT NULL, PRIMARY KEY(id, rev))""")
-                db.execute("""CREATE TABLE IF NOT EXISTS focus (
-                    window TEXT PRIMARY KEY, stack TEXT NOT NULL)""")
+            with self.initialize():
+                pass
+
+    @contextmanager
+    def initialize(self):
+        """Keep first-use activation and project-row creation under the same lock."""
+        folder = self.path.parent
+        folder.mkdir(mode=0o700, exist_ok=True)
+        ignore = folder / ".gitignore"
+        if not ignore.exists():
+            # Publish complete bytes without replacing a competing window's file.
+            with tempfile.NamedTemporaryFile(dir=folder) as tmp:
+                tmp.write(b"*\n")
+                tmp.flush()
+                try:
+                    ignore.hardlink_to(tmp.name)
+                except FileExistsError:
+                    pass
+        if ignore.is_symlink():
+            raise ValueError("Linked ignore file")
+        if ignore.read_text(encoding="utf-8").strip() != "*":
+            raise ValueError("Check .research-mentor/.gitignore before enabling")
+        with self.transaction(write=True, control=True, init=True) as db:
+            db.execute("""CREATE TABLE IF NOT EXISTS project (
+                singleton INTEGER PRIMARY KEY CHECK(singleton=1), root TEXT,
+                enabled INTEGER DEFAULT 0, entry TEXT, created INTEGER)""")
+            insert = db.execute("INSERT OR IGNORE INTO project(singleton,root) VALUES(1,?)",
+                                (str(self.root),))
+            db.execute("""CREATE TABLE IF NOT EXISTS notes (
+                id TEXT NOT NULL, rev INTEGER NOT NULL,
+                saved TEXT DEFAULT CURRENT_TIMESTAMP,
+                body TEXT NOT NULL, PRIMARY KEY(id, rev))""")
+            db.execute("""CREATE TABLE IF NOT EXISTS focus (
+                window TEXT PRIMARY KEY, stack TEXT NOT NULL)""")
+            if db.execute("SELECT root FROM project").fetchone()[0] != str(self.root):
+                raise ValueError("Project path changed. Check the original workspace.")
+            yield db, insert.rowcount == 1
 
     @contextmanager
     def transaction(self, write=False, control=False, init=False):

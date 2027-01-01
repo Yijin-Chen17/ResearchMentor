@@ -74,6 +74,43 @@ def _remove_block(target, created):
             replace(target, before, after)
 
 
+def _check_entry(root, entry):
+    target = root / entry if entry else effective(root)
+    before = read(target)
+    if target != effective(root):
+        raise ValueError("Instruction priority changed. Turn off before re-enabling.")
+    rest = before.replace(BLOCK, b"", 1)
+    if START.encode() in rest or END.encode() in rest:
+        raise ValueError("Existing mentor block is duplicated or modified. Inspect first.")
+    if BLOCK not in before and len(before + BLOCK) > 32768:
+        raise ValueError("Project instructions exceed the default 32 KiB limit")
+    return target, before
+
+
+def _enable(root, db, entry, created):
+    target, before = _check_entry(root, entry)
+    if BLOCK not in before:
+        created = not target.exists()
+        replace(target, before, before + BLOCK)
+    db.execute("UPDATE project SET enabled=1,entry=?,created=?",
+               (target.name, int(bool(created))))
+
+
+def start(book):
+    """An explicit skill invocation may initialize a project, never undo off."""
+    if book.path.exists() and book.path.stat().st_size:
+        return dict(status(book), initialized=False)
+    root = book.root
+    if root in (Path.home().resolve(), root.parent):
+        raise ValueError("Choose a specific project directory before starting ResearchMentor")
+    # Reject instruction conflicts before leaving an empty notebook behind.
+    _check_entry(root, None)
+    with book.initialize() as (db, fresh):
+        if fresh:
+            _enable(root, db, None, False)
+    return dict(status(book), initialized=fresh)
+
+
 def toggle(root, enabled):
     book = Notebook(root, create=enabled)
     with book.transaction(write=True, control=True) as db:
@@ -81,20 +118,7 @@ def toggle(root, enabled):
         if entry and entry not in ("AGENTS.md", "AGENTS.override.md"):
             raise ValueError("Unknown entry point")
         if enabled:
-            target = root / entry if entry else effective(root)
-            before = read(target)
-            if target != effective(root):
-                raise ValueError("Instruction priority changed. Turn off before re-enabling.")
-            rest = before.replace(BLOCK, b"", 1)
-            if START.encode() in rest or END.encode() in rest:
-                raise ValueError("Existing mentor block is duplicated or modified. Inspect first.")
-            if BLOCK not in before:
-                if len(before + BLOCK) > 32768:
-                    raise ValueError("Project instructions exceed the default 32 KiB limit")
-                created = not target.exists()
-                replace(target, before, before + BLOCK)
-            db.execute("UPDATE project SET enabled=1,entry=?,created=?",
-                       (target.name, int(bool(created))))
+            _enable(root, db, entry, created)
         else:
             db.execute("UPDATE project SET enabled=0")
             # Disabling access must still commit if the entry was replaced or is unreadable.

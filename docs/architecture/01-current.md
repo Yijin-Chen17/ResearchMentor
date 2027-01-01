@@ -22,7 +22,7 @@ flowchart TD
     H --> D
 ```
 
-1. **项目入口。** 在课题目录显式开启后，[project.py](../../research-mentor/scripts/project.py)向有效项目指令文件写入有边界的引导块。新会话依靠宿主发现指令，再按 [SKILL.md](../../research-mentor/SKILL.md)恢复。单次咨询可以不启用记忆。关闭后既有记录保留。没有常驻进程替学生监控实验。
+1. **项目入口。** 在课题目录第一次主动调用导师时，`start` 通过 [project.py](../../research-mentor/scripts/project.py) 向有效项目指令文件写入有边界的引导块，并返回进度。新会话依靠宿主发现指令，再按 [SKILL.md](../../research-mentor/SKILL.md) 只读恢复。单次咨询不读写记忆。关闭后既有记录保留，再次调用不会自行重开。没有常驻进程替学生监控实验。
 2. **读取范围。** [mentor.py](../../research-mentor/scripts/mentor.py)解析命令和窗口标识，[memory.py](../../research-mentor/scripts/memory.py)从同一课题读取任务、待答题和相关提醒。新窗口有自己的返回路径。用户明确说「那道题」时，导师应先匹配题目和材料，不能简单接着最近改动的摘要工作。
 3. **证据复核。** 若只改了分析的下一步，题目仍可继续。若分析依据实质改变，关联练习会带复核标记，恢复摘要隐藏原题。导师需要看新旧材料，确认题意是否仍成立。
 4. **指导选择。** [个性化指导](../../research-mentor/references/coaching.md)给出示范、提示和反馈规则。程序给出建议，具体如何提问、要不要留白、何时直接交付，由当前对话中的模型判断。

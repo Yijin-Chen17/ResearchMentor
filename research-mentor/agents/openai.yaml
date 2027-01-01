@@ -1,4 +1,4 @@
 interface:
   display_name: "ResearchMentor 科研导师"
-  short_description: "科研导师，跨领域找想法、查重与评估价值，指导实验、写作、返修和长期复盘"
-  default_prompt: "请用 $research-mentor 开启当前项目的科研导师，结合现有材料带我确定下一步。"
+  short_description: "首次选用默认在当前课题持续生效，跨窗口指导选题、实验、写作与返修"
+  default_prompt: "请用 $research-mentor 在当前课题带我做科研，结合现有材料确定下一步。"

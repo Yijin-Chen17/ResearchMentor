@@ -37,6 +37,66 @@ class MentorTests(unittest.TestCase):
         return self.run_cli("save", key, "--rev", "0", "--question", "问题 " + key,
                             "--finding", "未核实", "--next", "下一步 " + key, *args, window=window)
 
+    def test_first_invocation_persists_without_changing_read_only_resume(self):
+        for cmd in ("status", "resume"):
+            self.assertFalse(self.run_cli(cmd, cwd=self.child)["enabled"])
+        self.assertFalse((self.root / ".research-mentor").exists())
+        self.assertFalse(self.agents.exists())
+        first = self.run_cli("start", cwd=self.child)
+        self.assertTrue(first["initialized"])
+        self.assertTrue(first["enabled"])
+        self.assertEqual(first["root"], str(self.root))
+        self.assertEqual(first["entry"], "AGENTS.md")
+        self.assertIn("options", first)
+        self.create("批次K")
+        self.assertEqual(self.run_cli("resume", window="B")["active"]["id"], "批次K")
+        again = self.run_cli("start", window="C")
+        self.assertFalse(again["initialized"])
+        self.assertEqual(again["active"]["id"], "批次K")
+        self.assertEqual(self.agents.read_bytes().count(b"research-mentor:begin"), 1)
+        self.assertFalse(self.run_cli("status", cwd=self.base)["enabled"])
+
+    def test_start_respects_existing_off_and_keeps_history_until_explicit_on(self):
+        self.run_cli("on")
+        self.create("X")
+        self.run_cli("off", window="B")
+        result = self.run_cli("start", cwd=self.child)
+        self.assertFalse(result["initialized"])
+        self.assertFalse(result["enabled"])
+        self.assertNotIn("options", result)
+        self.assertFalse(self.agents.exists())
+        self.run_cli("on")
+        self.assertEqual(self.run_cli("resume", "X")["note"]["rev"], 1)
+
+    def test_concurrent_first_calls_share_one_activation(self):
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            replies = list(pool.map(lambda w: self.run_cli("start", window=w), "ABCD"))
+        self.assertEqual(sum(r["initialized"] for r in replies), 1)
+        self.assertTrue(all(r["enabled"] and "options" in r for r in replies))
+        self.assertEqual(self.agents.read_bytes().count(b"research-mentor:begin"), 1)
+        self.assertEqual((self.root / ".research-mentor/.gitignore").read_bytes(), b"*\n")
+
+    def test_start_keeps_user_ignore_rules_and_does_not_expose_a_notebook(self):
+        folder = self.root / ".research-mentor"
+        folder.mkdir()
+        ignore = folder / ".gitignore"
+        ignore.write_text("*.tmp\n")
+        self.run_cli("start", code=1)
+        self.assertEqual(ignore.read_text(), "*.tmp\n")
+        self.assertFalse((folder / "memory.sqlite3").exists())
+        self.assertFalse(self.agents.exists())
+
+    def test_start_rejects_ambiguous_instructions_and_warns_on_shadowing(self):
+        self.agents.write_text("<!-- research-mentor:begin -->")
+        self.run_cli("start", code=1)
+        self.assertFalse((self.root / ".research-mentor").exists())
+        self.agents.write_text("Team rules")
+        self.run_cli("start")
+        other = self.root / "AGENTS.override.md"
+        other.write_text("Local rules")
+        self.assertIn("warning", self.run_cli("start"))
+        self.assertEqual(other.read_text(), "Local rules")
+
     def test_idempotent_activation_preserves_other_instructions_and_no_git_memory(self):
         prior = "# 团队规则\r\n保留无末尾换行".encode()
         self.agents.write_bytes(prior)
@@ -214,7 +274,8 @@ class MentorTests(unittest.TestCase):
             return subprocess.check_output(["codex", "debug", "prompt-input", "继续"],
                                            cwd=self.child, env=dict(os.environ, CODEX_HOME=str(home)),
                                            stderr=subprocess.PIPE, text=True, timeout=30)
-        self.run_cli("on")
+        self.assertNotIn("research-mentor:begin", render())
+        self.run_cli("start")
         prompt = render()
         self.assertIn("research-mentor/SKILL.md", prompt)
         self.assertEqual(prompt.count("research-mentor:begin"), 1)

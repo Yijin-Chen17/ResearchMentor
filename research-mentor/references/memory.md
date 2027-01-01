@@ -4,7 +4,8 @@
 
 ## 项目与焦点
 
-- `M on` 从当前路径向上寻找最近的 Git 根或已初始化的课题目录。无 Git 时首次请在项目根运行。独立课题可显式 `M --root "/绝对路径" on`。首次开启在有效的项目指令中加入受管块。只读、指令覆盖或状态异常时说明影响，不擅改其他配置。
+- `M start` 用于用户直接选用导师。新项目初始化并返回与 `M resume` 相同的进度视图，另有 `initialized: true`。已有项目只读，`initialized: false` 时看 `enabled` 判断是否已开启。手动关闭后只在明确要求重开时用 `M on` 再 `M resume`。自动匹配或项目指令触发只能用 `M resume` 接续。
+- 入口从当前路径向上寻找最近的 Git 根或已初始化的课题目录。无 Git 时首次请在项目根运行。独立课题可显式 `M --root "/绝对路径" on`。首次开启在有效的项目指令中加入受管块。只读、指令覆盖或状态异常时说明影响，不擅改其他配置。
 - `M resume` 给出窗口返回栈 stack、当前问题 active、工作线概览 options 和偏好 profiles。窗口取自 CODEX_THREAD_ID 或 CODEX_SESSION_ID。若 window_bound 为 false，在本对话生成一次随机值（例如用 Python uuid4），本窗口后续统一用 `M --window <该值> …`。新窗口不要复用。各窗口读取同一组问题。
 - active_source 给出定位依据。window 是本窗口的有效停点，only_task 是仅有一个开放或等待任务，multiple_tasks 是无窗口定位且有多项可接，none 是暂无可接任务。后两种 active 为空。前两种也要核本轮指代，不能从任务数推断主线。
 - active 和多任务待选项的 focus_fields 提取范围或目标线索。运行的 bound_plan 只来自绑定版本和对应组，分析卡的 run_purposes 按每次运行回查。普通任务可以为空。按[研究方向、目标与当前关注点](research-context.md)辨认用途，需要原文时读完整记录。
