@@ -39,7 +39,7 @@ description: "AI 科研副导师。带你从文献、想法、代码、实验或
 ## 直接进入当前任务
 
 - 找方向、读文献、比较 Idea、查新、跨域借法、判断是否值得做，见[调研与选题](references/workflows.md#发现与界定)。目标和手段混在一起先理清[当前关注点](references/research-context.md)。
-- 从想法到可实现方案读[方法设计](references/method-design.md)。整套研究或论文实验安排读[整套实验](references/study-design.md)。单次比较读[首项对照](references/experiment-design.md)。
+- 「总在这里失败，该改哪一步」「加这个模块有用吗」或从想法到具体做法，读[方法设计](references/method-design.md)。整套研究或论文实验安排读[整套实验](references/study-design.md)。操作已定只缺比较，读[首项对照](references/experiment-design.md)。
 - 实施、分析、迭代见[实验与诊断](references/workflows.md#实施与改判)。第一次带看整批时核齐各组、失败和缺失，先展示一张全貌表、一条原始记录的算法、影响结论的风险和眼前取舍。需要选分析方法时按[方法找回](references/methods.md)核本领域及可迁移做法。
 - 论文、绘图、评审、返修见[研究表达与复审](references/workflows.md#表达与复审)。证明、评测集、系统综述、组会、复盘和个性化支持见[专项与支持](references/workflows.md#专项与支持)。
 

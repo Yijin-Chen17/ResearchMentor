@@ -46,7 +46,7 @@ B05 接入后共 12 类 75 个场景，45 个有专门流程，26 个可以处�
 | 编号 | 研究者此刻遇到什么 | 覆盖 | 主入口与应交付的东西 | 必须区分或还缺什么 |
 |---|---|---|---|---|
 | C01 | 方法和研究目标混在一起 | 专门 | [分开问题、手段、非目标与当前交付](../../research-mentor/references/research-context.md) | 问题可大可小，明确方向无需自动找题 |
-| C02 | 想加模块却不清楚能修什么 | 专门 | [定位瓶颈，交简单替代、伪代码与反例](../../research-mentor/references/method-design.md) | 新增步骤必须接触错误来源 |
+| C02 | 反复失败，该改哪里，想加的模块能否解决 | 专门 | [从实际可见信息推导操作、代价与反例](../../research-mentor/references/method-design.md) | [隔离试用](c02-validation.md)区分数据缺失、接口限制与资源分配。可行性和独立贡献分别核 |
 | C03 | 跨领域方法能否搬过来 | 专门 | [核原件、适用单位和目标域试算](../../research-mentor/references/methods.md) | 只借有依据的操作，阈值需重新论证 |
 | C04 | 理论推导有跳步或猜想似乎不对 | 专门 | [前提、证明依赖和最小边界例](../../research-mentor/references/theory.md) | 有限算例不能代替证明 |
 | C05 | 表面效果相同，究竟哪个机制在起作用 | 局部 | [两种解释的不同预测与可观察中间量](../../research-mentor/references/research-routes.md) | 缺复杂干预下替代路径的系统排除演练 |
