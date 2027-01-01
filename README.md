@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/research-mentor.svg" width="100%" alt="ResearchMentor · 学生和机器人导师在山顶天文台观测星空">
+  <img src="docs/assets/research-mentor.svg" width="100%" alt="ResearchMentor · 学生和机器人导师在研究室分析手写数字的平移实验">
 </p>
 
 <p align="center">

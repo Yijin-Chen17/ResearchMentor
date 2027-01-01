@@ -2,41 +2,63 @@
      width="1440" height="348" viewBox="0 0 480 116" shape-rendering="crispEdges"
      role="img" aria-labelledby="title desc">
   <title id="title">Research Mentor</title>
-  <desc id="desc">星光下，学生和机器人导师在山顶天文台用望远镜观测夜空。</desc>
+  <desc id="desc">阳光照进研究室。学生记下实验结果，机器人导师指着屏幕上向四个斜向平移的手写数字。</desc>
   <style>
     @media (prefers-reduced-motion: no-preference) {
-      .spark { animation: pulse 3.6s steps(5) infinite alternate }
-      .late { animation-delay: -3s }
-      .meteor { animation: fly 10s steps(45) infinite }
-      .eyes { animation: blink 5s steps(1) infinite }
+      .digit { animation: shift 6s steps(1) infinite }
+      .tutor { animation: hover 2.8s steps(3) infinite alternate }
+      .eyes { animation: blink 4.7s steps(1) infinite }
+      .steam { animation: rise 3.6s steps(7) infinite }
+      .cloud { animation: drift 28s steps(24) infinite alternate }
     }
-    @keyframes pulse { from { opacity: .35 } to { opacity: 1 } }
-    @keyframes fly {
-      0%, 76% { opacity: 0; transform: translate(36px,-18px) }
-      80%, 91% { opacity: 1 }
-      96%, 100% { opacity: 0; transform: translate(-54px,27px) }
+    @keyframes shift {
+      0% { transform: translate(-2px,-2px) }
+      25% { transform: translate(2px,-2px) }
+      50% { transform: translate(2px,2px) }
+      75% { transform: translate(-2px,2px) }
     }
-    @keyframes blink { 0%, 94% { opacity: 1 } 91% { opacity: 0 } }
+    @keyframes hover { to { transform: translateY(-3px) } }
+    @keyframes blink { 0%, 95% { opacity: 1 } 92% { opacity: 0 } }
+    @keyframes rise {
+      0%, 100% { opacity: 0 }
+      35%, 65% { opacity: .8 }
+      100% { transform: translateY(-7px) }
+    }
+    @keyframes drift { to { transform: translateX(-24px) } }
   </style>
   <defs>
-    <linearGradient id="sky" x2="0" y2="1">
-      <stop stop-color="#0e1333"/><stop offset=".4" stop-color="#253779"/>
-      <stop offset=".7" stop-color="#407ca0"/><stop offset=".9" stop-color="#e99799"/>
-      <stop offset="1" stop-color="#ffd792"/>
+    <linearGradient id="day" x2="0" y2="1">
+      <stop stop-color="#69c7da"/><stop offset=".8" stop-color="#fff5c7"/>
     </linearGradient>
-    <radialGradient id="halo">
-      <stop stop-color="#ffcf75" stop-opacity=".65"/><stop offset="1" stop-color="#ffae58" stop-opacity="0"/>
-    </radialGradient>
-    <path id="star" d="M0-3h1v2h1v1h2v1H2v1H1v2H0V2h-1V1h-2V0h2v-1h1z"/>
-    <path id="pine" d="M0 0h1v4h1v3h1v2h1v2H2v2h2v2h1v2h1v2H3v2h2v2h2v3H2v5h-3v-5h-6v-3h2v-2h2v-2h-3v-2h1v-2h1v-2h2v-2h-2V9h1V7h1V4h2z"/>
-    <g id="woods">
-      <use xlink:href="#pine" y="10"/>
-      <use xlink:href="#pine" x="8"/>
-      <use xlink:href="#pine" transform="translate(17 8) scale(.85)"/>
-      <use xlink:href="#pine" transform="translate(24 14) scale(.68)"/>
-      <use xlink:href="#pine" transform="translate(31 12) scale(.77)"/>
+    <linearGradient id="board" x2=".9" y2=".5">
+      <stop stop-color="#417c70"/><stop offset=".55" stop-color="#265957"/>
+      <stop offset="1" stop-color="#1b4146"/>
+    </linearGradient>
+    <linearGradient id="oak">
+      <stop stop-color="#ffdc91"/><stop offset=".65" stop-color="#e79359"/>
+      <stop offset="1" stop-color="#b96346"/>
+    </linearGradient>
+    <clipPath id="window"><rect width="80" height="79"/></clipPath>
+    <g id="books">
+      <path fill="#34273b" d="M0 1h32v6h3v7h-2v7H0v-7h2V7H0z"/>
+      <path fill="#e2754c" d="M1 2h30v4H1z"/>
+      <path fill="#539b94" d="M3 8h31v5H3z"/>
+      <path fill="#ecad51" d="M1 15h31v5H1z"/>
+      <path fill="#fff0bf" d="M5 3h26v2H5zM7 9h26v3H7zM4 16h28v3H4z"/>
+      <path fill="#c47c5a" d="M16 10h17v1H16zM4 17h13v1H4z"/>
     </g>
-    <!-- Seven-pixel type, drawn as paths for consistent rendering on GitHub. -->
+    <g id="volumes">
+      <path fill="#49778a" d="M0 3h6v19H0z"/>
+      <path fill="#f3a050" d="M7 0h5v22H7z"/>
+      <path fill="#c35342" d="M13 5h4v17h-4zM18 5h3v17h-3z"/>
+      <path fill="#77b6a2" d="M22 1h7v21h-7z"/>
+      <path fill="#fee4a2" d="M1 6h4v2H1zM8 2h3v4H8zM14 9h2v1h-2zM19 9h1v1h-1zM23 5h5v2h-5zM23 17h5v2h-5zM1 18h4v1H1z"/>
+    </g>
+    <g id="leaf">
+      <path fill="#204842" d="M0 0h5v2h3v6H3V6H1V3H0z"/>
+      <path fill="#5fa064" d="M1 1h4v2h2v4H5V5H3V3H1z"/>
+    </g>
+    <!-- Pixel lettering, independent of installed fonts. -->
     <g id="wordmark" fill-rule="evenodd">
       <path d="M0 0h5v1h1v3H4v1h1v1h1v1H4V6H3V5H2V4H1v3H0zM1 1v2h4V1z"/>
       <path id="e" d="M1 2h3v1h1v2H1v1h4v1H1V6H0V3h1zM1 3v1h3V3z" transform="translate(7)"/>
@@ -55,95 +77,177 @@
     </g>
   </defs>
 
-  <rect width="480" height="92" fill="url(#sky)"/>
-  <path fill="#bfd6ff" d="M9 9h1v1H9zM23 35h1v1h-1zM34 7h1v1h-1zM43 44h1v1h-1zM61 16h1v1h-1zM76 33h1v1h-1zM97 10h1v1h-1zM109 49h1v1h-1zM120 15h1v1h-1zM145 7h1v1h-1zM175 17h1v1h-1zM194 5h1v1h-1zM231 14h1v1h-1zM254 9h1v1h-1zM289 18h1v1h-1zM304 5h1v1h-1zM334 15h1v1h-1zM367 8h1v1h-1zM385 26h1v1h-1zM393 53h1v1h-1zM415 6h1v1h-1zM417 44h1v1h-1zM453 33h1v1h-1zM469 11h1v1h-1zM474 43h1v1h-1zM354 56h1v1h-1zM304 51h1v1h-1zM264 57h1v1h-1zM218 51h1v1h-1zM155 56h1v1h-1zM131 60h1v1h-1z"/>
-  <g class="spark" fill="#ffeba9">
-    <use xlink:href="#star" x="92" y="36"/><use xlink:href="#star" x="207" y="12"/>
-    <use xlink:href="#star" x="404" y="17"/><use xlink:href="#star" x="462" y="24"/>
+  <!-- Daylight, the campus and the window frame. -->
+  <rect width="480" height="116" fill="#744239"/>
+  <g clip-path="url(#window)">
+    <rect width="80" height="79" fill="url(#day)"/>
+    <path class="cloud" fill="#fff9d8" d="M-5 22h9v-4h7v-4h14v3h5v4h8v3H-5zM48 37h9v-3h8v-5h8v-4h20v5h9v10H48z"/>
+    <path fill="#a4c5b7" d="M0 45h15v-6h5v-5h7v5h4v13h24V41h12v5h15v29H0z"/>
+    <path fill="#75a6a5" d="M0 51h29v9h16v-7h10v-5h19v19H0z"/>
+    <path fill="#fae6a5" d="M3 54h3v4H3zM10 54h3v4h-3zM17 54h3v4h-3zM58 51h4v5h-4zM65 51h4v5h-4z"/>
+    <path fill="#9fc763" d="M0 49h8v-3h6v5h4v4h5v4h6v-2h8v7h12v-4h8v-3h8v4h6v-8h11v31H0z"/>
+    <path fill="#4c9768" d="M0 58h9v-3h5v4h10v5h7v3h15v-5h4v4h10v-3h8v-4h13v20H0z"/>
+    <path fill="#f9d490" d="M0 28h80v4H0zM34 0h5v77h-5zM74 0h5v77h-5z"/>
+    <path fill="#a76142" d="M0 30h80v2H0zM37 0h3v77h-3zM77 0h3v77h-3z"/>
+    <path fill="#fff5c7" opacity=".37" d="M0 0h24L0 40zM6 73l44-73h9L15 73zM19 73L63 0h4L23 73z"/>
+    <path fill="#743d35" d="M0 0h80v4H0zM0 6h80v3H0zM0 11h80v3H0zM64 8h1v16h-1zM63 23h3v4h-3z"/>
+    <path fill="#df9755" d="M0 0h80v2H0zM0 6h80v1H0zM0 11h80v1H0z"/>
   </g>
-  <g class="spark late" fill="#97f8ef">
-    <use xlink:href="#star" x="21" y="19"/><use xlink:href="#star" x="170" y="53"/>
-    <use xlink:href="#star" x="321" y="11"/><use xlink:href="#star" x="386" y="41"/>
-  </g>
-  <g class="meteor" fill="#8ce8fa">
-    <path opacity=".45" d="M65 21h4v-2h4v-2h4v-2h4v-2h4v1h-4v2h-4v2h-4v2h-4v2h-4z"/>
-    <use xlink:href="#star" x="65" y="22"/>
-  </g>
-  <circle cx="435" cy="22" r="24" fill="url(#halo)" opacity=".45"/>
-  <path fill="#ffedb9" d="M431 11h6v1h-3v2h-2v3h-1v5h1v2h2v2h3v1h6v-1h2v2h-2v2h-3v2h-9v-1h-3v-2h-2v-3h-2v-8h2v-3h2v-2h3z"/>
-  <use xlink:href="#wordmark" transform="translate(107 26) scale(3)" fill="#111737"/>
-  <use xlink:href="#wordmark" transform="translate(107 24) scale(3)" fill="#62c8ce"/>
-  <use xlink:href="#wordmark" transform="translate(107 23) scale(3)" fill="#fff4d8"/>
+  <path fill="#efaa64" d="M0 76h81v3H0zM80 0h4v84h-4z"/>
+  <path fill="#b9613f" d="M0 79h81v4H0zM0 85h83v12H0z"/>
 
-  <!-- Sunset clouds, snow and the two ridges of the valley. -->
-  <path fill="#9cc5d6" opacity=".55" d="M49 59h12v-2h16v-2h9v2h10v2h26v1H49zM285 62h13v-2h14v-2h9v2h9v2h15v1h-60zM363 57h18v-2h6v-2h11v2h9v2h18v1h-62z"/>
-  <path fill="#ffd1ae" opacity=".65" d="M104 71h21v-2h19v2h26v1h-66zM267 75h21v-2h20v2h12v1h-53zM179 66h16v1h-16z"/>
-  <path fill="#546099" d="M0 63h72v4h17v3h13v4h15v3h17v-4h9v-4h7v-3h5v-3h6v3h5v3h6v4h7v3h9v4h10v4h79v-3h15v-3h12v-3h8v-3h7v-3h6v-3h6v-3h5v-3h6v4h5v3h5v4h8v4h7v-3h6v-4h8v-4h6v-3h7v-4h7v-3h9v4h7v4h12v4h61v28H0z"/>
-  <path fill="#b4bbd8" d="M143 69h7v-3h5v-3h6v3h5v3h6v4h-7v-2h-5v-3h-5v2h-5v2h-7zM319 69h6v-3h6v-3h5v-3h6v4h5v3h5v4h-6v-2h-4v-3h-6v3h-5v2h-5v2h-7zM381 64h6v-3h7v-4h7v-3h9v4h7v4h-9v-2h-7v3h-8v3h-12z"/>
-  <path fill="#323e76" d="M0 67h75v4h17v4h9v4h25v3h14v3h17v-3h10v-3h10v3h12v3h13v4h75v-3h12v-3h13v-4h8v3h15v3h17v-3h16v-3h9v-3h8v-4h9v-3h10v-4h8v4h12v4h66v31H0z"/>
-  <path fill="#1e2856" d="M0 74h88v3h12v3h9v4h10v3h13v3h16v3h17v2h135v-3h18v-2h18v-3h15v-3h14v-3h17v-4h15v-4h19v-4h64v47H0z"/>
-  <g fill="#1e2856">
-    <use xlink:href="#woods" transform="translate(91 65) scale(.55)"/>
-    <use xlink:href="#woods" transform="translate(125 77) scale(.43)"/>
-    <use xlink:href="#woods" transform="translate(400 54) scale(-.9 .9)"/>
-    <use xlink:href="#woods" transform="translate(365 67) scale(-.65 .65)"/>
-    <use xlink:href="#woods" transform="translate(343 78) scale(-.45 .45)"/>
-  </g>
-  <path fill="#ffce88" d="M112 89h3v1h-3zM118 91h2v1h-2zM132 94h3v1h-3zM144 96h2v1h-2zM322 94h3v1h-3zM334 92h2v1h-2zM348 90h3v1h-3zM358 87h2v1h-2zM365 87h3v1h-3z"/>
-
-  <!-- The observatory on the western ridge. -->
-  <g transform="translate(41 39)">
-    <path fill="#111939" d="M0 43V26h-2v-4h2v-7h2v-5h3V7h3V4h5V2h13v2h5v3h3v3h3v5h2v7h2v4h-2v17z"/>
-    <path fill="#6470a0" d="M2 22v-7h2v-5h3V8h4V5h6v3h-3v4h-2v5h-1v5z"/>
-    <path fill="#9fc5d9" d="M12 22v-6h2v-4h2V8h3V4h4v4h-2v4h-2v4h-1v6zM30 8h3v3h3v5h1v6h-5v-7h-2z"/>
-    <path fill="#4d5a8c" d="M3 27h33v14H3zM0 23h39v2H0z"/>
-    <path fill="#a4c2d5" d="M26 27h10v14H26z"/>
-    <path fill="#182044" d="M5 30h4v7H5zM12 30h4v7h-4zM19 30h4v7h-4zM28 30h6v11h-6z"/>
-    <path fill="#ffcc80" d="M6 31h2v5H6zM13 31h2v5h-2zM20 31h2v5h-2zM29 31h4v4h-4z"/>
-    <path fill="#152045" d="M23 11h3V8h4V5h4V2h4v-3h4v3h2v4h-4v3h-4v3h-4v3h-4v2h-4z"/>
-    <path fill="#9ee8ea" d="M30 7h4V4h4V2h2v2h-2v2h-4v3h-4z"/>
-  </g>
-  <path fill="#101634" d="M0 68h25v6h17v4h44v4h10v7h10v3h10v4h12v3h22v3h23v3h13v-5h12v-2h84v2h12v5h27v-3h22v-3h17v-4h15v-3h15v-4h18v-4h18v-6h54v38H0z"/>
-  <g fill="#101634">
-    <use xlink:href="#woods" transform="translate(25 33) scale(-1.8 1.8)"/>
-    <use xlink:href="#pine" transform="translate(36 52) scale(1.1)"/>
-    <use xlink:href="#woods" transform="translate(87 69) scale(.85)"/>
-    <use xlink:href="#woods" transform="translate(115 84) scale(.55)"/>
-    <use xlink:href="#woods" transform="translate(480 16) scale(-2.45 2.45)"/>
-    <use xlink:href="#woods" transform="translate(436 38) scale(-1.7 1.7)"/>
-    <use xlink:href="#woods" transform="translate(400 60) scale(-1.16 1.16)"/>
-    <use xlink:href="#pine" transform="translate(351 77) scale(.9)"/>
-    <use xlink:href="#woods" transform="translate(341 85) scale(-.66 .66)"/>
+  <!-- Library shelves and a trailing vine. -->
+  <path fill="#432d39" d="M395 0h85v97h-85z"/>
+  <use xlink:href="#volumes" x="403" y="3"/>
+  <use xlink:href="#volumes" x="451" y="3"/>
+  <path fill="#bf6955" d="M434 5h5v4h1v4h1v4h1v4h1v4h-6v-4h-1v-5h-1v-5h-1z"/>
+  <use xlink:href="#books" x="401" y="33"/>
+  <use xlink:href="#volumes" transform="translate(468 32) scale(-1 1)"/>
+  <use xlink:href="#volumes" x="402" y="61"/>
+  <use xlink:href="#books" x="438" y="62"/>
+  <path fill="#9c503b" d="M396 25h84v5h-84zM396 54h84v5h-84zM396 83h84v5h-84zM396 0h5v94h-5z"/>
+  <path fill="#df9050" d="M396 25h84v2h-84zM396 54h84v2h-84zM396 83h84v2h-84z"/>
+  <path fill="#214942" d="M444 0h36v15h-6v13h-3v18h-2V24h2V10h-11v9h-3v14h-2V16h2V6h-13z"/>
+  <g>
+    <use xlink:href="#leaf" x="443" y="1"/>
+    <use xlink:href="#leaf" x="451" y="5"/>
+    <use xlink:href="#leaf" transform="translate(458 12) scale(-1 1)"/>
+    <use xlink:href="#leaf" x="458" y="13"/>
+    <use xlink:href="#leaf" x="456" y="22"/>
+    <use xlink:href="#leaf" transform="translate(456 29) scale(-1 1)"/>
+    <use xlink:href="#leaf" x="462" y="2"/>
+    <use xlink:href="#leaf" x="471" y="9"/>
+    <use xlink:href="#leaf" transform="translate(472 20) scale(-1 1)"/>
+    <use xlink:href="#leaf" x="471" y="25"/>
+    <use xlink:href="#leaf" transform="translate(471 35) scale(-1 1)"/>
+    <use xlink:href="#leaf" x="470" y="42"/>
   </g>
 
-  <!-- A robot with a notebook, a student and a refracting telescope. -->
-  <path fill="#5b6593" d="M192 100h96v2h-96zM203 104h16v1h-16zM254 104h23v1h-23z"/>
-  <g transform="translate(201 69)">
-    <circle cx="10" cy="0" r="8" fill="url(#halo)" class="spark"/>
-    <path fill="#121834" d="M9 1h2v4h7v2h2v3h2v6h-2v2h-3v2h2v6h-3v5H4v-5H1v-6h3v-2H1v-2h-2v-6h2V7h2V5h6z"/>
-    <path fill="#7fdedb" d="M4 6h13v2h2v8h-2v1H4v-1H2V8h2zM5 19h10v8H5zM2 21h2v4H2zM6 28h3v2H6zM12 28h3v2h-3z"/>
-    <path fill="#eaffed" d="M4 6h13v2H5v6H2V8h2zM5 19h8v2H7v4H5z"/>
-    <path fill="#132047" d="M6 9h11v6H6z"/>
-    <path class="eyes" fill="#88ffed" d="M8 10h2v4H8zM14 10h2v4h-2z"/>
-    <path fill="#ffde8a" d="M8-1h4v3H8zM9 22h3v3H9zM14 23h5v1h2v-1h4v5h-4v1h-2v-1h-5z"/>
-    <path fill="#fff7d8" d="M14 22h5v2h-5zM21 22h4v2h-4z"/>
+  <!-- The chalkboard and the two pinned plots. -->
+  <rect x="85" width="311" height="92" fill="#472e33"/>
+  <rect x="87" y="2" width="307" height="84" fill="#c67748"/>
+  <rect x="90" y="5" width="301" height="78" fill="#17383e"/>
+  <rect x="92" y="7" width="299" height="76" fill="url(#board)"/>
+  <path fill="#ffe2a0" opacity=".09" d="M92 7h74l-47 76H92zM178 7h12l-47 76h-12z"/>
+  <path fill="#f7b865" d="M87 2h307v1H87zM84 84h314v2H84z"/>
+  <path fill="#874433" d="M85 86h311v3H85zM91 92h302v6H91z"/>
+  <path fill="#f4f0cc" d="M103 81h9v2h-9zM374 81h7v2h-7z"/>
+  <path fill="#ffb471" d="M114 81h6v2h-6z"/>
+  <use xlink:href="#wordmark" transform="translate(107 22) scale(3)" fill="#102f37"/>
+  <use xlink:href="#wordmark" transform="translate(107 20) scale(3)" fill="#75c8ac"/>
+  <use xlink:href="#wordmark" transform="translate(107 19) scale(3)" fill="#fff4cd"/>
+  <g transform="translate(105 50)">
+    <path fill="#9acdbc" d="M0 0h1v23h31v1H0zM4 19h5v-2h5v-3h4v-3h4V8h4V5h4v1h-3v3h-4v3h-4v3h-4v3H9v2H4z"/>
+    <path fill="#ffce76" d="M4 14h2v2H4zM8 18h2v2H8zM13 10h2v2h-2zM18 14h2v2h-2zM22 5h2v2h-2zM28 1h2v2h-2zM26 11h2v2h-2z"/>
   </g>
-  <g transform="translate(229 65)">
-    <path fill="#101632" d="M2 4h4V1h11v2h3v3h2v5h-2v7h-4v4h5v5h-6v4h2v4H1v-4h2V20h2v-3H1v-4h-2V7h3z"/>
-    <path fill="#434374" d="M3 5h4V3h9v2h3v2h2v2h-9v3H9v3H4v-2H1V7h2z"/>
-    <path fill="#77608e" d="M7 3h9v2H7zM3 5h4v2H3z"/>
-    <path fill="#ffcb8a" d="M12 9h7v8h-4v2h-5v-4H8v-3h4zM17 21h4v4h-4z"/>
-    <path fill="#161933" d="M16 10h1v4h-1z"/>
-    <path fill="#4498ac" d="M6 20h8v3h3v3h-4v3H4v-7h2zM4 32h4v2H4zM11 32h5v2h-5z"/>
-    <path fill="#fb795e" d="M5 18h10v3H5zM1 20h5v2H1zM-3 22h5v2h-5z"/>
-    <path fill="#80dcd8" d="M10 22h4v2h3v2h-7z"/>
+  <g transform="translate(352 49)">
+    <path fill="#11373c" d="M2 2h21v26H2zM26 8h10v11H26z"/>
+    <path fill="#ffe6b7" d="M0 0h21v26H0z"/>
+    <path fill="#e57a50" d="M9-1h3v3H9zM9 11h3v7H9z"/>
+    <path fill="#508785" d="M4 14h3v4H4zM14 7h3v11h-3zM4 20h13v1H4zM4 22h9v1H4z"/>
+    <path fill="#ffc461" d="M24 6h11v10H24z"/>
+    <path fill="#b96746" d="M26 9h7v1h-7zM26 12h4v1h-4z"/>
   </g>
-  <g transform="translate(250 60)">
-    <path fill="#101632" d="M0 13h4v-2h4V8h4V6h4V4h4V2h4V0h3v4h2v4h2v4h-5v2h-4v2h-4v2h-3v3h-3v-2H9v-2H5v2H0z"/>
-    <path fill="#a0c9e0" d="M8 10h4V8h4V6h4V4h3v3h1v3h2v2h-4v2h-4v2h-6v-3H8z"/>
-    <path fill="#fff0bf" d="M8 10h4V8h4V6h4V4h3v2h-3v2h-4v2h-4v2H8zM24 2h2v3h1v3h2v2h-2V8h-2V5h-1z"/>
-    <path fill="#47859d" d="M12 14h6v-2h4v-2h3v2h-3v2h-4v2h-6zM2 14h4v2H2z"/>
-    <path fill="#121735" d="M12 17h6v6h-1v3h2v4h2v4h2v4h2v2h-5v-5h-2v-4h-2v9h-3V30h-2v5H9v5H5v-3h2v-4h2v-5h2v-4h2v-3h-1z"/>
-    <path fill="#ffbf73" d="M14 18h3v3h-3z"/>
+
+  <!-- A broad oak workbench. -->
+  <path fill="#382737" d="M0 93h480v23H0z"/>
+  <rect y="95" width="480" height="15" fill="url(#oak)"/>
+  <path fill="#ffdc92" d="M0 109h480v2H0zM109 99h30v1h-30zM85 106h44v1H85zM295 105h46v1h-46zM378 106h24v1h-24z"/>
+  <path fill="#944937" d="M0 111h480v5H0z"/>
+  <path fill="#65313a" d="M0 114h480v2H0zM36 111h2v4h-2zM365 111h3v5h-3z"/>
+  <path fill="#954837" opacity=".68" d="M7 96h86v5H7zM130 95h53v7h-53zM211 96h66v5h-66zM288 96h47v3h-47zM336 98h34v5h-34zM396 96h84v7h-84z"/>
+
+  <!-- Potted plant and an articulated desk lamp. -->
+  <g transform="translate(0 47)">
+    <path fill="#214143" d="M15 33V20H8v-4H3v-6H0V3h8v2h6v5h3V0h6v5h2v11h4v-4h7v7h-3v5h-5v3h-6v6z"/>
+    <path fill="#39835a" d="M16 24v-6h-5v-3H5V9H2V5h6v2h4v4h3v5h3V2h3v5h2v12h-2v4h4v-5h5v-4h5v4h-4v4h-5v3h-5v6h-4v-7z"/>
+    <path fill="#a4c956" d="M1 5h7v2H1zM8 7h4v3H8zM18 2h3v10h-3zM30 14h5v2h-5zM25 18h4v2h-4z"/>
+    <path fill="#382836" d="M6 28h25v8h-2v7h-2v9H10v-9H8v-7H6z"/>
+    <path fill="#d56740" d="M8 30h21v4H8zM10 36h17v7h-2v7H12v-7h-2z"/>
+    <path fill="#ffb564" d="M8 30h15v3H8zM11 36h4v7h1v6h-3v-6h-2z"/>
+  </g>
+  <g transform="translate(36 34)">
+    <path fill="#342839" d="M4 58h4v-9h3v-9h3v-7h-3v-6h3v-3h7v2h2v6h-3v9h-3v9h-3v8h5v3h3v3H0v-3h4z"/>
+    <path fill="#39283a" d="M17 25h5v-4h6v-4h6v-4h6V9h5V3h8v4h4v8h5v5h3v7H37v-7h3v-4h-5v4h-6v4h-6v4h-6z"/>
+    <path fill="#ffaf53" d="M39 25v-4h3v-5h4v-4h9v4h4v4h3v5zM47 5h4v4h-4zM14 27h6v4h-6zM5 60h12v2H5z"/>
+    <path fill="#d96136" d="M54 13h2v4h3v4h3v4h-7v-6h-1z"/>
+    <path fill="#fff0a2" d="M44 27h14v2h-3v2h-8v-2h-3zM42 21h3v-4h4v2h-2v4h-5z"/>
+    <path fill="#fff29a" opacity=".16" d="M40 27h22l21 36H21z"/>
+    <path fill="#8a6270" d="M18 33h-2v7h2zM13 40h2v9h-2zM10 49h2v9h-2zM24 22h5v1h-5zM30 18h5v1h-5zM36 14h5v1h-5z"/>
+  </g>
+  <use xlink:href="#books" x="78" y="81"/>
+
+  <!-- The student taking notes, in profile. -->
+  <g transform="translate(137 47)">
+    <path fill="#2a2838" d="M2 44h3V36h6v-4H7v-4H4v-6H1v-9h3V8h4V5h6V2h11V0h7v4h6v3h4v6h-2v5h-2v8h2v3h-4v4h-6v5h4v4h7v9H2z"/>
+    <path fill="#483649" d="M6 22H4v-9h3V9h4V7h5V4h11V2h3v4h6v3h4v3h-3v3h-6v-3h-4v6h-4v4h-3v5h-5v4h-3v-5H8v-4z"/>
+    <path fill="#905561" d="M7 15v-4h4V8h5V5h10v2h-8v3h-6v3h-2v2zM16 13h5v2h-5zM30 8h5v2h-5z"/>
+    <path fill="#ffca89" d="M28 15h3v2h5v9h2v1h-4v4h-5v4H19v-8h-3v-5h5v3h3v-5h4z"/>
+    <path fill="#ea8865" d="M23 27h3v4h3v3h-9v-7zM17 23h2v3h-2zM29 26h3v2h-3z"/>
+    <path fill="#2b2534" d="M21 19h18v2H21zM27 21h2v4h-2zM29 25h8v1h-8zM36 20h2v5h-2zM33 21h2v3h-2z"/>
+    <path fill="#fff1bd" d="M29 21h2v2h-2z"/>
+    <path fill="#30777a" d="M5 46h2v-8h5v-4h14v3h4v4h2v8H5z"/>
+    <path fill="#6ac5ac" d="M8 39h7v3h-4v6H8zM18 39h7v2h3v4h-6v-3h-4z"/>
+    <path fill="#da4939" d="M10 31h9v2h10v5H14v-2h-4zM4 34h7v4H4v3H0v-5h4z"/>
+    <path fill="#ff9353" d="M11 31h7v2h8v2h-9v-2h-6zM3 35h6v2H3z"/>
+  </g>
+  <path fill="#62353b" d="M159 98h42v7h-42z"/>
+  <path fill="#fff0be" d="M160 96h14v1h6v-1h18v2h3v5h-20v1h-5v-1h-17z"/>
+  <path fill="#c38863" d="M178 98h1v5h-1zM182 99h12v1h-12zM182 101h8v1h-8z"/>
+  <path fill="#2b2639" d="M152 90h5v3h8v-2h5v-3h-2v-4h4v4h2v5h2v6h-10v2h-12v-2h-2z"/>
+  <path fill="#58bda3" d="M154 93h3v2h8v4h-10z"/>
+  <path fill="#ffc581" d="M166 94h3v-2h3v2h2v3h-8z"/>
+  <path fill="#e46838" d="M169 85h2v4h-2zM171 89h2v4h-2zM174 96h2v3h-2z"/>
+
+  <!-- The monitor replays the four diagonal offsets from the README. -->
+  <g transform="translate(204 48)">
+    <path fill="#282737" d="M0 3h3V0h61v3h3v40h-3v3h-9v2h6v4H6v-4h6v-2H3v-3H0z"/>
+    <path fill="#bf8460" d="M2 4h3V2h57v2h3v37h-3v3H5v-3H2zM14 46h39v2H14zM9 49h49v1H9z"/>
+    <path fill="#ffdb97" d="M2 4h3V2h54v2h3v36H2z"/>
+    <path fill="#fff1bd" d="M5 2h54v2H5zM2 4h3v34H2zM6 39h51v1H6z"/>
+    <path fill="#4e3f41" d="M6 7h2V5h49v2h2v26h-2v2H8v-2H6zM46 36h10v2H46z"/>
+    <path fill="#142e38" d="M8 8h2V7h45v1h2v24H8z"/>
+    <path fill="#376460" d="M10 9h43v1H10zM11 13h41v1H11zM11 17h41v1H11zM11 21h41v1H11zM11 25h41v1H11zM11 29h41v1H11z" opacity=".45"/>
+    <path fill="#7ec4a6" d="M12 11h5v1h-4v4h-1zM12 24h1v4h4v1h-5zM30 11h5v5h-1v-4h-4zM34 24h1v5h-5v-1h4z"/>
+    <g class="digit">
+      <path fill="#a1ffc6" d="M18 14h11v3h-2v3h-2v3h-2v4h-3v-4h2v-3h2v-3h-6z"/>
+    </g>
+    <path fill="#65d9b2" d="M39 13h13v2H39zM39 21h6v2h-6zM39 25h3v2h-3zM7 36h4v2H7z"/>
+    <path fill="#ffbb63" d="M39 17h9v2h-9z"/>
+  </g>
+  <path fill="#643740" d="M207 102h61v2h2v3h-65v-3h2z"/>
+  <path fill="#ffdfa6" d="M208 102h59v2h2v1h-63v-1h2z"/>
+  <path fill="#ac775d" d="M211 103h7v1h-7zM220 103h4v1h-4zM226 103h4v1h-4zM232 103h4v1h-4zM238 103h4v1h-4zM244 103h4v1h-4zM250 103h5v1h-5zM259 103h5v1h-5z"/>
+
+  <!-- The tutor points to the measurement. -->
+  <g transform="translate(275 47)">
+    <g class="tutor">
+      <path fill="#22263b" d="M30 6h4v6h13v3h4v5h4v12h-5v3h-6v4h4v8h-5v3H25v-3h-4v-6h-6v-4H9v-3H2v-4H0v-4h9v2h6v5h6v2h4v-1h-7v-3h-4V17h3v-4h4v-2h9z"/>
+      <path fill="#26283b" d="M28 1h8v7h-8z"/>
+      <path fill="#ffb24e" d="M30 2h4v4h-4zM31 7h2v4h-2zM51 22h2v8h-2z"/>
+      <path fill="#42b1ab" d="M16 18h3v-4h4v-1h22v3h4v15h-4v2H21v-2h-5zM23 38h4v-3h13v3h4v8h-3v2H27v-3h-4z"/>
+      <path fill="#b3eee0" d="M16 18h3v-4h24v2h3v12h-3v3H20v-2h-4zM26 37h12v8H26zM2 28h6v2h5v4H9v-2H4v-2H2zM15 35h4v1h4v3h-6v-2h-2z"/>
+      <path fill="#ffface" d="M19 14h21v2H22v2h-3v7h-3v-7h3zM26 37h12v2H26z"/>
+      <path fill="#102d3b" d="M19 20h2v-2h17v2h2v8H19zM41 37h6v3h3v5h-3v3h-6z"/>
+      <path fill="#63dccc" d="M43 39h3v2h2v3h-2v2h-3zM23 23h3v2h-3zM33 23h3v2h-3z"/>
+      <path class="eyes" fill="#92ffda" d="M23 20h3v6h-3zM33 20h3v6h-3z"/>
+      <path fill="#fa8143" d="M29 40h5v3h-5zM45 21h3v7h-3z"/>
+    </g>
+  </g>
+  <!-- Coffee, reference books and a pencil cup. -->
+  <g transform="translate(337 82)">
+    <path class="steam" fill="#fff1ce" d="M4-1v-3H2v-4h2v3h2v4zM11-3v-4H9v-4h2v3h2v5z"/>
+    <path fill="#3b2937" d="M0 0h19v3h6v11h-6v3h-3v2H3v-2H0z"/>
+    <path fill="#ce5a3e" d="M2 2h15v13h-2v2H4v-2H2zM19 5h4v7h-4v-2h2V7h-2z"/>
+    <path fill="#ff9460" d="M3 4h8v12H5v-2H3z"/>
+    <path fill="#ffe5a4" d="M2 1h15v2H2zM6 7h2v1h2V7h2v3h-1v1h-1v1H8v-1H7v-1H6z"/>
+  </g>
+  <use xlink:href="#books" transform="translate(430 77) scale(-1.15 1.2)"/>
+  <g transform="translate(441 69)">
+    <path fill="#252538" d="M0 13h5V9H3V2h5v6h2v5h2V0h5v13h2V8h2V4h5v6h-2v4h-2v16h-2v3H2v-3H0z"/>
+    <path fill="#ef9f42" d="M5 4h2v5H5zM7 9h2v4H7zM14 2h2v11h-2z"/>
+    <path fill="#dc5042" d="M22 6h2v4h-2zM20 10h2v4h-2z"/>
+    <path fill="#3a777e" d="M2 15h18v14h-2v2H4v-2H2z"/>
+    <path fill="#78c6ae" d="M2 15h18v2H2zM4 18h6v12H4z"/>
   </g>
 </svg>
