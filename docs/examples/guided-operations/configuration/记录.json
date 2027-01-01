@@ -1,0 +1,4 @@
+[
+{"job":"A","request":{"repair":"off","width":640},"resolved":{"repair":"off","width":640},"accuracy":0.84},
+{"job":"B","request":{"repair":"on","width":640},"resolved":{"repair":"on","width":960},"accuracy":0.89}
+]
