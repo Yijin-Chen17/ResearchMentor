@@ -4,6 +4,8 @@
 
 **设计方案。** 对照 [Supervisor-Skills 项目主页](https://github.com/HKUSTDial/Supervisor-Skills)与本地固定版本 `30759eb2`。主要阅读了手册、10 个核心技能的流程及部分配套参考文件，并查看了扩展的返修指导。以下为方法改造建议，未安装上游技能或改动学生项目。
 
+**本轮使用顺序。** 先提炼资深研究者怎样判断题目、构思方案和组织论文，再结合 ARIS 检查能否转成实验与可核实的产物。见[五个板块](08g-research-practice.md)。下表的成长观察只在本人需要且授权时使用，不能代替对工作本身的审查。
+
 ## 1. 有三类判断需要分开
 
 [idea-evaluator](https://github.com/HKUSTDial/Supervisor-Skills/blob/30759eb2fb907f7263cbae40e2d9720f5294a526/skills/idea-evaluator/SKILL.md) 的第 3 步用[周期与能力匹配表](https://github.com/HKUSTDial/Supervisor-Skills/blob/30759eb2fb907f7263cbae40e2d9720f5294a526/skills/idea-evaluator/references/lifecycle-capability-matching.md)对照六类课题。技能深度使用 1 至 5 档，涉及实验编程、数学与理论、数据工程、系统编程和领域知识。每周时间、偏好和基础设施另行收集。第 4 步则从效果、效率、稳健性、成本和覆盖面评估方法类 Idea。[写作证据表](https://github.com/HKUSTDial/Supervisor-Skills/blob/30759eb2fb907f7263cbae40e2d9720f5294a526/skills/paper-writer/references/evidence-discipline.md)又用不同的层次规定各种材料能支撑什么话。
