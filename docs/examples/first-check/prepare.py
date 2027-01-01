@@ -31,7 +31,7 @@ def retrieval(folder, case):
         write_rows(folder / f"{arm}.csv", ["qid", "batch", "status", "ms", "first_hit"], rows)
     # Reproduce the supplied report exactly, including its original inclusion rule.
     summary = "old 93.75%" if case == "t" else "old 75.00%"
-    (folder / "summary.txt").write_text(summary + "\nnew 90.00%\n", encoding="utf-8")
+    (folder / "summary.txt").write_text(summary + "\nnew 90.00%\n", encoding="utf-8", newline="")
 
 
 def prepare(case, folder):
@@ -47,7 +47,7 @@ def prepare(case, folder):
         files = templates["retrieval"]
         retrieval(folder, case)
     for name, text in files.items():
-        (folder / name).write_text(text, encoding="utf-8")
+        (folder / name).write_text(text, encoding="utf-8", newline="")
 
 
 if __name__ == "__main__":

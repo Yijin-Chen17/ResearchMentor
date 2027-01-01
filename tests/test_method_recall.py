@@ -107,7 +107,7 @@ class MethodRecallTests(CardFixture):
         for i, trial in enumerate(trials):
             folder = self.root / str(i)
             example["generate"](folder, trial["case"], trial["version"] not in ("before", "legacy"))
-            digests = {str(p.relative_to(folder)): hashlib.sha256(p.read_bytes()).hexdigest()
+            digests = {p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                        for p in folder.rglob("*") if p.is_file()}
             digest = hashlib.sha256(json.dumps(digests, sort_keys=True).encode()).hexdigest()
             self.assertEqual((example["PROMPT"], digest), (trial["prompt"], trial["materials"]))

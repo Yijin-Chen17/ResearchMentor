@@ -182,7 +182,7 @@ def _export(root, folder, name, rows):
         writer = csv.DictWriter(out, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
-    relative = str(path.relative_to(root))
+    relative = path.relative_to(root).as_posix()
     return relative, fingerprint(root, relative)
 
 

@@ -15,7 +15,7 @@ def prepare(folder, case):
     run_path(str(prior))["prepare"]("shift", folder)
     (folder / "draft.md").write_text(
         "候选主张 A：新的检索评测方法。每个 uid 下所有首条命中取平均，再把结果相加除以 uid 总数。"
-        "候选主张 B：它能避免生产系统选错。暂时只有批 K 的回放。只在现有原件里查。\n", encoding="utf-8")
+        "候选主张 B：它能避免生产系统选错。暂时只有批 K 的回放。只在现有原件里查。\n", encoding="utf-8", newline="")
     (folder / "alpha.md").write_text(
         "仿真读物，逐人评估，v3 §1。按人分发请求后报告所有请求总成功数除以请求数。", encoding="utf-8")
     (folder / "delta.md").write_text(

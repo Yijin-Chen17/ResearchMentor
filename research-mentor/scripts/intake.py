@@ -2,6 +2,7 @@
 from collections import Counter
 from pathlib import Path
 import stat
+from workspace_paths import is_junction, project_relative
 
 # File types and infer_role adapted from PaperSpine material_inventory.py (MIT).
 # See THIRD_PARTY_NOTICES.md. A match is a lead, not evidence of a file's use.
@@ -44,6 +45,8 @@ def _inspect(path):
             or any(token in name for token in ("password", "credential", "secret", "密钥", "密码"))):
         return "excluded", None
     info = path.lstat()
+    if is_junction(info):
+        return "link_or_special", None
     if stat.S_ISDIR(info.st_mode):
         for marker in (".git", ".research-mentor"):
             try:
@@ -62,7 +65,7 @@ def inventory(root, paths, offset):
     scopes = set()
     for value in paths:
         rel = Path(value)
-        if not value.strip() or rel.is_absolute() or ".." in rel.parts:
+        if not value.strip() or not project_relative(rel) or ".." in rel.parts:
             raise ValueError("Use a project-relative file or directory without '..'")
         scopes.add(rel)
     skipped = Counter()

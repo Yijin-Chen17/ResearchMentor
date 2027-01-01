@@ -1,6 +1,7 @@
 """Local, versioned research notebook. All writes compare revisions inside SQLite."""
 import hashlib
 import json
+import os
 import re
 import sqlite3
 import tempfile
@@ -22,6 +23,7 @@ import routes
 from connections import Connections, summary
 from navigation import LIVE, Navigation, stack_ids
 from research_focus import bound_plans, focus_fields, participation, resolve_intent, validate_intent
+from workspace_paths import internal_path, linked_directory, project_relative
 
 
 class Conflict(Exception):
@@ -30,10 +32,10 @@ class Conflict(Exception):
 
 def fingerprint(root, relative):
     base = Path(root).resolve(strict=True)
+    if not project_relative(Path(relative)):
+        raise ValueError("Expected a source file inside this project")
     path = (base / relative).resolve(strict=True)
-    if (Path(relative).is_absolute() or not path.is_relative_to(base)
-            or not path.is_file() or path.is_relative_to(base / ".research-mentor")
-            or ".git" in path.relative_to(base).parts):
+    if not path.is_relative_to(base) or not path.is_file() or internal_path(path.relative_to(base)):
         raise ValueError("Expected a source file inside this project")
     with path.open("rb") as source:
         return hashlib.file_digest(source, "sha256").hexdigest()
@@ -63,7 +65,7 @@ class Notebook:
         self.window = window
         folder = self.root / ".research-mentor"
         self.path = folder / "memory.sqlite3"
-        if folder.is_symlink() or self.path.is_symlink():
+        if linked_directory(folder) or self.path.is_symlink():
             raise ValueError("Refusing a linked memory directory or database")
         if create:
             with self.initialize():
@@ -77,13 +79,19 @@ class Notebook:
         ignore = folder / ".gitignore"
         if not ignore.exists():
             # Publish complete bytes without replacing a competing window's file.
-            with tempfile.NamedTemporaryFile(dir=folder) as tmp:
+            with tempfile.NamedTemporaryFile(dir=folder, delete=False) as tmp:
+                source = Path(tmp.name)
                 tmp.write(b"*\n")
-                tmp.flush()
-                try:
-                    ignore.hardlink_to(tmp.name)
-                except FileExistsError:
-                    pass
+            try:
+                # Windows rename refuses to replace an existing file, including on exFAT.
+                if os.name == "nt":
+                    source.rename(ignore)
+                else:
+                    ignore.hardlink_to(source)
+            except FileExistsError:
+                pass
+            finally:
+                source.unlink(missing_ok=True)
         if ignore.is_symlink():
             raise ValueError("Linked ignore file")
         if ignore.read_text(encoding="utf-8").strip() != "*":

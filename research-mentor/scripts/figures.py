@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from memory import Conflict, fingerprint
+from workspace_paths import internal_path, project_relative
 
 
 def _draw(folder, args, rows, mpl):
@@ -112,9 +113,10 @@ def _weighting(folder, args, summary):
 
 def export(root, args, rows, result):
     dest = Path(args.out)
+    if not project_relative(dest):
+        raise ValueError("Use a new directory within the project")
     folder = (root / dest).resolve()
-    if (dest.is_absolute() or not folder.is_relative_to(root) or
-            {".git", ".research-mentor"}.intersection(folder.relative_to(root).parts)):
+    if not folder.is_relative_to(root) or internal_path(folder.relative_to(root)):
         raise ValueError("Use a new directory within the project")
     if args.labels[0].strip() == args.labels[1].strip() or not all(
             v.strip() and v.isprintable() for v in [*args.labels, args.measure]):
@@ -155,6 +157,6 @@ def export(root, args, rows, result):
         folder.mkdir()
         for p in staging.iterdir():
             p.rename(folder / p.name)
-    outputs = [str(p.relative_to(root)) for p in sorted(folder.iterdir())]
+    outputs = [p.relative_to(root).as_posix() for p in sorted(folder.iterdir())]
     return {"outputs": outputs, "chart": metadata["chart"],
             "files": {**inputs, **{p: fingerprint(root, p) for p in outputs}}}

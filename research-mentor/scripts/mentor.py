@@ -144,6 +144,8 @@ def parser():
     for name in ("question", "finding", "reason", "location", "state", "kind"):
         save.add_argument("--" + name)
     save.add_argument("--next", dest="next_step")
+    save.add_argument("--json-stdin", action="store_true",
+                      help="Read structured save options as a JSON object from stdin (PowerShell friendly)")
     save.add_argument("--files", type=json.loads, help="JSON object of file:sha256")
     save.add_argument("--related", type=json.loads, help="JSON list of navigational links, not evidence")
     save.add_argument("--decision", type=json.loads, default=argparse.SUPPRESS,
@@ -241,6 +243,14 @@ def execute(args):
         for field in ("intent", "decision"):
             if hasattr(args, field):
                 patch[field] = getattr(args, field)
+        if args.json_stdin:
+            options = json.load(sys.stdin)
+            allowed = {"files", "related", "decision", "depends", "intent"}
+            if not isinstance(options, dict) or not options or not options.keys() <= allowed:
+                raise ValueError("Expected structured save options: " + ", ".join(sorted(allowed)))
+            if options.keys() & patch.keys():
+                raise ValueError("Do not supply the same save option twice")
+            patch.update(options)
         rev = book.save(args.key, args.rev, background=args.background, **patch)
         result.update(id=args.key, rev=rev)
     elif cmd == "resume":
@@ -303,6 +313,10 @@ def execute(args):
 
 
 if __name__ == "__main__":
+    # PowerShell and Codex may pipe JSON through a non-UTF-8 Windows code page.
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if stream is not None and not stream.isatty():
+            stream.reconfigure(encoding="utf-8-sig" if stream is sys.stdin else "utf-8")
     try:
         output = execute(parser().parse_args())
         print(output if isinstance(output, str) else encode(output))

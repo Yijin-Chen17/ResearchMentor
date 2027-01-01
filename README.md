@@ -177,14 +177,31 @@ python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py compare toy/baseli
 
 ## 安装与范围
 
-需要 Python 3.11+，核心脚本仅用标准库。内置 `plot` 出图另需 Matplotlib 3.6+，中文标签还需本地中文字体。开发机已配置个人 Skill 链接。在新机器安装时从本仓库根目录运行一次，目标路径已有同名 Skill 时先核对来源。
+需要 Python 3.11+，核心脚本仅用标准库。内置 `plot` 出图另需 Matplotlib 3.6+，中文标签还需本地中文字体。从本仓库根目录安装一次。
+
+### 原生 Windows
+
+在 PowerShell 中运行以下命令。没有 `py` 时，可用指向 Python 3.11+ 的 `python` 替换 `py -3`。
+
+```powershell
+py -3 --version
+py -3 -X utf8 -B .\scripts\install_skill.py
+```
+
+安装器把 Skill 复制到当前用户的 `$HOME\.agents\skills\research-mentor`，无需管理员权限或符号链接。遇到同名目录会停止。更新前请先核对来源，将旧副本移到技能目录之外备份，再重新安装。安装不会开启仓库本身。在目标课题新开 Codex 对话，首次选用导师即可。[PowerShell 命令、中文管道与实验示例](research-mentor/references/windows.md)。
+
+### macOS、Linux 或 WSL
 
 ```sh
 mkdir -p "$HOME/.agents/skills"
 ln -s "$PWD/research-mentor" "$HOME/.agents/skills/research-mentor"
 ```
 
-个人 Skill 安装只提供入口。每个目标课题分别开启。符号链接依赖本仓库路径，移动后需要更新链接。新安装后若原窗口没有发现 Skill，请在新会话中调用。官方机制见 [Skill 发现](https://learn.chatgpt.com/docs/build-skills) 与 [项目指令](https://learn.chatgpt.com/docs/agent-configuration/agents-md)。
+符号链接依赖本仓库路径，移动后需要更新链接。
+
+### 项目边界
+
+个人 Skill 安装只提供入口。每个目标课题分别开启。请在 Codex 实际运行的系统里安装。Windows 与 WSL 的用户目录和绝对路径不同，不要交替操作同一个本地记忆库。新安装后若原窗口没有发现 Skill，请在新会话中调用。官方机制见 [Skill 发现](https://learn.chatgpt.com/docs/build-skills) 与 [项目指令](https://learn.chatgpt.com/docs/agent-configuration/agents-md)。
 
 - 同一项目目录下的窗口共享已写入的摘要和证据位置。聊天上下文、未落盘的附件和其他工作树不会自动迁移。Git 项目优先从根目录首次开启。非 Git 项目请在同一根目录启动新会话。
 - 自动接续依赖 Codex 读取项目指令并按 Skill 执行。没有常驻后台程序。外部文件改动在下次读取时核对，只有绑定文件或版本的证据才能自动提示变化。指纹适合小型结果表、清单和稿件，避免反复扫描大数据集。
@@ -193,7 +210,7 @@ ln -s "$PWD/research-mentor" "$HOME/.agents/skills/research-mentor"
 
 ## 核查与测试
 
-在目标项目目录中，可通过以下只读命令查看开关、未决问题和历史切换路径。
+在目标项目目录中，可通过以下只读命令查看开关、未决问题和历史切换路径。Windows 使用 [PowerShell 版本](research-mentor/references/windows.md)。
 
 ```sh
 python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py status
@@ -201,7 +218,7 @@ python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py resume
 python3 -B ~/.agents/skills/research-mentor/scripts/mentor.py trails
 ```
 
-在开发仓库根目录运行 `python3 -B -m unittest discover -s tests -v`。测试使用临时目录，包含独立进程、并发写入和本地 Codex 指令发现，不需要向模型发请求。需要 Git，未找到 Codex CLI 时跳过指令发现测试。未安装 Matplotlib 时跳过实际渲染测试。原型保存在 `prototype/` 作为设计阶段的独立快照，运行时只使用 `research-mentor/`。
+在开发仓库根目录运行 `python3 -B -m unittest discover -s tests -v`。Windows 在临时 PowerShell 会话设置 `$env:PYTHONUTF8 = '1'` 后运行 `py -3 -B -m unittest discover -s tests -v`。测试使用临时目录，包含独立进程、并发写入和本地 Codex 指令发现，不需要向模型发请求。需要 Git，未找到 Codex CLI 时跳过指令发现测试。未安装 Matplotlib 时跳过实际渲染测试。原型保存在 `prototype/` 作为设计阶段的独立快照，运行时只使用 `research-mentor/`。
 
 [Skill 入口](research-mentor/SKILL.md) · [记忆命令](research-mentor/references/memory.md) · [指导方法](research-mentor/references/mentoring.md) · [跨窗口设计与验证](docs/memory-and-resumption.md) · [当前开发计划](docs/architecture/README.md)
 

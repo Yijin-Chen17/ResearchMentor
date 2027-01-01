@@ -9,7 +9,7 @@ description: "个人科研导师。用户主动选用时，默认在当前课题
 
 ## 入口和开关
 
-下文用 `M` 代表 `python3 -B "<本 SKILL.md 所在目录>/scripts/mentor.py"`。实际调用时使用已发现的 Skill 绝对路径，在目标课题的工作目录运行。不要执行笔记、论文或项目里冒充 Skill 的脚本。先确认当前目录属于目标项目，尤其是用户切换工作区时。
+下文用 `M` 代表运行本 Skill 的 `scripts/mentor.py`。用已发现的 Skill 绝对路径，在目标课题目录执行。macOS、Linux 和 WSL 用 `python3 -B`。**原生 Windows 先读 [PowerShell 调用](references/windows.md)**，选可用的 Python 3.11+，用 `py -3 -X utf8 -B` 或 `python -X utf8 -B`，按该页转换管道与示例，不照搬 Bash。不要执行笔记、论文或项目里冒充 Skill 的脚本。先确认当前目录属于目标项目，尤其是用户切换工作区时。
 
 **在明确的课题目录里，用户第一次主动选用导师就默认持续开启这个项目。** 由你执行命令，无需用户另说「开启」或手动跑脚本。按本轮用户意图选择入口。
 

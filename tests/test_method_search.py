@@ -85,7 +85,7 @@ class SearchEvidenceTests(CardFixture):
         for case in ("shelf", "thin"):
             folder = self.root / case
             prompt = prep(folder, case)
-            hashes = {str(p.relative_to(folder)): hashlib.sha256(p.read_bytes()).hexdigest()
+            hashes = {p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                       for p in folder.rglob("*") if p.is_file()}
             digest = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
             self.assertIn((case, prompt, digest), {(r["case"], r["prompt"], r["materials"]) for r in trials})

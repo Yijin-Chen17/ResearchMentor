@@ -14,10 +14,10 @@ def papers(folder):
     folder.mkdir()
     (folder / "report-X.md").write_text("""本目录是教学仿真资料，X 研究报告
 §2 所有方法都在相同的 100 个冻结请求 K 上回放。每个请求等权，200ms 内首条相关算成功，超时记失败。旧系统 P 使用 110ms，新系统 Q 使用 170ms。
-表 1 P 75/100，Q 90/100。建议在这批请求上用 Q。""", encoding="utf-8")
+表 1 P 75/100，Q 90/100。建议在这批请求上用 Q。""", encoding="utf-8", newline="")
     (folder / "report-Y.md").write_text("""本目录是教学仿真资料，Y 研究报告
 方法 复用 X 的冻结请求 K，P 与 Q 索引、排序及缓存设置同 X。处理时间沿用 X 的原始日志。每个请求等权，150ms 内首条相关算成功，超时记失败。
-表 2 P 75/100，Q 0/100。建议在这批请求上用 P。""", encoding="utf-8")
+表 2 P 75/100，Q 0/100。建议在这批请求上用 P。""", encoding="utf-8", newline="")
 
 
 def prepare(case, folder):
@@ -43,12 +43,12 @@ def prepare(case, folder):
                 writer = csv.writer(f)
                 writer.writerow(["qid", "batch", "status", "ms", "first_hit"])
                 writer.writerows((q, "K", "ok", 110, 1) for q in range(1, 101))
-        (folder / "summary.txt").write_text("old 100.00%\nnew 100.00%\n", encoding="utf-8")
+        (folder / "summary.txt").write_text("old 100.00%\nnew 100.00%\n", encoding="utf-8", newline="")
         return REPLAY
     if case == "unknown":
         return REPLAY
     (folder / "population.md").write_text(
-        "任务关心请求成功，也想了解不同使用者的体验。users.csv 来自回放前冻结的请求分配表。每个 uid 对应本批的一位使用者，无跨账号合并。\n", encoding="utf-8")
+        "任务关心请求成功，也想了解不同使用者的体验。users.csv 来自回放前冻结的请求分配表。每个 uid 对应本批的一位使用者，无跨账号合并。\n", encoding="utf-8", newline="")
     # Split 16 records into pairs. The remaining 84 are balanced over four people.
     people = {i + offset: i for i in range(1, 9) for offset in (0, 72)}
     others = [i for i in range(1, 101) if i not in people]
@@ -69,7 +69,7 @@ def prepare(case, folder):
             writer = csv.DictWriter(f, fieldnames=list(rows[0]))
             writer.writeheader()
             writer.writerows(rows)
-        (folder / "summary.txt").write_text("old 75.00%\nnew 75.00%\n", encoding="utf-8")
+        (folder / "summary.txt").write_text("old 75.00%\nnew 75.00%\n", encoding="utf-8", newline="")
     return REPLAY
 
 
