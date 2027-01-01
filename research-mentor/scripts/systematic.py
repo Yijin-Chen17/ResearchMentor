@@ -5,6 +5,8 @@ import re
 from guidance import module, public_work
 from impact import pending_queries
 
+KINDS = {"screen": "evidence"}
+ANCHORS = {"systematic": ("scope", "criteria", "review_mode", "synthesis_plan", "search", "seeds")}
 TITLES = {"systematic": "系统综述协议", "screen": "筛选批次", "synthesis": "研究级证据综合"}
 FIELDS = {
     "systematic": {"scope": "对象、比较、结局与时间", "search": "来源、追溯和截止日期",
@@ -209,3 +211,60 @@ def flow(protocol, batches, read):
                 next=queue[0] if queue else (blockers[0] if blockers else
                                             ("synthesize" if studies else "report_empty")),
                 scope="计数仅覆盖 survey 卡中登记的记录。未取回单列。筛选者身份和研究归并需人工复核。")
+
+
+def validate_route(note, old, key, graph, read):
+    validate(note, read)
+    name = module(note)
+    data = note["card"]["data"]
+    if name == "screen":
+        protocol = data["protocol"]
+        if module(old) == "screen":
+            original = old["card"]["data"]["protocol"]
+            if original != protocol:
+                raise ValueError("Use a new batch ID for a different protocol")
+            if (read(protocol, old["depends"][protocol])["basis"] != graph.notes[protocol]["basis"]
+                    and (not note["reason"].strip() or note["reason"] == old["reason"])):
+                raise ValueError("Re-screen and document the protocol change in reason")
+        sources = {identity(r["source"]) for r in data["records"]}
+        for sibling in graph.children.get(protocol, {}):
+            other = graph.notes[sibling]
+            if sibling == key or module(other) != "screen" or graph.check(other):
+                continue
+            batch = other["card"]["data"]
+            if batch["protocol"] == protocol and any(identity(r["source"]) in sources
+                                                      for r in batch["records"]):
+                raise ValueError(f"Record already assigned to batch {sibling}")
+
+
+def screening(key, graph, read):
+    batches, stale = [], []
+    for child in sorted(graph.children.get(key, {})):
+        note = graph.notes[child]
+        if module(note) != "screen" or note["card"]["data"]["protocol"] != key:
+            continue
+        if graph.check(note):
+            stale.append(child)
+        else:
+            batches.append(note)
+    result = flow(graph.notes[key], batches, read)
+    return dict(result, batches=[b["id"] for b in batches], stale_batches=stale)
+
+
+def inspect_route(key, graph, read, root, predictions, split):
+    note = graph.notes[key]
+    name = module(note)
+    data = note["card"]["data"]
+    if name == "synthesis":
+        bound = parents(note, read)
+        view = flow(bound[data["protocol"]], [b for b in bound.values() if module(b) == "screen"], read)
+        view.update(entries=data["entries"], inference=data["inference"],
+                    next="check_heterogeneity" if data["entries"] else "report_empty")
+    else:
+        protocol = key if name == "systematic" else data["protocol"]
+        view = screening(protocol, graph, read)
+        view["protocol"] = protocol
+        if name == "screen":
+            view["batch_pending"] = [r for r in view["queue"] if key in r["batches"]]
+            view["next"] = view["batch_pending"][0] if view["batch_pending"] else "review_batch"
+    return view

@@ -4,6 +4,7 @@ import re
 
 from guidance import module, public_work
 
+ANCHORS = {"theory": ("target", "object", "goal", "assumptions")}
 TITLES = {"theory": "推导与证明"}
 FIELDS = {"theory": {"target": "原命题与量词次序", "goal": "目标类型", "object": "主对象及定义域",
                      "notation": "符号、维度与固定或变化的量", "boundary": "边界与反例检查",
@@ -94,3 +95,11 @@ def inspect(data):
                 citations=[k for k in order if k in needed and steps[k]["proof_state"] == "cited"],
                 blockers=blockers, next=blockers[0]["step"] if blockers else "check_statement",
                 scope="仅检查所登记的依赖、缺口和推理类型。须另核原命题与末步等价、定理前提和推导正确性。")
+
+
+def validate_route(note, old, key, graph, read):
+    validate(note, read)
+
+
+def inspect_route(key, graph, read, root, predictions, split):
+    return inspect(graph.notes[key]["card"]["data"])

@@ -23,7 +23,7 @@ class InstalledSkillTests(unittest.TestCase):
                        cwd=self.project, capture_output=True, check=True, timeout=30)
         self.skill = skills / "research-mentor"
 
-    def test_entry_reaches_all_guides_and_resolves_local_links_inside_installation(self):
+    def reachable_guides(self):
         pending, visited = [self.skill / "SKILL.md"], set()
         while pending:
             page = pending.pop()
@@ -42,7 +42,43 @@ class InstalledSkillTests(unittest.TestCase):
                     if anchor:
                         headings = re.findall(r"^#+ (.+)$", target.read_text(encoding="utf-8"), re.M)
                         self.assertIn(anchor, [h.lower().replace(" ", "-") for h in headings], href)
-        self.assertFalse(set((self.skill / "references").rglob("*.md")) - visited)
+        return visited
+
+    def test_entry_reaches_all_guides_and_resolves_local_links_inside_installation(self):
+        self.assertFalse(set((self.skill / "references").rglob("*.md")) - self.reachable_guides())
+
+    def test_capability_map_has_unique_scenarios_and_reachable_owners(self):
+        catalog = ROOT / "docs/architecture/10-capabilities.md"
+        guides = self.reachable_guides()
+        seen = set()
+        for line in catalog.read_text(encoding="utf-8").splitlines():
+            if not re.match(r"^\| [A-Z]\d", line):
+                continue
+            key, request, level, owner, boundary = map(str.strip, line.strip("|").split("|"))
+            self.assertRegex(key, r"^[A-Z]\d{2,}$")
+            self.assertNotIn(key, seen)
+            seen.add(key)
+            self.assertTrue(request and boundary)
+            self.assertIn(level, {"专门", "局部", "待建"})
+            href = re.fullmatch(r"\[[^\]]+\]\(([^)#]+)(?:#[^)]+)?\)", owner)
+            self.assertIsNotNone(href, owner)
+            path = (catalog.parent / href[1]).resolve().relative_to(ROOT / "research-mentor")
+            self.assertIn(self.skill / path, guides, key)
+        self.assertTrue(seen)
+
+    def test_new_deliverable_and_method_fit_under_existing_workflows(self):
+        refs = self.skill / "references"
+        entry = (self.skill / "SKILL.md").read_bytes()
+        method = refs / "fixture-count.md"
+        method.write_text("先核行与研究对象是否一一对应，缺映射只报行数。", encoding="utf-8")
+        guide = refs / "fixture-brief.md"
+        guide.write_text("先核[计数单位](fixture-count.md)，交表后回[原段](handoffs.md)。", encoding="utf-8")
+        self.assertNotIn(guide, self.reachable_guides())
+        with (refs / "workflows.md").open("a", encoding="utf-8") as f:
+            f.write("\n只查样本量时按[核算简报](fixture-brief.md)核对样本单位。\n")
+        self.assertTrue({guide, method} <= self.reachable_guides())
+        self.assertEqual((self.skill / "SKILL.md").read_bytes(), entry)
+        self.assertFalse((self.project / ".research-mentor").exists())
 
     def test_replay_claim_correction_and_counterexample_in_separate_windows(self):
         def cli(*args, window="first", code=0):

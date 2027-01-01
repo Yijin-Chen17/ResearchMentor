@@ -99,21 +99,38 @@ LABELS = {
 
 RESEARCH_TYPES = frozenset(TITLES)
 DEFAULT_KINDS = {**guidance.KINDS, **discovery.KINDS, **portfolio.KINDS, **routes.KINDS}
-for extension in (guidance, discovery, portfolio, verification, *routes.EXTENSIONS):
+for extension in (guidance, discovery, portfolio, verification):
     TITLES.update(extension.TITLES)
     FIELDS.update(extension.FIELDS)
     TABLES.update(extension.TABLES)
     CODES.update(extension.CODES)
     LABELS.update(extension.LABELS)
 
+# Keep route-specific field meanings local. An enum added by one specialist
+# must not restrict free text or change report labels in unrelated cards.
+for extension in routes.EXTENSIONS:
+    conflicts = TITLES.keys() & extension.TITLES.keys()
+    if conflicts:
+        raise ValueError(f"Duplicate card types: {sorted(conflicts)}")
+    TITLES.update(extension.TITLES)
+    FIELDS.update(extension.FIELDS)
+    TABLES.update(extension.TABLES)
+
 
 TABLES["survey"]["queries"]["search_state"] = "检索执行状态"
 OPTIONAL_TABLES = {**verification.ROWS, "reading": {"methods": discovery.METHOD}}
 
 
+def vocabulary(module):
+    owner = routes.OWNERS.get(module)
+    return (owner.CODES, owner.LABELS) if owner else (CODES, LABELS)
+
+
 def template(module, extended=False):
+    codes, _ = vocabulary(module)
+
     def example(fields):
-        return {k: " | ".join(CODES[k]) if k in CODES else label for k, label in fields.items()}
+        return {k: " | ".join(codes[k]) if k in codes else label for k, label in fields.items()}
     data = example(FIELDS[module])
     data.update({k: [example(v)] for k, v in TABLES[module].items()})
     if extended:
@@ -127,14 +144,14 @@ def template(module, extended=False):
     return dict(question="要解决的问题", finding="当前判断及边界", next_step="下一步", data=data)
 
 
-def _fields(obj, expected):
+def _fields(obj, expected, codes):
     if not isinstance(obj, dict) or obj.keys() != expected.keys():
         raise ValueError("Expected fields: " + ", ".join(expected))
     for key, value in obj.items():
         if not isinstance(value, str) or not value.strip():
             raise ValueError(f"Missing text for {key}")
-        if key in CODES and value not in CODES[key]:
-            raise ValueError(f"{key}: choose one of {CODES[key]}")
+        if key in codes and value not in codes[key]:
+            raise ValueError(f"{key}: choose one of {codes[key]}")
 
 
 def source_identity(source):
@@ -165,22 +182,23 @@ def validate(card, depends, read, files, root):
     if not isinstance(data, dict):
         raise ValueError("data must be an object")
     fields, tables = layout(module, data)
-    _fields({k: v for k, v in data.items() if k not in tables}, fields)
+    codes, _ = vocabulary(module)
+    _fields({k: v for k, v in data.items() if k not in tables}, fields, codes)
     for table, fields in tables.items():
         rows = data.get(table)
         if not isinstance(rows, list) or (not rows and table not in {"papers", "issues", "assumptions", "entries"}):
             raise ValueError(f"Invalid or missing {table}")
         for row in rows:
-            if table == "queries" and isinstance(row, dict):
+            if module == "survey" and table == "queries" and isinstance(row, dict):
                 row = dict({"search_state": "unknown"}, **row)
                 if not row.keys() & discovery.QUERY_FIELDS.keys():
-                    _fields(row, TABLES["survey"]["queries"])
+                    _fields(row, TABLES["survey"]["queries"], codes)
                     continue
-                _fields(row, {**TABLES["survey"]["queries"], **discovery.QUERY_FIELDS})
+                _fields(row, {**TABLES["survey"]["queries"], **discovery.QUERY_FIELDS}, codes)
                 if discovery.normalize(row["search_domain"]) in {"", "?"}:
                     raise ValueError("Search routes need the actual search domain")
                 continue
-            _fields(row, fields)
+            _fields(row, fields, codes)
     verification.validate(module, data, depends, read, files, root)
     if module in {"plan", "run", "analysis", "diagnosis", "improvement"}:
         _validate_experiment(module, data, depends, read, files)
@@ -320,11 +338,12 @@ def report(note, read_version):
         lines += ["> **待复核，以下是先前判断。** " + "、".join(note["review"]), ""]
     lines += [f"**{note['question']}**", "", note["finding"], ""]
     fields, tables = layout(module, data)
+    codes, labels = vocabulary(module)
     for field, label in fields.items():
-        value = LABELS[data[field]] if field in CODES else data[field]
+        value = labels[data[field]] if field in codes else data[field]
         lines.append(f"- **{label}** {value}")
     for name, columns in tables.items():
-        if name == "queries" and any("search_route" in q for q in data[name]):
+        if module == "survey" and name == "queries" and any("search_route" in q for q in data[name]):
             columns = {**columns, **discovery.QUERY_FIELDS}
         if not data[name]:
             empty = {"papers": "本轮未登记候选文献。", "issues": "本轮未发现可定位问题。",
@@ -334,9 +353,9 @@ def report(note, read_version):
             continue
         lines += ["", "| " + " | ".join(columns.values()) + " |", "|" + "---|" * len(columns)]
         for row in data[name]:
-            if name == "queries":
+            if module == "survey" and name == "queries":
                 row = {"search_state": "unknown", "search_route": "unknown", "search_domain": "未标注", **row}
-            cells = [LABELS[row[k]] if k in CODES else row[k].replace("|", r"\|").replace("\n", " ")
+            cells = [labels[row[k]] if k in codes else row[k].replace("|", r"\|").replace("\n", " ")
                      for k in columns]
             lines.append("| " + " | ".join(cells) + " |")
     if module == "overlap":

@@ -5,11 +5,39 @@ import theory
 from guidance import module, public_work
 
 EXTENSIONS = (theory, benchmarks, systematic)
-KINDS = {"screen": "evidence"}
-NAMES = set().union(*(extension.TITLES for extension in EXTENSIONS))
-ANCHORS = {"theory": ("target", "object", "goal", "assumptions"),
-           "systematic": ("scope", "criteria", "review_mode", "synthesis_plan", "search", "seeds"),
-           "benchmark": ("construct", "unit", "gold", "metric", "quotas", "sampling", "rubric")}
+
+
+def _registry(extensions):
+    """Register only bundled code. A card type must have one explicit owner."""
+    owners = {}
+    for ext in extensions:
+        if not all(callable(getattr(ext, op, None)) for op in ("validate_route", "inspect_route")):
+            raise ValueError(f"Missing route handlers in {ext.__name__}")
+        if (not ext.TITLES or ext.TITLES.keys() != ext.FIELDS.keys()
+                or ext.TITLES.keys() != ext.TABLES.keys()
+                or not ext.ANCHORS.keys() <= ext.TITLES.keys()
+                or not getattr(ext, "KINDS", {}).keys() <= ext.TITLES.keys()):
+            raise ValueError(f"Inconsistent route schemas in {ext.__name__}")
+        if any(value not in ext.LABELS for options in ext.CODES.values() for value in options):
+            raise ValueError(f"Missing route labels in {ext.__name__}")
+        for name in ext.TITLES:
+            if name in owners:
+                raise ValueError(f"Duplicate route type: {name}")
+            fields = ext.FIELDS[name].keys() | ext.TABLES[name].keys()
+            # Shared verification consumes these names as paired CSV recipes.
+            if fields & {"numbers", "rules"} or ext.FIELDS[name].keys() & ext.TABLES[name].keys():
+                raise ValueError(f"Reserved or ambiguous route fields for {name}")
+            if not set(ext.ANCHORS.get(name, ())) <= fields:
+                raise ValueError(f"Unknown protocol field for {name}")
+            owners[name] = ext
+    return owners
+
+
+OWNERS = _registry(EXTENSIONS)
+NAMES = frozenset(OWNERS)
+KINDS = {name: kind for ext in EXTENSIONS for name, kind in getattr(ext, "KINDS", {}).items()}
+FOCUS_TYPES = NAMES - {name for name, kind in KINDS.items() if kind == "evidence"}
+ANCHORS = {name: fields for ext in EXTENSIONS for name, fields in ext.ANCHORS.items()}
 
 
 def changed_protocol(note, old):
@@ -22,78 +50,28 @@ def validate(note, old, key, graph, read):
     name = module(note)
     if name not in NAMES:
         return
-    data = note["card"]["data"]
-    if not public_work(note) or (name == "screen" and note["kind"] != "evidence"):
-        raise ValueError("Use research records. Screening batches are background evidence.")
+    if not public_work(note) or (name in KINDS and note["kind"] != KINDS[name]):
+        raise ValueError("Use research records and keep background evidence separate")
     if changed_protocol(note, old) and (not note["reason"].strip() or note["reason"] == old["reason"]):
         raise ValueError("Explain the revised target, assumptions or protocol in reason")
-    if name == "theory":
-        theory.validate(note, read)
-    elif name == "benchmark":
-        benchmarks.validate(data, note["files"])
-    else:
-        systematic.validate(note, read)
-    if name == "screen":
-        protocol = data["protocol"]
-        if module(old) == "screen":
-            original = old["card"]["data"]["protocol"]
-            if original != protocol:
-                raise ValueError("Use a new batch ID for a different protocol")
-            if (read(protocol, old["depends"][protocol])["basis"] != graph.notes[protocol]["basis"]
-                    and (not note["reason"].strip() or note["reason"] == old["reason"])):
-                raise ValueError("Re-screen and document the protocol change in reason")
-        sources = {systematic.identity(r["source"]) for r in data["records"]}
-        for sibling in graph.children.get(protocol, {}):
-            other = graph.notes[sibling]
-            if sibling == key or module(other) != "screen" or graph.check(other):
-                continue
-            batch = other["card"]["data"]
-            if batch["protocol"] == protocol and any(systematic.identity(r["source"]) in sources
-                                                      for r in batch["records"]):
-                raise ValueError(f"Record already assigned to batch {sibling}")
-
-
-def screening(key, graph, read):
-    batches, stale = [], []
-    for child in sorted(graph.children.get(key, {})):
-        note = graph.notes[child]
-        if module(note) != "screen" or note["card"]["data"]["protocol"] != key:
-            continue
-        if graph.check(note):
-            stale.append(child)
-        else:
-            batches.append(note)
-    result = systematic.flow(graph.notes[key], batches, read)
-    return dict(result, batches=[b["id"] for b in batches], stale_batches=stale)
+    OWNERS[name].validate_route(note, old, key, graph, read)
 
 
 def inspect(key, graph, read, root, predictions=None, split="test"):
     note = graph.notes[key]
     name = module(note)
     if name not in NAMES:
-        raise ValueError("Use a theory, benchmark, systematic, screen or synthesis ID")
+        raise ValueError("Use a research route ID: " + ", ".join(OWNERS))
     if predictions is not None and name != "benchmark":
         raise ValueError("Predictions are supported for benchmarks only")
     result = dict(id=key, rev=note["rev"], module=name, review=graph.check(note))
     if result["review"]:
         return dict(result, next="recheck_sources", blockers=["stale"])
-    data = note["card"]["data"]
-    if name == "theory":
-        view = theory.inspect(data)
-    elif name == "benchmark":
-        view = benchmarks.inspect(root, note, predictions, split)
-    elif name == "synthesis":
-        bound = systematic.parents(note, read)
-        view = systematic.flow(bound[data["protocol"]], [b for b in bound.values() if module(b) == "screen"], read)
-        view.update(entries=data["entries"], inference=data["inference"],
-                    next="check_heterogeneity" if data["entries"] else "report_empty")
-    else:
-        protocol = key if name == "systematic" else data["protocol"]
-        view = screening(protocol, graph, read)
-        view["protocol"] = protocol
-        if name == "screen":
-            view["batch_pending"] = [r for r in view["queue"] if key in r["batches"]]
-            view["next"] = view["batch_pending"][0] if view["batch_pending"] else "review_batch"
+    view = OWNERS[name].inspect_route(key, graph, read, root, predictions, split)
+    if (not isinstance(view, dict) or result.keys() & view.keys()
+            or view.keys() & {"root", "enabled", "window_bound", "routes", "alerts", "panels", "handoff"}
+            or not isinstance(view.get("blockers"), list) or not view.get("next")):
+        raise ValueError(f"Invalid route view for {name}")
     return dict(result, **view)
 
 
@@ -117,10 +95,10 @@ def briefs(keys, graph, read, root, *, resume=False):
     result = []
     for key in keys:
         note = graph.notes[key]
-        if module(note) not in NAMES or module(note) == "screen":
+        if module(note) not in FOCUS_TYPES:
             continue
         try:
-            if resume and "benchmark_hint" in note and not graph.check(note):
+            if resume and module(note) == "benchmark" and "benchmark_hint" in note and not graph.check(note):
                 result.append(dict(id=key, module="benchmark", rev=note["rev"], review=[],
                                    **note["benchmark_hint"]))
                 continue

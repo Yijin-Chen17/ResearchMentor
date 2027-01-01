@@ -6,6 +6,7 @@ import hashlib
 import re
 import unicodedata
 
+ANCHORS = {"benchmark": ("construct", "unit", "gold", "metric", "quotas", "sampling", "rubric")}
 TITLES = {"benchmark": "基准构建"}
 FIELDS = {"benchmark": {"construct": "要测的能力与适用范围", "blindspot": "已有评测盲区及证据",
                          "unit": "独立单位及实体隔离方式", "sampling": "来源、抽样与难度校准",
@@ -148,3 +149,11 @@ def inspect(root, note, predictions=None, split="test"):
     if predictions is not None and not issues:
         result["scores"] = scores(root, predictions, samples, split)
     return result
+
+
+def validate_route(note, old, key, graph, read):
+    validate(note["card"]["data"], note["files"])
+
+
+def inspect_route(key, graph, read, root, predictions, split):
+    return inspect(root, graph.notes[key], predictions, split)

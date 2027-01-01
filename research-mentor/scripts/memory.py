@@ -561,8 +561,8 @@ class Notebook:
             alerts = impact.scan(graph)["alerts"]
             alerts.sort(key=lambda a: selected not in a["affected"])
             reminders = [{k: a[k] for k in ("source", "target", "reason")} for a in alerts[:8]]
-            open_routes = [k for k, n in graph.notes.items() if guidance.module(n) in routes.NAMES
-                           and n["state"] in LIVE and guidance.module(n) != "screen"]
+            open_routes = [k for k, n in graph.notes.items() if guidance.module(n) in routes.FOCUS_TYPES
+                           and n["state"] in LIVE]
             open_routes.sort(key=lambda k: k != selected)
             return dict(stack=stack_ids(stack), active=active, active_source=source,
                         options=options, profiles=profiles,
