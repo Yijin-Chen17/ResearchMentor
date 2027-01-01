@@ -327,7 +327,7 @@ class Notebook:
         with self.transaction(write=action not in {"show", "packet"}) as db:
             return panel.run(self, db, key, action, expected, data)
 
-    def research_view(self, command, key, predictions=None, split="test", *, rev=None):
+    def research_view(self, command, key, predictions=None, split="test", *, rev=None, primary=(), support=()):
         """One read transaction for evidence, candidate alerts and the exact versions cited."""
         with self.transaction() as db:
             graph = self._index(db)
@@ -365,6 +365,12 @@ class Notebook:
             def related_reviews(ids):
                 return [p for p in reviews if p["target"] in ids]
 
+            if command == "study":
+                def inspect(k):
+                    sources = {k} | {edge["parent"] for edge in graph.trace(k)["upstream"]}
+                    return dict(evaluate(k), alerts=impact.holds(changes, k), panels=related_reviews(sources))
+
+                return checkpoint.study(primary, support, read, inspect)
             if command == "route":
                 result = routes.inspect(key, graph, read, self.root, predictions, split)
                 result["handoff"] = graph.nearby(key)

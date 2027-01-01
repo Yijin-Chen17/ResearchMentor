@@ -95,7 +95,9 @@
 
 | 模块 | 可以直接这样说 |
 |---|---|
-| [实验设计](../research-mentor/references/experiment-design.md) | 「我觉得多加一个打分器会更好，但只够再跑一组。先带我选最能说明问题的对照。」 |
+| [方法设计](../research-mentor/references/method-design.md) | 「我想再加一个打分器。先拿这批错例看它能解决哪些问题，有没有更简单的办法？把值得试的方案写到我能动手实现。」 |
+| [整套实验](../research-mentor/references/study-design.md) | 「准备写方法论文。按每条贡献检查已有结果和缺口，帮我排出必做、可删的实验和先后顺序。」 |
+| [单项实验](../research-mentor/references/experiment-design.md) | 「我觉得多加一个打分器会更好，但只够再跑一组。先带我选最能说明问题的对照。」 |
 | [实验实施](../research-mentor/references/experiment-run.md) | 「从一条输入走到指标，帮我验证开关真的起作用，再试跑最小规模。」 |
 | [结果分析](../research-mentor/references/experiment-analysis.md) | 「这批都跑完了，带我看一遍。哪些数据有问题，哪些现象值得追？」也可以只核一项、只要提示或直接交付。 |
 | [失败诊断](../research-mentor/references/failure-diagnosis.md) | 「平均分没变。先帮我查是没跑到新逻辑，还是改了分数也没有改变排名。」 |

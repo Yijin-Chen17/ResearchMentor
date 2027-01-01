@@ -51,6 +51,18 @@ plan 的 contrasts 可省略。已明确判别实验时每项给出 control_arm�
 | review_support | 核假设、控制、精度与替代解释后决定是否报告支持。人工字段仍需核原件。 |
 | review_alternatives | 检查能否排除有意义的收益。可靠负结果可完成复现目标，未获授权不自动转向。 |
 
+## 同时核几项证据
+
+在规划整篇、决定是否扩大投入或起草贡献前，先按[整套设计](study-design.md)列出缺了哪项就必须改主张。已有记录且允许读取时，可在一次只读查询中并排看几个当前版本。主辅分工是导师对本次问题的判断，不能修改原实验的主次指标。没有卡片的缺口也要列出，不为查询专门建卡。
+
+```sh
+M study --primary A P2 --support S
+```
+
+- primary 必填，support 可省。传方案或分析 ID，各用一次。例中 A 检查整体收益，P2 是不可缺的机制对照，S 只提供案例解释。问机制时 P2 尚无结果就保留未定，S 表现再好也不填这格。若只问整体收益，重按该句的条件选择必要项。命令不保存角色或改焦点。
+- 逐行先看 review、alerts、panels 与 blockers。recorded_conclusion 仅转述已登记的分析结论，需要重新对照原件。有来源变更、专项前提未解或主要异议时回原件。missing_cells 列无可用完成记录的组别与尝试 ID，先查在途和失效文件。omitted_cells 仅在可检查的分析上列已完成但未纳入的格。没有返回这些字段时不能推断完整。细查每次尝试、判据与数值用 `M checkpoint ID`。
+- shared_plans、shared_datasets 只提示标识相同。两份分析引用同一次实验不能算两次独立支持。标识不同仍需核重叠、调参、历史使用和测试泄漏。结合原件给每句可写范围、反例和最小缺口，不能按支持项计票。旧稿的引用版本仍用 [M audit](handoffs.md)。
+
 ## 核对数字和稿件
 
 analysis、claim、paper、figure、revision 可以加 numbers，每个关键数字一行。两份 CSV 和所引稿件用 `M fingerprint` 绑定到本卡 files。analysis 中的 CSV 还必须来自列出的 run。at 指向 UTF-8 稿源路径，或用 `-` 引卡内 contrast、statement、rewrite、draft、caption、已核的 excerpt 或回复 reply。excerpt 原样摘录足够区分组别的句子。下例故意保留错误，供复核。

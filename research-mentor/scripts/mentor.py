@@ -43,6 +43,11 @@ def parser():
     proposal.add_argument("--rev", type=int, help="Expected revision for writes or historical revision to read")
     sub.add_parser("impact", help="Review evidence changes and affected work").add_argument("key", nargs="?")
     sub.add_parser("checkpoint", help="Check plan coverage and primary prediction").add_argument("key")
+    study = sub.add_parser("study", help="Inspect primary and supporting comparisons in one read-only snapshot")
+    study.add_argument("--primary", nargs="+", action="extend", required=True, metavar="ID",
+                       help="Plans or analyses needed for this claim")
+    study.add_argument("--support", nargs="+", action="extend", default=[], metavar="ID",
+                       help="Optional supporting plans or analyses")
     route = sub.add_parser("route", help="Inspect a proof, benchmark, or systematic review and its handoffs")
     route.add_argument("key")
     route.add_argument("--predictions", help="Compare exact-label predictions from a local CSV")
@@ -197,6 +202,8 @@ def execute(args):
         result.update(book.methods(args.domain, args.term, args.limit))
     elif cmd == "route":
         result.update(book.research_view(cmd, args.key, args.predictions, args.split))
+    elif cmd == "study":
+        result.update(book.research_view(cmd, None, primary=args.primary, support=args.support))
     elif cmd in {"impact", "assess", "audit", "checkpoint", "portfolio"}:
         result.update(book.research_view(cmd, args.key))
     elif cmd == "matrix":

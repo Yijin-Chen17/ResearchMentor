@@ -22,6 +22,7 @@
 - `M search` 列所有 ID，包含 closed。加关键词检索当前记录。按版本查看当时的决定用 `M history ID 1`。当用户问为什么改变判断，比较变更前后版本与理由。
 
 - `M audit ID` 展开原始引用版本，按上游优先列 records、核查提示 findings 和返修验收对照 receipts。与 trace 的区别见[衔接示例](handoffs.md)。处理提醒不自动改动原件。
+- `M study --primary A P2 --support S` 只读[并排核对主项与辅助项](verification.md#同时核几项证据)。查当前方案或分析，不改焦点或历史。单项使用 `M checkpoint ID`。
 - `M matrix P1 P2` 接收一个或多个精读 ID，列同源标识和正文定位。过期卡片隐藏方法和原观察。检索相关卡用 search，再选与具体问题相关的几项。不要直接对整个文献库计算支持票数。
 
 ## 写入约定

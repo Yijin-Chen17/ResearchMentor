@@ -6,6 +6,61 @@ from guidance import module, public_work
 from verification import cells, replay, uncovered
 
 
+def study(primary, support, read, inspect):
+    """Juxtapose checks, never pool outcomes or infer proof from completed runs."""
+    keys = [*primary, *support]
+    if not primary or len(set(keys)) != len(keys):
+        raise ValueError("Choose at least one primary ID and assign each ID only once")
+    kinds = {}
+    for key in keys:
+        note = read(key)
+        if not public_work(note) or module(note) not in {"plan", "analysis"}:
+            raise ValueError("Use only research plan or analysis IDs")
+        kinds[key] = module(note)
+
+    plans, datasets = defaultdict(list), defaultdict(list)
+
+    def row(key):
+        check = inspect(key)
+        if "private_record" in check["blockers"]:
+            raise ValueError("Cannot inspect private evidence")
+        # A stale checkpoint intentionally omits the underlying result. Do not
+        # fill it back in from the card or a newer version of its source plan.
+        result = {field: check[field] for field in (
+            "id", "rev", "plan", "plan_basis", "hypothesis", "rival", "prediction",
+            "criterion", "success", "stop", "dataset", "exposure", "route", "review",
+            "blockers", "quality", "alerts", "panels",
+        ) if field in check}
+        result["kind"] = kinds[key]
+        if "conclusion" in check:
+            result["recorded_conclusion"] = check["conclusion"]
+        if "plan" in check:
+            plans[check["plan"]].append(key)
+        if check.get("dataset"):
+            datasets[check["dataset"]].append(key)
+        if "cells" in check:
+            grid_rows = check["cells"]
+            result["planned_cells"] = len(grid_rows)
+            result["missing_cells"] = [
+                dict(arm=c["arm"], slot=c["slot"], attempts=[a["id"] for a in c["attempts"]])
+                for c in grid_rows if not c["completed"]
+            ]
+            if kinds[key] == "analysis":
+                result["omitted_cells"] = [
+                    dict(arm=c["arm"], slot=c["slot"], completed=c["completed"])
+                    for c in grid_rows if c["completed"] and not c["included"]
+                ]
+        return result
+
+    main = [row(k) for k in primary]
+    extra = [row(k) for k in support]
+    return dict(primary=main, support=extra,
+                shared_plans={k: v for k, v in plans.items() if len(v) > 1},
+                shared_datasets={k: v for k, v in datasets.items() if len(v) > 1},
+                scope="仅核指定方案和分析的当前版本。主辅角色仅用于本次对照。"
+                      "标识不同不能证明独立，运行齐全不能证明主张，辅助结果不能补缺失的主证据。")
+
+
 def previous_uses(db, plan, read):
     """Use append order, including superseded attempts. A renamed plan cannot hide past use."""
     dataset = plan["card"]["data"].get("dataset")

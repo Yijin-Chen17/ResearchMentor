@@ -1,6 +1,6 @@
 ![ResearchMentor · Codex Skill](docs/assets/research-mentor.svg)
 
-**ResearchMentor 是 Codex 里的科研导师。** 它会读你项目里的论文、代码和实验记录，带你设计对照、核查结论、修改稿件。换个对话，也能找回上次的判断和下一步计划。
+**ResearchMentor 是 Codex 里的 AI 科研副导师。** 它会读你项目里的论文、代码和实验记录，和你判断什么问题值得做、方法能否成立，再带你设计实验、动手验证、打磨论文。换个对话，也能找回上次的判断和下一步计划。
 
 [快速开始](#快速开始) · [上手示例](#上手示例) · [科研场景](docs/guide.md) · [项目记录](#项目记录)
 
