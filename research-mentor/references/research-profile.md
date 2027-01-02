@@ -4,7 +4,7 @@
 
 ## 带做时怎么查
 
-先用本轮明确要求、研究目标、可用资源和本人刚展示的行为。看 `M resume` 的 coaching，按 area 方向、topic 动作、facet 维度和 scope 条件辨认相符记录。profile_status 若为 recheck 或 historical，优先回查，不能仅凭近期 transfer 就放手。用同一组稳定名称。需要调整帮助时只查这一项。以下查询用于选择检索权重的判断。
+先按本轮要求、研究目标和现有材料推进任务。只有需要调节说明时才看 `M resume` 的 coaching。按 area 方向、topic 动作、facet 维度和 scope 条件匹配。profile_status 为 recheck 或 historical 时核实当前条件。用同一组稳定名称，只查这一项。以下查询用于解释检索权重的取舍。
 
 ```sh
 M profile 选权重 --area 检索 --facet judge --scope 用户与请求 --goal decide
@@ -12,7 +12,8 @@ M profile 选权重 --area 检索 --facet judge --scope 用户与请求 --goal d
 
 - 本人执行用 execute，作研究取舍用 judge，核对或纠正 AI 用 verify_ai。同一人可会分组却不会选权重。不同方向、不同动作、条件变化都要分开。只有旧观察时按 [coach](coaching.md) 核实当时的帮助和适用范围，缺档不作低水平处理。
 - 按本次目标选 `--goal`，代办 delegate、能验收 verify、能接手 takeover、能独立取舍 decide。普通共研默认 joint。明确要求时用 `--request deliver` 交成品、hint_only 仅提示、try 本人先做、demo 完整示范。条件变了加 `--changed`。只按本次意愿调整，不写长期偏好。用户已交给自己做的一步，在工具输出、总结和文件中也要保留。
-- participation 只建议**一处**帮助。deliver 直接交付，reserve 和 hint_only 先留本人判断，demonstrate 示范，one_hint 先给一点帮助，short_example 从短例开始。check_example 让本人能对照查错，change_one_input 选一个可逆的条件带做，compare_alternatives 比较竞争方案。brief_check 简报核验，discuss_boundary 只谈有价值的新限制，recheck_step 回到首处分歧。本人已给理由就直接检验。无需把建议变成测验。
+- participation 由当次任务决定。普通 joint 下，deliver 完成交付，verify_result 给核过的结果和验收依据，trace_operation 交付并展示能接手的实际操作与输出，recommend 比较解释并提出首选与改判条件。只有明确要求才用 reserve、hint_only 或 demonstrate。本人已给理由就直接检验。
+- detail 只影响随结果说明的细节。key_step 点出关键一步，focus_gap 讲清上次需要帮助的地方，brief_check 简报依据，recheck_step 重新核对变化或未解分歧。都要按同一标准完成委托。没有 detail 不影响科研。旧版恢复摘要的 mode 和旧版建议如 one_hint 也不能代替本轮意愿。
 - 本人问成长时用 `M profile --area 检索` 分项看，需要时按 topic、facet、scope 缩小范围。只展示本人所问的判断、依据、反例和下一次真实机会。不要把各项平均，不用档位分配科研方向。
 
 ## 记录真实表现
@@ -59,4 +60,4 @@ M profile 选权重 --area 检索 --facet judge --scope 用户与请求 --goal d
 P progress 数据整理 --context 跨表聚合 --require verify | M profile 配对 --area 检索 --facet verify_ai --scope 跨表聚合 --goal verify --personal 数据整理 跨表聚合 verify
 ```
 
-只接受明确相关的单动作情境依据。本人实施可参考 modify、build、diagnose、recall，科研判断可参考 define、design、explain、diagnose，核验 AI 可参考 verify、steer、diagnose。通用等级汇总了不同情境，不直接换算。background 为 familiar 最多从短例开始，unused 则按本地工作指导。外部信息不参与升级、科研结论或授权。无接口也可完整使用本导师。
+只接受明确相关的单动作情境依据。本人实施可参考 modify、build、diagnose、recall，科研判断可参考 define、design、explain、diagnose，核验 AI 可参考 verify、steer、diagnose。通用等级汇总了不同情境，不直接换算。background 为 familiar 最多压缩重复说明，unused 则按本地工作指导。外部信息不参与升级、科研结论或授权。无接口也可完整使用本导师。

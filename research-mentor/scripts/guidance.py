@@ -300,6 +300,12 @@ def coaching(graph, created, topic=None, area=None):
         if scoped:
             view = research_profile.assess(scoped[::-1], created, date.today())
             scope["profile_status"] = "recheck" if view["invalid_links"] else view["status"]
+            scope["detail"] = research_profile.explanation_detail(view)
+        else:
+            # Legacy observations have no scoped assessment. Keep practice modes in coach only.
+            scope["detail"] = research_profile.explanation_detail(
+                {"recent": recent[0] if recent else None},
+                changed=mode in ("refresh", "correct", "demonstrate"))
         skills.append(dict(**scope, topic=latest["topic"].strip(), area=latest.get("area", "").strip() or None, latest=latest["id"],
                            mode=mode, independent_days=len(days), repeated=repeated, patterns=patterns,
                            attempts=attempts, self_reports=reports[:2], habits=habits[:3]))
@@ -317,7 +323,7 @@ def coaching_signals(skills, notes, task):
 
     if task:
         skills = sorted(skills, key=related, reverse=True)
-    fields = ("topic", "area", "facet", "scope", "profile_status", "mode", "independent_days", "latest")
+    fields = ("topic", "area", "facet", "scope", "profile_status", "detail", "independent_days", "latest")
     return [{field: skill[field] for field in fields if field in skill} for skill in skills[:6]]
 
 

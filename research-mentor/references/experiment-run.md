@@ -34,7 +34,7 @@ python3 -B "$S/scripts/pilot.py" toy
 M compare toy/baseline.csv toy/rerank.csv --id qid --metric hit --direction higher --scale fraction --match split depth candidates truth
 ```
 
-先翻 pilot.py 的 SCORES。q1 的第一阶段分数为 85、81、30，取前两个 a、b，重排分数为 50、90，因此从 a 换到 b。最后才对 TRUTH 的 b 计分，hit 从 0 变 1。让学生在看 CSV 前算 q2，要求说出候选、选择和计分。算错先核是否混用了两个阶段的分数。再看 q5 的答案是否可达。deeper 多取一个候选，guarded 只对原排序前两名差距不超过 5 的查询重排。所有数据与规则都是教学构造。
+先翻 pilot.py 的 SCORES。q1 的第一阶段分数为 85、81、30，取前两个 a、b，重排分数为 50、90，因此从 a 换到 b。最后才对 TRUTH 的 b 计分，hit 从 0 变 1。同法算 q2 的候选、选择和计分，再核 CSV。有差异先核是否混用了两个阶段的分数。再看 q5 的答案是否可达。deeper 多取一个候选，guarded 只对原排序前两名差距不超过 5 的查询重排。所有数据与规则都是教学构造。
 
 ## 从配置追到实际执行
 

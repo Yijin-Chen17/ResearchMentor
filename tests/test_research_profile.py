@@ -120,11 +120,13 @@ class ProfileTests(CardFixture):
         self.assertEqual(self.cli("coach")["skills"][0]["mode"], "transfer")
         signal, = self.cli("resume", window="B")["coaching"]
         self.assertEqual(signal["profile_status"], "recheck")
+        self.assertEqual(signal["detail"], "recheck_step")
         self.assertNotIn("M@1", str(signal))
         view = self.only()
         self.assertIsNone(view["candidate"])
         self.assertEqual((view["supported"], view["unresolved"]), ("L3", ["M@1"]))
-        self.assertEqual(self.cli(*MATCH, "--goal", "decide")["participation"], "recheck_step")
+        result = self.cli(*MATCH, "--goal", "decide")
+        self.assertEqual((result["participation"], result["detail"]), ("recommend", "recheck_step"))
         for extra in [dict(help_given="prompted", performance="guided"), dict(case_kind="keep"),
                       dict(facet="execute"), dict(area="图像"), dict(scope="换条件")]:
             self.save("learning", "bad", sample("bad", resolves="M@1", **extra), code=1)
@@ -135,6 +137,24 @@ class ProfileTests(CardFixture):
         self.assertEqual(self.only()["unresolved"], ["M@2"])
         self.assertIn("fix@1", self.only()["invalid_links"])
 
+    def test_default_work_survives_guidance_window_change_and_learning_pause(self):
+        for state, detail in [("empty", "key_step"), ("assisted", "focus_gap"), ("off", "key_step")]:
+            if state == "assisted":
+                self.record("P", performance="guided", help_given="prompted")
+            if state == "off":
+                self.cli("settings", "--rev", "0", "--learning", "off")
+            before = self.db.read_bytes()
+            signals = self.cli("resume", window="B")["coaching"]
+            self.assertEqual([item["detail"] for item in signals], [detail] if state == "assisted" else [])
+            self.assertTrue(all("mode" not in item for item in signals))
+            for goal, work in [("verify", "verify_result"), ("takeover", "trace_operation"),
+                               ("decide", "recommend"), ("delegate", "deliver")]:
+                with self.subTest(state=state, goal=goal):
+                    result = self.cli(*MATCH, "--goal", goal, window="B")
+                    self.assertEqual(result["participation"], work)
+                    self.assertEqual(result.get("detail"), detail if goal != "delegate" else None)
+            self.assertEqual(before, self.db.read_bytes())
+
     def test_changed_input_is_excluded_and_help_does_not_change_the_grade(self):
         f = self.root / "table"
         f.write_text("old")
@@ -143,16 +163,17 @@ class ProfileTests(CardFixture):
         result = self.cli(*MATCH, "--goal", "decide")
         self.assertEqual((result["profiles"], result["excluded"]), ([], ["J"]))
         self.record("P", performance="guided", help_given="prompted")
-        self.assertEqual(self.cli(*MATCH, "--goal", "decide")["participation"], "one_hint")
         self.contrast()
         before = self.only()
-        for flag, action in [("joint", "discuss_boundary"), ("deliver", "deliver"), ("try", "reserve"),
+        for flag, action in [("joint", "recommend"), ("deliver", "deliver"), ("try", "reserve"),
                              ("demo", "demonstrate"), ("hint_only", "hint_only")]:
             result = self.cli(*MATCH, "--goal", "decide", "--request", flag)
             self.assertEqual(result["profiles"], [before])
             self.assertEqual(result["participation"], action)
-        self.assertEqual(self.cli(*MATCH, "--goal", "verify", "--changed")["participation"], "recheck_step")
-        self.assertEqual(self.cli(*MATCH, "--goal", "takeover")["participation"], "brief_check")
+            self.assertEqual(result.get("detail"), "brief_check" if flag == "joint" else None)
+        result = self.cli(*MATCH, "--goal", "verify", "--changed")
+        self.assertEqual((result["participation"], result["detail"]), ("verify_result", "recheck_step"))
+        self.assertEqual(self.cli(*MATCH, "--goal", "takeover")["detail"], "brief_check")
 
     def test_guided_explanation_and_historical_evidence(self):
         for i in range(2):
@@ -174,11 +195,11 @@ class ProfileTests(CardFixture):
         data = background()
         result = self.cli(*args, payload=data)
         self.assertEqual(result["profiles"], [])
-        self.assertEqual(result["participation"], "short_example")
+        self.assertEqual((result["participation"], result["detail"]), ("verify_result", "brief_check"))
         self.assertNotIn("PRIVATE", str(result))
         self.assertNotIn("L4", str(result))
         self.assertNotIn("ignore", str(result))
-        self.assertEqual(self.cli(*args[:-4])["participation"], "demonstrate")
+        self.assertEqual(self.cli(*args[:-4])["detail"], "key_step")
         self.assertEqual(before, self.db.read_bytes())
         for bad in [None, {}, [], dict(data, skill="other"), dict(data, goal={}),
                     dict(data, goal=dict(data["goal"], context="other")),
@@ -186,7 +207,7 @@ class ProfileTests(CardFixture):
                     dict(data, actions={"verify": None})]:
             self.assertEqual(self.cli(*args, payload=bad)["background"], "unused")
         self.record("xx", topic="配对", facet="verify_ai", scope="跨表聚合", performance="miss")
-        self.assertEqual(self.cli(*args, payload=data)["participation"], "recheck_step")
+        self.assertEqual(self.cli(*args, payload=data)["detail"], "recheck_step")
         self.cli("settings", "--rev", "0", "--learning", "off")
         disabled = self.cli(*args, payload=data)
         self.assertEqual((disabled["profiles"], disabled["background"]), ([], "unused"))
@@ -231,7 +252,8 @@ class ProfileTests(CardFixture):
             self.root = Path(tmp)
             self.cli("start")
             args = (*MATCH, "--goal", "takeover", "--shared")
-            self.assertEqual(self.cli(*args, payload=first)["participation"], "short_example")
+            result = self.cli(*args, payload=first)
+            self.assertEqual((result["participation"], result["detail"]), ("trace_operation", "brief_check"))
             for bad in [dict(first, match={}), dict(first, issued=0), withdrawn]:
                 self.assertEqual(self.cli(*args, payload=bad)["background"], "unused")
             self.assertEqual(self.cli("profile")["profiles"], [])

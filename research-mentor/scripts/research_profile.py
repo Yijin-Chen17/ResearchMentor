@@ -274,20 +274,24 @@ def _background(stream, filters, expected):
     return None
 
 
-def participation(goal, request, changed, row, cue):
+def participation(goal, request):
+    """Only the current request can reserve work or ask for a demonstration."""
     if request != "joint":
         return {"deliver": "deliver", "hint_only": "hint_only", "try": "reserve", "demo": "demonstrate"}[request]
-    if goal == "delegate":
-        return "deliver"
+    return {"delegate": "deliver", "verify": "verify_result",
+            "takeover": "trace_operation", "decide": "recommend"}[goal]
+
+
+def explanation_detail(row, *, changed=False, cue=None):
+    """Adjust the explanation accompanying the work, never the work itself."""
     if changed or row.get("status") in ("recheck", "historical") or row.get("invalid_links"):
         return "recheck_step"
     if row.get("recent") == "guided":
-        return "one_hint"
-    if row.get("candidate") in ("L3", "L4"):
-        return "discuss_boundary" if goal == "decide" else "brief_check"
-    if row.get("recent") == "independent" and row["last_case"] != "explain":
-        return {"verify": "check_example", "takeover": "change_one_input", "decide": "compare_alternatives"}[goal]
-    return "short_example" if cue and not row else "demonstrate"
+        return "focus_gap"
+    if (row.get("candidate") in ("L3", "L4") or (cue and not row)
+            or (row.get("recent") == "independent" and row.get("last_case") != "explain")):
+        return "brief_check"
+    return "key_step"
 
 
 def query(graph, created, args, stream):
@@ -314,5 +318,8 @@ def query(graph, created, args, stream):
                     and args.request in (None, "joint") and not stream.isatty()):
                 cue = _background(stream, filters, args.personal)
             result["background"] = cue or "unused"
-        result["participation"] = participation(args.goal, args.request or "joint", args.changed, row, cue)
+        request = args.request or "joint"
+        result["participation"] = participation(args.goal, request)
+        if request == "joint" and args.goal != "delegate":
+            result["detail"] = explanation_detail(row, changed=args.changed, cue=cue)
     return result
