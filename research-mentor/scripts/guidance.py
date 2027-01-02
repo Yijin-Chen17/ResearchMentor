@@ -1,6 +1,8 @@
 """Project-local coaching and planning policies, independent of conversation focus."""
 from collections import Counter, defaultdict
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, timedelta
+
+import research_profile
 
 PRACTICE = {"learning", "exercise"}
 KINDS = {"learning": "evidence", "exercise": "evidence", "milestone": "decision", "reflection": "decision",
@@ -32,7 +34,8 @@ OPTIONAL = {
                  "participation": "当时的参与约定", "inquiry": "关联任务该版本的分问名",
                  "student_attempt": "学生已给的判断与依据，未作答时省略"},
     "learning": {**CONTEXT, "exercise_ref": "练习 ID@当时版本", "help_given": "实际帮助",
-                 "implication": "下次可以少讲或仍要核对的内容及适用条件"},
+                 "implication": "下次可以少讲或仍要核对的内容及适用条件",
+                 **research_profile.FIELDS},
 }
 TABLES = {
     "learning": {}, "exercise": {}, "milestone": {}, "reflection": {},
@@ -188,6 +191,7 @@ def validate(note, read, old, notes, review_exercise):
                 raise ValueError("Keep prior hints and exposure or document a correction in reason")
     if name == "learning":
         _validate_learning(note, previous, read, notes, review_exercise)
+        research_profile.validate(note, old, notes, read)
     if name == "milestone" and note["state"] == "closed" and not grounded:
         raise ValueError("Bind the actual deliverable or evidence before closing. Use parked for a suspended goal.")
     if name == "reflection" and data["cursor"] != "-":
@@ -224,10 +228,6 @@ def brief(note):
     return "\n".join(lines)
 
 
-def local_day(timestamp):
-    return datetime.fromisoformat(timestamp).replace(tzinfo=timezone.utc).astimezone().date()
-
-
 def coaching(graph, created, topic=None, area=None):
     """Use distinct practice contexts. Revisions and demonstrations are not new attempts."""
     groups = defaultdict(list)
@@ -241,12 +241,13 @@ def coaching(graph, created, topic=None, area=None):
             continue
         if area is not None and key_area != area.strip().casefold():
             continue
-        groups[key_topic, key_area].append(key)
+        groups[research_profile.identity(data)].append(key)
 
     skills = []
     for keys in groups.values():
         keys.sort(key=lambda k: created[k][0], reverse=True)
         contexts, attempts, reports, habits = set(), [], [], []
+        scoped = []
         for key in keys:
             note = graph.notes[key]
             data = note["card"]["data"]
@@ -260,6 +261,8 @@ def coaching(graph, created, topic=None, area=None):
             if graph.check(note):
                 excluded.append(key)
                 continue
+            if "facet" in data:
+                scoped.append(note)
             entry = dict(id=key, rev=note["rev"], day=created[key][1].isoformat(), **data)
             if status == "self_report":
                 reports.append(entry)
@@ -293,7 +296,11 @@ def coaching(graph, created, topic=None, area=None):
         latest = max((items[0] for items in (attempts, reports, habits) if items),
                      key=lambda item: created[item["id"]][0])
         days = {a["day"] for a in attempts if a["performance"] == "independent"}
-        skills.append(dict(topic=latest["topic"].strip(), area=latest.get("area", "").strip() or None, latest=latest["id"],
+        scope = {k: latest[k] for k in ("facet", "scope") if k in latest}
+        if scoped:
+            view = research_profile.assess(scoped[::-1], created, date.today())
+            scope["profile_status"] = "recheck" if view["invalid_links"] else view["status"]
+        skills.append(dict(**scope, topic=latest["topic"].strip(), area=latest.get("area", "").strip() or None, latest=latest["id"],
                            mode=mode, independent_days=len(days), repeated=repeated, patterns=patterns,
                            attempts=attempts, self_reports=reports[:2], habits=habits[:3]))
     skills.sort(key=lambda s: created[s["latest"]][0], reverse=True)
@@ -310,8 +317,8 @@ def coaching_signals(skills, notes, task):
 
     if task:
         skills = sorted(skills, key=related, reverse=True)
-    fields = ("topic", "area", "mode", "independent_days", "latest")
-    return [{field: skill[field] for field in fields} for skill in skills[:6]]
+    fields = ("topic", "area", "facet", "scope", "profile_status", "mode", "independent_days", "latest")
+    return [{field: skill[field] for field in fields if field in skill} for skill in skills[:6]]
 
 
 def settings(db):
@@ -328,8 +335,7 @@ class Progress:
         self.graph = graph
         self.prefs = settings(db)
         self.today = date.today()
-        self.created = {k: (row, local_day(t)) for k, row, t in db.execute(
-            "SELECT id,rowid,saved FROM notes WHERE rev=1")}
+        self.created = research_profile.first_observations(db)
         self.cutoff = 0
         self.previous = None
         self.targets = []
@@ -386,7 +392,7 @@ class Progress:
             note = self.graph.notes[key]
             if not public_work(note):
                 continue
-            if (local_day(saved) >= since if since else row > self.cutoff):
+            if (research_profile.local_day(saved) >= since if since else row > self.cutoff):
                 first_changed.setdefault(key, rev)
             if note["rev"] != rev:
                 continue

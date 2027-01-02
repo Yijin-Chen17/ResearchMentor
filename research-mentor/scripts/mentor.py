@@ -12,6 +12,7 @@ import audit
 import cards
 import guidance
 import proposals
+import research_profile
 from paired import compare
 from memory import Conflict, Notebook, encode, fingerprint
 from project import discover, start, status, toggle
@@ -78,6 +79,19 @@ def parser():
     coach = sub.add_parser("coach", help="Evidence for adjusting instruction")
     coach.add_argument("topic", nargs="?")
     coach.add_argument("--area", help="Restrict coaching to one research area")
+    profile = sub.add_parser("profile", help="Review private, scoped evidence or plan participation for one action")
+    profile.add_argument("topic", nargs="?")
+    profile.add_argument("--area")
+    profile.add_argument("--facet", choices=research_profile.CODES["facet"])
+    profile.add_argument("--scope", help="Conditions under which this action was observed")
+    profile.add_argument("--goal", choices=research_profile.GOALS)
+    profile.add_argument("--request", choices=research_profile.REQUESTS)
+    profile.add_argument("--changed", action="store_true", help="Recheck just the unfamiliar condition")
+    background = profile.add_mutually_exclusive_group()
+    background.add_argument("--summary", action="store_true", help="Emit a minimal one-step teaching cue for a live pipe")
+    background.add_argument("--shared", action="store_true", help="Accept a matching research cue on stdin")
+    background.add_argument("--personal", nargs=3, metavar=("SKILL", "CONTEXT", "ACTION"),
+                            help="Accept matching PersonalMentor progress --require ACTION on stdin")
     sub.add_parser("board", help="Work since the previous retrospective").add_argument(
         "--since", type=date.fromisoformat, metavar="YYYY-MM-DD")
     settings = sub.add_parser("settings", help="Project-specific coaching and retrospective interval")
@@ -210,6 +224,8 @@ def execute(args):
         result.update(book.evidence_view(audit.matrix, args.keys))
     elif cmd == "coach":
         result.update(book.coach(args.topic, args.area))
+    elif cmd == "profile":
+        return book.profile(args, sys.stdin)
     elif cmd == "settings":
         result["settings"] = book.configure(args.rev, args.learning, args.review_days)
     elif cmd == "board":

@@ -83,6 +83,7 @@ $research-mentor 读一下草稿和实验记录。
 
 - **项目指令**写入根目录的 `AGENTS.md` 或生效的 `AGENTS.override.md`。共享项目前请检查 Git 差异。
 - **本地记录**保存在 `.research-mentor/memory.sqlite3`，Git 默认忽略。导师不会自动复制聊天全文或论文库。按需读取的内容会进入模型上下文，请勿记录凭据和敏感原文。
+- **[科研档案与带教](research-mentor/references/research-profile.md)**　可以说「代码你来写，带我看决定结果的几行」或「我已经会取数，和我讨论怎么选对照」。导师分别看实施、科研判断和核验 AI 的实际表现。其他项目和 PersonalMentor 的背景只在授权后临时参考，不自动同步。
 - **关闭与恢复**　说「关闭科研导师」会保留历史。恢复时说「重新开启科研导师」。也可以单独要求「暂停学习记录，保留科研进度」。
 
 [换窗口后没有接上？](docs/setup.md#换窗口后没有接上) · [记忆机制](docs/memory-and-resumption.md)

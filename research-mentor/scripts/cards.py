@@ -122,6 +122,9 @@ OPTIONAL_TABLES = {**verification.ROWS, "reading": {"methods": discovery.METHOD}
 
 
 def vocabulary(module):
+    if module == "learning":
+        import research_profile
+        return {**CODES, **research_profile.CODES}, {**LABELS, **research_profile.LABELS}
     owner = routes.OWNERS.get(module)
     return (owner.CODES, owner.LABELS) if owner else (CODES, LABELS)
 

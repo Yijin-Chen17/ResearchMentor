@@ -2,7 +2,7 @@
 
 [一轮带教](03-dialogue.md) · [操作示范](03b-guided-operations.md) · [与 AI 共研](04a-growing-with-ai.md) · [分级草案](04b-progress.md) · [记忆边界](05a-projects.md)
 
-**设计讨论稿。** 接在[现有架构](09-architecture.md)的科研判断、执行验证和带教之间。保留已有的课题内观察与停点。下文的长期科研档案、外部摘要和分级细则尚未实施。本稿不改变开发顺序。
+**已接入，见[实施核对](03c-validation.md)。** 接在[现有架构](09-architecture.md)的科研判断、执行验证和带教之间。科研档案沿用课题内观察与停点，按需计算候选档位。另一项目或 PersonalMentor 只经本人授权的即时管道提供背景。跨项目常驻汇总与真实长期校准仍待验证。
 
 一个检验标准是拿掉所有教学和档案。这时导师仍应发现已有近邻、无效对照、遗漏的负结果和过强的论文主张，能用现有资源把工作往前推。再打开带教，学生应当能在自己的材料上重做最值得学的一步。
 
@@ -87,7 +87,7 @@ for col in (1, 2):
 
 ### 可选联动的边界
 
-设计对照 PersonalMentor 本地版本 `d6a8cf3` 的 `references/mastery.md`、`references/learner-profile.md`、`scripts/mastery.py` 和 `scripts/learner_profile.py`。其中 A/B/C 描述目标，等级描述已观察表现，保持和当前情境覆盖另算。下述只读摘要是拟议接口，现有两个 Skill 尚未建立共享通道。
+设计对照 PersonalMentor 本地版本 `d6a8cf3` 的 `references/mastery.md`、`references/learner-profile.md`、`scripts/mastery.py` 和 `scripts/learner_profile.py`。其中 A/B/C 描述目标，等级描述已观察表现，保持和当前情境覆盖另算。现阶段只采用[只读查询](../../research-mentor/references/research-profile.md#获准的临时背景)中核过的单动作提示，不导入偏好和历史文本。
 
 1. 仅当本人允许联动且存在适用摘要时，才按当前动作读取。采用可选的本机数据接口，保留科研方法自建、无需启动其他 Skill 的约定。缺少共享接口时直接使用科研档案。不要扫描其他项目、整份个人档案、课程、对话和笔记。默认不回写 PersonalMentor。
 2. 只需来源版本、相关能力与动作、情境范围、帮助与保持状态、待复核标记和适用的教学建议。外部通用等级不换算科研等级。对照源码时，`progress` 的 `actions` 会汇总同一技能的多种情境，指定情境限制的是 `goal`。关键词 `read` 还可能带回关联证据。不能把整个输出直接交给研究会话。需要在来源侧或获准的本地适配层先筛选，无法确认范围时舍弃该线索。

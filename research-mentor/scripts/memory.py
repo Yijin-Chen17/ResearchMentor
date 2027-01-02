@@ -19,6 +19,7 @@ import inquiries
 import panel
 import portfolio
 import proposals
+import research_profile
 import routes
 from connections import Connections, summary
 from navigation import LIVE, Navigation, stack_ids
@@ -447,6 +448,12 @@ class Notebook:
         with self.transaction() as db:
             progress = guidance.Progress(db, self._index(db))
             return dict(settings=progress.prefs, **progress.coach(topic, area))
+
+    def profile(self, args, stream):
+        with self.transaction() as db:
+            if guidance.settings(db)["learning"] == "off":
+                return research_profile.query(None, {}, args, stream)
+            return research_profile.query(self._index(db), research_profile.first_observations(db), args, stream)
 
     def decisions(self, key):
         from decisions import recover
